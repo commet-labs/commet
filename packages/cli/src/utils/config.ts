@@ -1,12 +1,14 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { BASE_URL, SESSION_HOST_WHEN_UNRECORDED } from "./base-url";
 
 // ~/.commet/auth.json structure
 interface AuthConfig {
   token: string;
   refreshToken?: string;
   expiresAt?: number;
+  host?: string;
 }
 
 // .commet (project config) structure
@@ -32,7 +34,7 @@ function getProjectConfigDir(): string {
 
 // Auth config functions
 export function authExists(): boolean {
-  return fs.existsSync(getAuthPath());
+  return loadAuth() !== null;
 }
 
 export function loadAuth(): AuthConfig | null {
@@ -42,16 +44,22 @@ export function loadAuth(): AuthConfig | null {
       return null;
     }
     const data = fs.readFileSync(authPath, "utf8");
-    return JSON.parse(data) as AuthConfig;
+    const auth = JSON.parse(data) as AuthConfig;
+    const sessionHost = auth.host ?? SESSION_HOST_WHEN_UNRECORDED;
+    return sessionHost === BASE_URL ? auth : null;
   } catch {
     return null;
   }
 }
 
-export function saveAuth(data: AuthConfig): void {
+export function saveAuth(data: Omit<AuthConfig, "host">): void {
   const authPath = getAuthPath();
   fs.mkdirSync(path.dirname(authPath), { recursive: true });
-  fs.writeFileSync(authPath, JSON.stringify(data, null, 2), "utf8");
+  fs.writeFileSync(
+    authPath,
+    JSON.stringify({ ...data, host: BASE_URL }, null, 2),
+    "utf8",
+  );
 }
 
 export function clearAuth(): void {

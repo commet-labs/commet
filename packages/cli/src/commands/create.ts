@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
@@ -8,9 +8,14 @@ import { Command } from "commander";
 import ora from "ora";
 import { extract as tarExtract } from "tar";
 import { apiRequest, BASE_URL } from "../utils/api";
-import { authExists } from "../utils/config";
-import { performLogin } from "../utils/login-flow";
+import { writeEnvironmentVariable } from "../utils/environment-files";
 import { commetColor, promptTheme } from "../utils/prompt-theme";
+import {
+  organizationNameForProject,
+  type ResolvedSandbox,
+  resolveSandboxWithoutKey,
+} from "../utils/sandbox-credentials";
+import { installSkills } from "../utils/skills";
 import { setupAgentRules } from "./agents";
 
 const GITHUB_REPO = "commet-labs/commet";
@@ -177,15 +182,6 @@ function copyEnvExample(dest: string) {
   }
 }
 
-function writeApiKeyToEnv(dest: string, apiKey: string) {
-  const envPath = path.join(dest, ".env");
-  if (!fs.existsSync(envPath)) return;
-
-  let content = fs.readFileSync(envPath, "utf-8");
-  content = content.replace(/COMMET_API_KEY=.*/, `COMMET_API_KEY=${apiKey}`);
-  fs.writeFileSync(envPath, content);
-}
-
 function linkProject(dest: string, orgId: string, orgName: string) {
   const commetDir = path.join(dest, ".commet");
   fs.mkdirSync(commetDir, { recursive: true });
@@ -216,26 +212,6 @@ async function resolveSkills(opts: {
   } catch {
     return false;
   }
-}
-
-async function installSkills(projectRoot: string): Promise<void> {
-  const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-
-  return new Promise((resolve) => {
-    const child = spawn(
-      npx,
-      ["-y", "--loglevel=error", "skills", "add", "commet-labs/skills"],
-      { cwd: projectRoot, stdio: "inherit" },
-    );
-
-    child.on("close", (code: number | null) => {
-      if (code !== 0) {
-        console.log(chalk.dim("  You can install them manually by running:"));
-        console.log(chalk.dim("  npx skills add commet-labs/skills"));
-      }
-      resolve();
-    });
-  });
 }
 
 export const createCommand = new Command("create")
@@ -292,93 +268,6 @@ export const createCommand = new Command("create")
       return;
     }
 
-    // 2. Login (if not authenticated)
-    if (!authExists()) {
-      if (!isInteractive()) {
-        console.log(chalk.red("\u2717 Not authenticated"));
-        console.log(chalk.dim("Run `commet login` first"));
-        return;
-      }
-      const loggedIn = await performLogin();
-      if (!loggedIn) {
-        return;
-      }
-    }
-
-    // 3. Select sandbox organization (templates can't run on live orgs)
-    const orgsSpinner = ora("Fetching sandbox organizations...").start();
-    const orgsResult = await apiRequest<{
-      organizations: Array<{
-        id: string;
-        name: string;
-        slug: string;
-        mode: "live" | "sandbox";
-      }>;
-    }>(`${BASE_URL}/api/cli/organizations`);
-
-    if (orgsResult.error || !orgsResult.data) {
-      orgsSpinner.fail("Failed to fetch organizations");
-      console.log(chalk.dim(orgsResult.error));
-      return;
-    }
-
-    const organizations = orgsResult.data.organizations.filter(
-      (org) => org.mode === "sandbox",
-    );
-    orgsSpinner.stop();
-
-    if (organizations.length === 0) {
-      console.log(chalk.yellow("\u26A0 No sandbox organizations found"));
-      console.log(
-        chalk.dim("Create an organization at https://commet.co first"),
-      );
-      return;
-    }
-
-    let selectedOrg: (typeof organizations)[0];
-
-    if (opts.org) {
-      const match = organizations.find(
-        (org) => org.slug === opts.org || org.id === opts.org,
-      );
-      if (!match) {
-        console.log(chalk.red(`\u2717 Organization "${opts.org}" not found`));
-        console.log(
-          chalk.dim(
-            `Available: ${organizations.map((o) => o.slug).join(", ")}`,
-          ),
-        );
-        return;
-      }
-      selectedOrg = match;
-    } else if (organizations.length === 1) {
-      selectedOrg = organizations[0]!;
-    } else {
-      if (!isInteractive()) {
-        console.log(chalk.red("\u2717 Organization is required"));
-        console.log(
-          chalk.dim(
-            `Pass --org=<slug>. Available: ${organizations.map((o) => o.slug).join(", ")}`,
-          ),
-        );
-        return;
-      }
-      try {
-        const orgId = await select({
-          message: "Sandbox organization:",
-          choices: organizations.map((org) => ({
-            name: `${org.name} ${chalk.dim(`(${org.slug})`)}`,
-            value: org.id,
-          })),
-          theme: promptTheme,
-        });
-        selectedOrg = organizations.find((org) => org.id === orgId)!;
-      } catch {
-        console.log(chalk.yellow("\n\u26A0 Cancelled"));
-        return;
-      }
-    }
-
     // 4. Select template
     let template = TEMPLATES.find((t) => t.name === opts.template);
 
@@ -419,7 +308,30 @@ export const createCommand = new Command("create")
     // 5. Agent skills
     const shouldInstallSkills = await resolveSkills(opts);
 
-    // 6. Download template
+    // 6. Credentials: a key in the environment, the CLI session, or a new organization
+    const environmentApiKey = process.env.COMMET_API_KEY?.trim();
+    let sandbox: ResolvedSandbox | null = null;
+    if (!environmentApiKey) {
+      const credentialsSpinner = ora("Preparing a sandbox...").start();
+      const resolved = await resolveSandboxWithoutKey({
+        organizationName: organizationNameForProject(dest),
+        idempotencyKey: randomUUID(),
+        requestedOrganization: opts.org,
+        apiKeyName: `${template.name} (CLI)`,
+        beforeProvisioning: () => {},
+      });
+      if (!resolved.ok) {
+        credentialsSpinner.fail(resolved.error.message);
+        return;
+      }
+      credentialsSpinner.succeed(
+        `Using ${resolved.value.organization.name} · sandbox`,
+      );
+      sandbox = resolved.value;
+    }
+    const sandboxApiKey = sandbox?.apiKey ?? environmentApiKey!;
+
+    // 7. Download template
     const downloadSpinner = ora("Downloading template...").start();
 
     try {
@@ -439,7 +351,7 @@ export const createCommand = new Command("create")
     updatePackageJson(dest, projectName);
     copyEnvExample(dest);
 
-    // 7. Resolve workspace:* deps to published npm versions
+    // 8. Resolve workspace:* deps to published npm versions
     const resolveSpinner = ora("Resolving package versions...").start();
     try {
       const count = await resolveWorkspaceDeps(dest);
@@ -461,51 +373,34 @@ export const createCommand = new Command("create")
 
     setupAgentRules(dest);
 
-    // 8. Create plans in platform
+    // 9. Create plans in the sandbox
     const planSpinner = ora("Creating plans...").start();
     const templateResult = await apiRequest<{
       plansCreated: number;
       featuresCreated: number;
-    }>(`${BASE_URL}/api/cli/templates`, {
-      method: "POST",
-      body: JSON.stringify({
-        templateId: template.templateId,
-        organizationId: selectedOrg.id,
-      }),
-    });
+    }>(
+      `${BASE_URL}/api/cli/templates`,
+      {
+        method: "POST",
+        body: JSON.stringify({ templateId: template.templateId }),
+      },
+      { apiKey: sandboxApiKey },
+    );
 
     if (templateResult.error || !templateResult.data) {
       planSpinner.fail("Failed to create plans");
-      console.log(chalk.dim(templateResult.error));
+      console.log(chalk.dim(templateResult.error?.message));
     } else {
       planSpinner.succeed(
         `Created ${templateResult.data.plansCreated} plans and ${templateResult.data.featuresCreated} features`,
       );
     }
 
-    // 9. Create API key
-    const keySpinner = ora("Creating API key...").start();
-    const keyResult = await apiRequest<{
-      apiKey: string;
-    }>(`${BASE_URL}/api/cli/api-keys`, {
-      method: "POST",
-      body: JSON.stringify({
-        organizationId: selectedOrg.id,
-        name: `${template.name} (CLI)`,
-      }),
-    });
-
-    if (keyResult.error || !keyResult.data) {
-      keySpinner.fail("Failed to create API key");
-      console.log(chalk.dim(keyResult.error));
-      console.log(chalk.dim("You can create one manually in the dashboard"));
-    } else {
-      writeApiKeyToEnv(dest, keyResult.data.apiKey);
-      keySpinner.succeed("API key created and saved to .env");
+    // 10. Save the key and link the project
+    writeEnvironmentVariable(dest, ".env", "COMMET_API_KEY", sandboxApiKey);
+    if (sandbox) {
+      linkProject(dest, sandbox.organization.id, sandbox.organization.name);
     }
-
-    // 10. Link project
-    linkProject(dest, selectedOrg.id, selectedOrg.name);
 
     // 11. Install skills
     if (shouldInstallSkills) {
@@ -515,7 +410,17 @@ export const createCommand = new Command("create")
     // 12. Done
     console.log(chalk.green(`\n\u2713 Created ${projectName}`));
     console.log(chalk.dim(`  Template: ${template.name}`));
-    console.log(chalk.dim(`  Organization: ${selectedOrg.name} · sandbox`));
+    if (sandbox) {
+      console.log(
+        chalk.dim(`  Organization: ${sandbox.organization.name} · sandbox`),
+      );
+    }
+    if (sandbox?.kind === "provisioned") {
+      console.log(
+        `\n  Open this link to make the organization yours (expires ${sandbox.claim.expiresAt}):`,
+      );
+      console.log(`  ${sandbox.claim.url}`);
+    }
     console.log();
     console.log(`  ${commetColor("cd")} ${projectName}`);
     console.log(`  ${commetColor("npm install")}`);

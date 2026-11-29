@@ -7,6 +7,7 @@ import { agentsCommand } from "./commands/agents";
 import { apiKeyCommand } from "./commands/api-key";
 import { createCommand } from "./commands/create";
 import { doctorCommand } from "./commands/doctor";
+import { initCommand } from "./commands/init";
 import { linkCommand } from "./commands/link";
 import { listenCommand } from "./commands/listen";
 import { loginCommand } from "./commands/login";
@@ -65,6 +66,7 @@ Run commet <command> --help for detailed usage and examples.
 program.addCommand(createCommand);
 program.addCommand(agentsCommand);
 program.addCommand(doctorCommand);
+program.addCommand(initCommand);
 program.addCommand(loginCommand);
 program.addCommand(logoutCommand);
 program.addCommand(linkCommand);
