@@ -12,7 +12,19 @@ import {
   getUserAgent,
 } from "./telemetry";
 
-const BASE_URL = "https://commet.co";
+const PRODUCTION_BASE_URL = "https://commet.co";
+
+function resolveBaseUrl(configuredBaseUrl: string | undefined): string {
+  const trimmed = configuredBaseUrl?.trim();
+  if (!trimmed) return PRODUCTION_BASE_URL;
+  try {
+    return new URL(trimmed).origin;
+  } catch {
+    throw new Error(
+      `Commet SDK: baseUrl must be an absolute URL such as http://localhost:3000, got "${trimmed}"`,
+    );
+  }
+}
 
 export interface RetryConfig {
   maxRetries: number;
@@ -34,6 +46,7 @@ const RETRY_AFTER_CAP_MS = 30000;
 
 export class CommetHTTPClient {
   private config: CommetClientOptions;
+  private baseUrl: string;
   private retryConfig: RetryConfig;
   private telemetryEnabled: boolean;
   private lastRequestMetrics: { requestId: string; durationMs: number } | null =
@@ -41,6 +54,9 @@ export class CommetHTTPClient {
 
   constructor(config: CommetClientOptions) {
     this.config = config;
+    this.baseUrl = resolveBaseUrl(
+      config.baseUrl ?? globalThis.process?.env?.COMMET_BASE_URL,
+    );
     this.telemetryEnabled = config.telemetry !== false;
     this.retryConfig = {
       ...DEFAULT_RETRY_CONFIG,
@@ -342,7 +358,7 @@ export class CommetHTTPClient {
       );
     }
 
-    const url = new URL(fullPath, BASE_URL);
+    const url = new URL(fullPath, this.baseUrl);
 
     if (params) {
       for (const [key, value] of Object.entries(params)) {

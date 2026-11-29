@@ -1,5 +1,6 @@
 export type CommetClientOptions = {
   apiKey: string;
+  baseUrl?: string;
   apiVersion?: string;
   debug?: boolean;
   timeout?: number;
