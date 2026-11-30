@@ -34,7 +34,7 @@ Returns the organization's current test clock state and latest durable run. Sand
 
 ## advance
 
-`commet.testClock.advance(params, options?)`
+`commet.testClock.advance(params?, options?)`
 
 `POST /test-clock` · operation `advance-test-clock`
 
@@ -42,13 +42,8 @@ Starts a durable run that moves the test clock forward and processes every billi
 
 ### Parameters
 
-- `advanceDays` (`number`, optional)
-- `frozenTime` (`string`, optional)
-
-### Valid parameter combinations
-
-- `advanceDays`
-- `frozenTime`
+- `advanceDays` (`number`, optional) — Required unless `frozenTime` is sent. Cannot be combined with `frozenTime`.
+- `frozenTime` (`string`, optional) — Required unless `advanceDays` is sent. Cannot be combined with `advanceDays`.
 
 ### Request options
 

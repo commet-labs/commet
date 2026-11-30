@@ -9,7 +9,7 @@ The subscription has no reusable payment method for this operation.
 
 ## What to do
 
-Collect or update the customer's payment method through the supported checkout or payment-method flow.
+Collect or update the customer's payment method through the supported checkout or payment-method flow. When a subscription is reactivated or resumed, details.recoveryUrl is a link where the customer can pay it; when a paid plan change is requested, details.checkoutUrl is a link where the customer pays the change.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

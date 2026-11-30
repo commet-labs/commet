@@ -19,6 +19,7 @@ export interface UpdatePromoCodeParams {
   maxRedemptions?: number | null;
   expiresAt?: string | null;
   active?: boolean;
+  /** Each entry is a plan ID (`pln_…`) or a plan code. */
   planIds?: Array<string>;
   /** Whether the code only applies to a customer's first purchase: one with no paid invoice above zero and no paid subscription. */
   firstPurchaseOnly?: boolean;
@@ -43,6 +44,7 @@ export interface CreatePromoCodeParams {
   maxRedemptions?: number;
   /** @format date-time */
   expiresAt?: string;
+  /** Each entry is a plan ID (`pln_…`) or a plan code. */
   planIds?: Array<string>;
   /** Whether the code only applies to a customer's first purchase: one with no paid invoice above zero and no paid subscription. Defaults to false. */
   firstPurchaseOnly?: boolean;
@@ -51,7 +53,7 @@ export interface CreatePromoCodeParams {
 export class PromoCodesResource {
   constructor(private httpClient: CommetHTTPClient) {}
 
-  /** Retrieve a promo code by its public ID. */
+  /** Retrieve a promo code by its public ID or by the code customers enter, in any letter case. */
   async get(
     params: GetPromoCodeParams,
     options?: RequestOptions,

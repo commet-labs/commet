@@ -9,7 +9,7 @@ The request failed validation. The response message, param, and details identify
 
 ## What to do
 
-Correct the condition identified by the response before sending the request again.
+Correct the condition identified by the response before sending the request again. When a purchase for a past-due subscription is refused, details.recoveryUrl is a link where the customer can pay its debt.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

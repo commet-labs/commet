@@ -8,7 +8,7 @@ API version: `2026-08-27`
 
 `GET /promo-codes/{id}` · operation `get-promo-code`
 
-Retrieve a promo code by its public ID.
+Retrieve a promo code by its public ID or by the code customers enter, in any letter case.
 
 ### Parameters
 
@@ -33,7 +33,7 @@ Update a promo code's billing interval, redemption limits, expiration, active st
 - `maxRedemptions` (`number | null`, optional)
 - `expiresAt` (`string | null`, optional)
 - `active` (`boolean`, optional)
-- `planIds` (`Array<string>`, optional)
+- `planIds` (`Array<string>`, optional) — Each entry is a plan ID (`pln_…`) or a plan code.
 - `firstPurchaseOnly` (`boolean`, optional) — Whether the code only applies to a customer's first purchase: one with no paid invoice above zero and no paid subscription.
 
 ### Request options
@@ -76,7 +76,7 @@ Create a distribution code for an existing Offer with one or more sequential dis
 - `billingInterval` (`"weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time" | null`, optional)
 - `maxRedemptions` (`number`, optional)
 - `expiresAt` (`string`, optional)
-- `planIds` (`Array<string>`, optional)
+- `planIds` (`Array<string>`, optional) — Each entry is a plan ID (`pln_…`) or a plan code.
 - `firstPurchaseOnly` (`boolean`, optional) — Whether the code only applies to a customer's first purchase: one with no paid invoice above zero and no paid subscription. Defaults to false.
 
 ### Request options

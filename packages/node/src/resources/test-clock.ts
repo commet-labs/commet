@@ -2,14 +2,15 @@ import type { RequestOptions } from "../types/common";
 import type { TestClock, TestClockRun } from "../types/models";
 import type { CommetHTTPClient } from "../utils/http";
 
-export type AdvanceTestClockParams =
-  | {
-      advanceDays: number;
-    }
-  | {
-      /** @format date-time */
-      frozenTime: string;
-    };
+export interface AdvanceTestClockParams {
+  /** Required unless `frozenTime` is sent. Cannot be combined with `frozenTime`. */
+  advanceDays?: number;
+  /**
+   * Required unless `advanceDays` is sent. Cannot be combined with `advanceDays`.
+   * @format date-time
+   */
+  frozenTime?: string;
+}
 
 export class TestClockResource {
   constructor(private httpClient: CommetHTTPClient) {}
@@ -29,7 +30,7 @@ export class TestClockResource {
 
   /** Starts a durable run that moves the test clock forward and processes every billing deadline due before the target time. Poll GET /test-clock for progress and terminal results. Sandbox only. */
   async advance(
-    params: AdvanceTestClockParams,
+    params?: AdvanceTestClockParams,
     options?: RequestOptions,
   ): Promise<TestClockRun> {
     return this.httpClient.post("/test-clock", params, options);

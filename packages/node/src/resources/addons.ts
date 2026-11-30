@@ -15,9 +15,11 @@ export interface UpdateAddonParams {
   name?: string;
   description?: string;
   basePrice?: number;
+  /** Only on a metered add-on. */
   includedUnits?: number;
+  /** Only on a metered or balance add-on. */
   overageRate?: number;
-  /** Plans that sell the add-on, replacing the current ones. Empty means every plan; omitted keeps them. Removing a plan is rejected with addon_has_activations while a subscription of that plan has the add-on active. */
+  /** Plans that sell the add-on, replacing the current ones. Empty means every plan; omitted keeps them. Removing a plan is rejected with addon_has_activations while a subscription of that plan has the add-on active. Each entry is a plan ID (`pln_…`) or a plan code. */
   planIds?: Array<string>;
 }
 
@@ -30,47 +32,21 @@ export interface ListAddonsParams {
   limit?: number;
 }
 
-export type CreateAddonParams =
-  | {
-      name: string;
-      description?: string;
-      basePrice: number;
-      featureId: string;
-      /** Plans that sell the add-on. Omitted or empty, every plan sells it. Plans created later sell it too. */
-      planIds?: Array<string>;
-      consumptionModel: "boolean";
-    }
-  | {
-      name: string;
-      description?: string;
-      basePrice: number;
-      featureId: string;
-      /** Plans that sell the add-on. Omitted or empty, every plan sells it. Plans created later sell it too. */
-      planIds?: Array<string>;
-      consumptionModel: "metered";
-      includedUnits: number;
-      overageRate: number;
-    }
-  | {
-      name: string;
-      description?: string;
-      basePrice: number;
-      featureId: string;
-      /** Plans that sell the add-on. Omitted or empty, every plan sells it. Plans created later sell it too. */
-      planIds?: Array<string>;
-      consumptionModel: "credits";
-      creditCost: number;
-    }
-  | {
-      name: string;
-      description?: string;
-      basePrice: number;
-      featureId: string;
-      /** Plans that sell the add-on. Omitted or empty, every plan sells it. Plans created later sell it too. */
-      planIds?: Array<string>;
-      consumptionModel: "balance";
-      overageRate: number;
-    };
+export interface CreateAddonParams {
+  consumptionModel: "boolean" | "metered" | "credits" | "balance";
+  name: string;
+  description?: string;
+  basePrice: number;
+  featureId: string;
+  /** Plans that sell the add-on. Omitted or empty, every plan sells it. Plans created later sell it too. Each entry is a plan ID (`pln_…`) or a plan code. */
+  planIds?: Array<string>;
+  /** Required when `consumptionModel` is `metered`. Only when `consumptionModel` is `metered`. */
+  includedUnits?: number;
+  /** Required when `consumptionModel` is `metered` or `balance`. Only when `consumptionModel` is `metered` or `balance`. */
+  overageRate?: number;
+  /** Required when `consumptionModel` is `credits`. Only when `consumptionModel` is `credits`. */
+  creditCost?: number;
+}
 
 export class AddonsResource {
   constructor(private httpClient: CommetHTTPClient) {}

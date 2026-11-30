@@ -14,17 +14,11 @@ Publish a draft as the plan's current version, as a new experiment with its own 
 
 - `id` (`string`, required)
 - `draftId` (`string`, required)
-- `publishAs` (`"current" | "experiment" | "experiment_version"`, required) — current sells the draft to every new buyer.
-- `move` (`"keep" | "period_end" | "now"`, optional) — What happens to subscribers of earlier versions: keep them, move them at their next renewal, or move them now (features and balance change today, the price at renewal). Nobody moves unless every one of them fits or has a change below.
-- `changes` (`Array<{ subscriptionId: string; keepOnVersion?: true; billingInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly"; seatLimit?: true; removeAddonIds?: Array<string>; currency?: string }>`, optional) — Per-subscriber changes that make each one fit, applied at its renewal.
+- `publishAs` (`"current" | "experiment" | "experiment_version"`, required) — current sells the draft to every new buyer. experiment starts an experiment with experimentCode, sold with planCode plan:code. Starting an experiment moves nobody, so it takes no move or changes. experiment_version publishes the next version of the experiment the draft started from.
+- `move` (`"keep" | "period_end" | "now"`, optional) — What happens to subscribers of earlier versions: keep them, move them at their next renewal, or move them now (features and balance change today, the price at renewal). Nobody moves unless every one of them fits or has a change below. Only when `publishAs` is `current` or `experiment_version`. Defaults to `keep` when `publishAs` is `current` or `experiment_version`.
+- `changes` (`Array<{ subscriptionId: string; keepOnVersion?: true; billingInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly"; seatLimit?: true; removeAddonIds?: Array<string>; currency?: string }>`, optional) — Per-subscriber changes that make each one fit, applied at its renewal. Only when `publishAs` is `current` or `experiment_version`. Defaults to `[]` when `publishAs` is `current` or `experiment_version`.
+- `experimentCode` (`string`, optional) — The experiment's own code, after the plan's code. Required when `publishAs` is `experiment`. Ignored when `publishAs` is `current` or `experiment_version`.
 - `preview` (`boolean`, optional) — Check everything without publishing.
-- `experimentCode` (`string`, optional) — The experiment's own code, after the plan's code.
-
-### Valid parameter combinations
-
-- `publishAs`
-- `publishAs` + `experimentCode`
-- `publishAs`
 
 ### Request options
 
@@ -64,7 +58,7 @@ Change a draft's prices per interval, trials, the interval shown first, countrie
 - `id` (`string`, required)
 - `draftId` (`string`, required)
 - `prices` (`Array<{ billingInterval: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time"; price: number; includedCredits?: number | null; includedBalance?: number | null; trialDays?: number | null; trialRequiresPaymentMethod?: boolean; isDefault?: boolean }>`, optional) — Every interval the draft sells. An interval the draft sold and this list leaves out is removed from the draft.
-- `countries` (`Array<{ country: string; currency: string; exchangeRate?: number | null; prices: Array<{ billingInterval: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time"; price: number; includedBalance?: number } | { billingInterval: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time"; followBase: true }>; topUpMinimum?: number | null; maxPlanBalance?: number | null; planBalanceLimit?: number | null; addonPrices?: Array<{ addonId: string; price: number } | { addonId: string; followBase: true }>; creditPackPrices?: Array<{ creditPackId: string; price: number } | { creditPackId: string; followBase: true }> }>`, optional) — Every country with its own currency or prices. A country the draft sold and this list leaves out is removed. A country missing a price blocks publishing.
+- `countries` (`Array<{ country: string; currency: string; exchangeRate?: number | null; prices: Array<{ billingInterval: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time"; price?: number; includedBalance?: number; followBase?: true }>; topUpMinimum?: number | null; maxPlanBalance?: number | null; planBalanceLimit?: number | null; addonPrices?: Array<{ addonId: string; price?: number; followBase?: true }>; creditPackPrices?: Array<{ creditPackId: string; price?: number; followBase?: true }> }>`, optional) — Every country with its own currency or prices. A country the draft sold and this list leaves out is removed. A country missing a price blocks publishing.
 - `rules` (`{ freeIncludedCredits?: number | null; freeIncludedBalance?: number | null; unusedPlanCredits?: "expire" | "roll_over"; maxPlanCredits?: number | null; unlimitedPlanCredits?: boolean; planCreditLimit?: number | null; planCreditLimitInterval?: "day" | "week" | null; unusedPlanBalance?: "expire" | "roll_over"; maxPlanBalance?: number | null; unlimitedPlanBalance?: boolean; planBalanceLimit?: number | null; planBalanceLimitInterval?: "day" | "week" | null; blockOnExhaustion?: boolean; purchasesEnabled?: boolean; creditPurchaseUnitPrice?: number | null; creditPurchaseMinimum?: number | null; topUpMinimum?: number | null }`, optional) — Credit or balance rules; fields left out stay as they are.
 - `undo` (`Array<string>`, optional) — Change keys to put back as the version the draft started from had them.
 
@@ -271,8 +265,8 @@ Update limits, overage, or enabled status of a feature on a plan.
 - `id` (`string`, required)
 - `featureId` (`string`, required)
 - `enabled` (`boolean`, optional)
-- `includedAmount` (`number`, optional)
-- `unlimited` (`boolean`, optional)
+- `includedAmount` (`number`, optional) — Must be 0 when `unlimited` is true, sent or already set on the plan feature.
+- `unlimited` (`boolean`, optional) — When true, `includedAmount` must be 0, sent or already set on the plan feature.
 - `overage` (`{ enabled?: boolean; unitPrice?: number }`, optional)
 - `creditsPerUnit` (`number | null`, optional)
 
@@ -312,14 +306,14 @@ Attach a feature to a plan with limits, overage, and credits configuration.
 ### Parameters
 
 - `id` (`string`, required)
-- `featureId` (`string`, required)
+- `featureId` (`string`, required) — The feature's ID (`ftr_…`) or its code.
 - `enabled` (`boolean`, optional)
-- `includedAmount` (`number`, optional)
-- `unlimited` (`boolean`, optional)
+- `includedAmount` (`number`, optional) — Must be 0 when `unlimited` is true.
+- `unlimited` (`boolean`, optional) — When true, `includedAmount` must be 0.
 - `overage` (`{ enabled?: boolean; unitPrice?: number }`, optional)
-- `creditsPerUnit` (`number | null`, optional)
+- `creditsPerUnit` (`number | null`, optional) — Above 0 only on a credits plan.
 - `pricingMode` (`"fixed" | "ai_model"`, optional)
-- `margin` (`number | null`, optional)
+- `margin` (`number | null`, optional) — Required when `overage.enabled` is true, `pricingMode` is `ai_model` and the plan is metered or balance.
 
 ### Request options
 
@@ -416,17 +410,12 @@ Move a list of subscriptions, or every subscription of another version, to a new
 ### Parameters
 
 - `id` (`string`, required)
-- `subscriptionIds` (`Array<string>`, optional) — Public IDs of the subscriptions to move.
+- `subscriptionIds` (`Array<string>`, optional) — Public IDs of the subscriptions to move. Required unless `fromVersionId` is sent. Cannot be combined with `fromVersionId`.
+- `fromVersionId` (`string`, optional) — Move every active, trialing and past due subscription on this version of the plan. Another version than `toVersionId`. Required unless `subscriptionIds` is sent. Cannot be combined with `subscriptionIds`.
 - `toVersionId` (`string`, required) — The version subscribers move to.
 - `effective` (`"now" | "period_end"`, required) — now changes features and the included amount today and the price at renewal; period_end moves each subscriber at its next renewal.
 - `changes` (`Array<{ subscriptionId: string; keepOnVersion?: true; billingInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly"; seatLimit?: true; removeAddonIds?: Array<string>; currency?: string }>`, optional) — Per-subscriber changes that make each one fit, applied at its renewal.
 - `preview` (`boolean`, optional) — Check every subscriber without moving anyone.
-- `fromVersionId` (`string`, optional) — Move every active, trialing and past due subscription on this version of the plan.
-
-### Valid parameter combinations
-
-- `subscriptionIds` + `toVersionId` + `effective`
-- `fromVersionId` + `toVersionId` + `effective`
 
 ### Request options
 
@@ -592,19 +581,14 @@ Add a base price or a selectable market price variant. Variants inherit their ba
 - `id` (`string`, required)
 - `billingInterval` (`"weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time"`, required)
 - `metadata` (`Record<string, unknown>`, optional)
-- `price` (`number`, optional)
-- `trialDays` (`number`, optional)
-- `trialRequiresPaymentMethod` (`boolean`, optional) — Set to false so the price's free trial starts without a payment method. Requires trialDays on the price.
-- `isDefault` (`boolean`, optional)
-- `includedBalance` (`number | null`, optional)
-- `includedCredits` (`number | null`, optional)
-- `marketPrices` (`Array<{ marketGroupId: string; currency: "usd" | "ars" | "brl" | "clp" | "cop" | "pen" | "uyu" | "pyg" | "bob" | "mxn" | "cad" | "eur" | "gbp" | "jpy" | "cny" | "krw" | "hkd" | "sgd" | "twd" | "inr" | "thb"; price: number }>`, optional)
-- `inheritsFromPriceId` (`string`, optional)
-
-### Valid parameter combinations
-
-- `billingInterval` + `price`
-- `billingInterval` + `inheritsFromPriceId` + `marketPrices`
+- `price` (`number`, optional) — The base price, in the currency's minor unit. Required unless `inheritsFromPriceId` is sent. Cannot be combined with `inheritsFromPriceId`.
+- `trialDays` (`number`, optional) — Cannot be combined with `inheritsFromPriceId`.
+- `trialRequiresPaymentMethod` (`boolean`, optional) — Set to false so the price's free trial starts without a payment method. Requires trialDays on the price. Cannot be combined with `inheritsFromPriceId`.
+- `isDefault` (`boolean`, optional) — Cannot be combined with `inheritsFromPriceId`.
+- `includedBalance` (`number | null`, optional) — Only on a balance plan. Cannot be combined with `inheritsFromPriceId`.
+- `includedCredits` (`number | null`, optional) — Only on a credits plan. Cannot be combined with `inheritsFromPriceId`.
+- `marketPrices` (`Array<{ marketGroupId: string; currency: "usd" | "ars" | "brl" | "clp" | "cop" | "pen" | "uyu" | "pyg" | "bob" | "mxn" | "cad" | "eur" | "gbp" | "jpy" | "cny" | "krw" | "hkd" | "sgd" | "twd" | "inr" | "thb"; price: number }>`, optional) — Market price overrides. Optional on a base price, where currency pricing remains the fallback elsewhere. Required when `inheritsFromPriceId` is sent.
+- `inheritsFromPriceId` (`string`, optional) — Makes the price a selectable market price variant of this base price. It inherits the base terms and must override at least one market already configured on the base price. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`.
 
 ### Request options
 
@@ -669,14 +653,14 @@ Update a plan's name, description, visibility, default status, metadata, overage
 - `description` (`string | null`, optional)
 - `metadata` (`Record<string, unknown>`, optional)
 - `isPublic` (`boolean`, optional)
-- `unusedPlanCredits` (`{ type: "expire" } | { type: "roll_over"; maxPlanCredits: number | null }`, optional) — Credits plans only. What happens to unused plan credits at each reset. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
+- `unusedPlanCredits` (`{ type: "expire" | "roll_over"; maxPlanCredits?: number | null }`, optional) — Credits plans only. What happens to unused plan credits at each reset. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
 - `unlimitedPlanCredits` (`boolean`, optional) — Credits plans only. true makes the plan credits unlimited: usage never spends them, only planCreditLimit caps it, and every price includes 0 credits. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
 - `planCreditLimit` (`{ credits: number; interval: "day" | "week" } | null`, optional) — Credits plans only. The most plan credits a subscription spends per day or per week; null removes the limit. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
-- `unusedPlanBalance` (`{ type: "expire" } | { type: "roll_over"; maxPlanBalance: number | null }`, optional) — Balance plans only. What happens to unused plan balance at each reset. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
+- `unusedPlanBalance` (`{ type: "expire" | "roll_over"; maxPlanBalance?: number | null }`, optional) — Balance plans only. What happens to unused plan balance at each reset. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
 - `unlimitedPlanBalance` (`boolean`, optional) — Balance plans only. true makes the plan balance unlimited: usage never spends it, only planBalanceLimit caps it, and every price and country includes no balance. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
 - `planBalanceLimit` (`{ amount: number; interval: "day" | "week" } | null`, optional) — Balance plans only. The most plan balance a subscription spends per day or per week, in USD cents; null removes the limit. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
 - `blockOnExhaustion` (`boolean`, optional) — Credits and balance plans only. false lets usage continue past the plan and purchased amounts and bills the missing amount as overage at the next renewal; a credits plan bills it at the price per credit and needs one. Trials and free plans always stop, so free plans accept only true. Changing it publishes a new version of the plan; each subscription stays on its version until moved.
-- `isDefault` (`boolean`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling. Requires a free plan in a plan group; replaces the group's previous default plan. false unmarks it.
+- `isDefault` (`boolean`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan in a plan group; replaces the group's previous default plan. false unmarks it.
 
 ### Request options
 
@@ -833,14 +817,14 @@ Create a new plan with optional consumption model, visibility, plan group assign
 - `isPublic` (`boolean`, optional)
 - `isFree` (`boolean`, optional)
 - `blockOnExhaustion` (`boolean`, optional) — Credits and balance plans. Omitted, credits plans and free plans stop usage when the plan and purchased amounts run out, and paid balance plans bill the missing balance as overage. A new credits plan always stops usage: it allows overage only with a price per credit, which is set after creation, and then `PATCH /v1/plans/{id}` turns overage on.
-- `unusedPlanCredits` (`{ type: "expire" } | { type: "roll_over"; maxPlanCredits: number | null }`, optional) — Credits plans only. What happens to unused plan credits at each reset; omitted means they expire.
+- `unusedPlanCredits` (`{ type: "expire" | "roll_over"; maxPlanCredits?: number | null }`, optional) — Credits plans only. What happens to unused plan credits at each reset; omitted means they expire.
 - `unlimitedPlanCredits` (`boolean`, optional) — Credits plans only. true makes the plan credits unlimited: usage never spends them, only planCreditLimit caps it, and every price includes 0 credits. Omitted means false.
 - `planCreditLimit` (`{ credits: number; interval: "day" | "week" } | null`, optional) — Credits plans only. The most plan credits a subscription spends per day or per week; omitted or null means no limit.
-- `unusedPlanBalance` (`{ type: "expire" } | { type: "roll_over"; maxPlanBalance: number | null }`, optional) — Balance plans only. What happens to unused plan balance at each reset; omitted means it expires.
+- `unusedPlanBalance` (`{ type: "expire" | "roll_over"; maxPlanBalance?: number | null }`, optional) — Balance plans only. What happens to unused plan balance at each reset; omitted means it expires.
 - `unlimitedPlanBalance` (`boolean`, optional) — Balance plans only. true makes the plan balance unlimited: usage never spends it, only planBalanceLimit caps it, and every price and country includes no balance. Omitted means false.
 - `planBalanceLimit` (`{ amount: number; interval: "day" | "week" } | null`, optional) — Balance plans only. The most plan balance a subscription spends per day or per week, in USD cents; omitted or null means no limit.
 - `planGroupId` (`string`, optional)
-- `isDefault` (`boolean`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling. Requires a free plan with a planGroupId; replaces the group's previous default plan.
+- `isDefault` (`boolean`, optional) — Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan with a planGroupId; replaces the group's previous default plan.
 - `metadata` (`Record<string, unknown>`, optional)
 
 ### Request options

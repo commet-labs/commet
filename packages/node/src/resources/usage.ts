@@ -8,41 +8,29 @@ export interface CheckUsageAvailabilityParams {
   quantity?: number;
 }
 
-export type TrackUsageParams =
-  | {
-      featureCode: string;
-      customerId: string;
-      eventId?: string;
-      /** @format date-time */
-      timestamp?: string;
-      properties?: Array<{
-        property: string;
-        value: string;
-      }>;
-      model: string;
-      inputTokens: number;
-      outputTokens: number;
-      value?: never;
-      cacheReadTokens?: number;
-      cacheWriteTokens?: number;
-    }
-  | {
-      featureCode: string;
-      customerId: string;
-      eventId?: string;
-      /** @format date-time */
-      timestamp?: string;
-      properties?: Array<{
-        property: string;
-        value: string;
-      }>;
-      value?: number;
-      model?: never;
-      inputTokens?: never;
-      outputTokens?: never;
-      cacheReadTokens?: never;
-      cacheWriteTokens?: never;
-    };
+export interface TrackUsageParams {
+  featureCode: string;
+  customerId: string;
+  eventId?: string;
+  /** @format date-time */
+  timestamp?: string;
+  properties?: Array<{
+    property: string;
+    value: string;
+  }>;
+  /** Required when `inputTokens`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent. Cannot be combined with `value`. */
+  model?: string;
+  /** Required when `model`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent. Cannot be combined with `value`. */
+  inputTokens?: number;
+  /** Required when `model`, `inputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent. Cannot be combined with `value`. */
+  outputTokens?: number;
+  /** Defaults to `1` unless `model` is sent. Cannot be combined with `model`, `inputTokens`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens`. */
+  value?: number;
+  /** Requires `model`, `inputTokens` and `outputTokens`. Cannot be combined with `value`. */
+  cacheReadTokens?: number;
+  /** Requires `model`, `inputTokens` and `outputTokens`. Cannot be combined with `value`. */
+  cacheWriteTokens?: number;
+}
 
 export interface SetUsageParams {
   customerId: string;

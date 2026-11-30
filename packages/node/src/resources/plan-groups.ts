@@ -16,11 +16,13 @@ export interface RemovePlanFromGroupParams {
 
 export interface ReorderPlansInGroupParams {
   id: string;
+  /** Each entry is a plan ID (`pln_…`) or a plan code. */
   planIds: Array<string>;
 }
 
 export interface AddPlanToGroupParams {
   id: string;
+  /** The plan's ID (`pln_…`) or its code. */
   planId: string;
   sortOrder?: number;
 }

@@ -20,73 +20,36 @@ import type {
 } from "../types/models";
 import type { CommetHTTPClient } from "../utils/http";
 
-export type PublishPlanDraftParams =
-  | {
-      id: string;
-      draftId: string;
-      /** current sells the draft to every new buyer. */
-      publishAs: "current";
-      /** What happens to subscribers of earlier versions: keep them, move them at their next renewal, or move them now (features and balance change today, the price at renewal). Nobody moves unless every one of them fits or has a change below. */
-      move?: "keep" | "period_end" | "now";
-      /** Per-subscriber changes that make each one fit, applied at its renewal. */
-      changes?: Array<{
-        subscriptionId: string;
-        /** Leave this subscriber on its version. */
-        keepOnVersion?: true;
-        billingInterval?:
-          | "weekly"
-          | "monthly"
-          | "quarterly"
-          | "semiannual"
-          | "yearly";
-        /** Lower its seats to the version's limit at renewal. */
-        seatLimit?: true;
-        /** Add-ons it stops paying at renewal. */
-        removeAddonIds?: Array<string>;
-        /** usd to charge it in USD from its renewal when the version does not sell the currency it pays, or the USD price of its country. */
-        currency?: string;
-      }>;
-      /** Check everything without publishing. */
-      preview?: boolean;
-    }
-  | {
-      id: string;
-      draftId: string;
-      /** experiment starts an experiment with experimentCode, sold with planCode plan:code. Starting an experiment moves nobody, so it takes no move or changes. */
-      publishAs: "experiment";
-      /** The experiment's own code, after the plan's code. */
-      experimentCode: string;
-      /** Check everything without publishing. */
-      preview?: boolean;
-    }
-  | {
-      id: string;
-      draftId: string;
-      /** experiment_version publishes the next version of the experiment the draft started from. */
-      publishAs: "experiment_version";
-      /** What happens to subscribers of earlier versions: keep them, move them at their next renewal, or move them now (features and balance change today, the price at renewal). Nobody moves unless every one of them fits or has a change below. */
-      move?: "keep" | "period_end" | "now";
-      /** Per-subscriber changes that make each one fit, applied at its renewal. */
-      changes?: Array<{
-        subscriptionId: string;
-        /** Leave this subscriber on its version. */
-        keepOnVersion?: true;
-        billingInterval?:
-          | "weekly"
-          | "monthly"
-          | "quarterly"
-          | "semiannual"
-          | "yearly";
-        /** Lower its seats to the version's limit at renewal. */
-        seatLimit?: true;
-        /** Add-ons it stops paying at renewal. */
-        removeAddonIds?: Array<string>;
-        /** usd to charge it in USD from its renewal when the version does not sell the currency it pays, or the USD price of its country. */
-        currency?: string;
-      }>;
-      /** Check everything without publishing. */
-      preview?: boolean;
-    };
+export interface PublishPlanDraftParams {
+  id: string;
+  draftId: string;
+  /** current sells the draft to every new buyer. experiment starts an experiment with experimentCode, sold with planCode plan:code. Starting an experiment moves nobody, so it takes no move or changes. experiment_version publishes the next version of the experiment the draft started from. */
+  publishAs: "current" | "experiment" | "experiment_version";
+  /** What happens to subscribers of earlier versions: keep them, move them at their next renewal, or move them now (features and balance change today, the price at renewal). Nobody moves unless every one of them fits or has a change below. Only when `publishAs` is `current` or `experiment_version`. Defaults to `keep` when `publishAs` is `current` or `experiment_version`. */
+  move?: "keep" | "period_end" | "now";
+  /** Per-subscriber changes that make each one fit, applied at its renewal. Only when `publishAs` is `current` or `experiment_version`. Defaults to `[]` when `publishAs` is `current` or `experiment_version`. */
+  changes?: Array<{
+    subscriptionId: string;
+    /** Leave this subscriber on its version. */
+    keepOnVersion?: true;
+    billingInterval?:
+      | "weekly"
+      | "monthly"
+      | "quarterly"
+      | "semiannual"
+      | "yearly";
+    /** Lower its seats to the version's limit at renewal. */
+    seatLimit?: true;
+    /** Add-ons it stops paying at renewal. */
+    removeAddonIds?: Array<string>;
+    /** usd to charge it in USD from its renewal when the version does not sell the currency it pays, or the USD price of its country. */
+    currency?: string;
+  }>;
+  /** The experiment's own code, after the plan's code. Required when `publishAs` is `experiment`. Ignored when `publishAs` is `current` or `experiment_version`. */
+  experimentCode?: string;
+  /** Check everything without publishing. */
+  preview?: boolean;
+}
 
 export interface GetPlanDraftParams {
   id: string;
@@ -123,32 +86,21 @@ export interface UpdatePlanDraftParams {
     currency: string;
     /** Local units per USD for prices that follow the USD base. USD defaults to 1. */
     exchangeRate?: number | null;
-    prices: Array<
-      | {
-          billingInterval:
-            | "weekly"
-            | "monthly"
-            | "quarterly"
-            | "semiannual"
-            | "yearly"
-            | "one_time";
-          /** The price set by hand, in the currency's minor unit. */
-          price: number;
-          /** The balance included each period in this country, in the currency's minor unit. Required when the plan's price includes a balance. */
-          includedBalance?: number;
-        }
-      | {
-          billingInterval:
-            | "weekly"
-            | "monthly"
-            | "quarterly"
-            | "semiannual"
-            | "yearly"
-            | "one_time";
-          /** Follow the USD base at the exchange rate. */
-          followBase: true;
-        }
-    >;
+    prices: Array<{
+      billingInterval:
+        | "weekly"
+        | "monthly"
+        | "quarterly"
+        | "semiannual"
+        | "yearly"
+        | "one_time";
+      /** The price set by hand, in the currency's minor unit. Required unless `followBase` is sent. Ignored when `followBase` is true and `price` or `includedBalance` is invalid. */
+      price?: number;
+      /** The balance included each period in this country, in the currency's minor unit. Required when the plan's price includes a balance. Ignored when `followBase` is true and `price` or `includedBalance` is invalid. Ignored unless `price` is sent. */
+      includedBalance?: number;
+      /** Follow the USD base at the exchange rate. Required unless `price` is sent. Ignored when `price` is sent, unless it is true and `price` or `includedBalance` is invalid. */
+      followBase?: true;
+    }>;
     /** Smallest balance top-up in this country, in the currency's minor unit. Null follows the USD minimum at the exchange rate; left out keeps it. */
     topUpMinimum?: number | null;
     /** Most unused plan balance that rolls over in this country. Null follows the USD cap at the exchange rate; left out keeps it. */
@@ -156,31 +108,21 @@ export interface UpdatePlanDraftParams {
     /** Most plan balance spent per limit interval in this country. Null follows the USD limit at the exchange rate; left out keeps it. */
     planBalanceLimit?: number | null;
     /** What the country pays for each add-on the draft sells. Left out keeps the country's add-on prices; sent, it replaces them, and add-ons not listed follow the USD price. */
-    addonPrices?: Array<
-      | {
-          addonId: string;
-          /** The add-on's price set by hand, in the currency's minor unit. */
-          price: number;
-        }
-      | {
-          addonId: string;
-          /** Follow the add-on's USD price at the exchange rate. */
-          followBase: true;
-        }
-    >;
+    addonPrices?: Array<{
+      addonId: string;
+      /** The add-on's price set by hand, in the currency's minor unit. Required unless `followBase` is sent. Ignored when `followBase` is true and `price` is invalid. */
+      price?: number;
+      /** Follow the add-on's USD price at the exchange rate. Required unless `price` is sent. Ignored when `price` is sent, unless it is true and `price` is invalid. */
+      followBase?: true;
+    }>;
     /** What the country pays for each credit pack the draft sells. Left out keeps the country's pack prices; sent, it replaces them, and packs not listed follow the USD price. */
-    creditPackPrices?: Array<
-      | {
-          creditPackId: string;
-          /** The pack's price set by hand, in the currency's minor unit. */
-          price: number;
-        }
-      | {
-          creditPackId: string;
-          /** Follow the pack's USD price at the exchange rate. */
-          followBase: true;
-        }
-    >;
+    creditPackPrices?: Array<{
+      creditPackId: string;
+      /** The pack's price set by hand, in the currency's minor unit. Required unless `followBase` is sent. Ignored when `followBase` is true and `price` is invalid. */
+      price?: number;
+      /** Follow the pack's USD price at the exchange rate. Required unless `price` is sent. Ignored when `price` is sent, unless it is true and `price` is invalid. */
+      followBase?: true;
+    }>;
   }>;
   /** Credit or balance rules; fields left out stay as they are. */
   rules?: {
@@ -339,7 +281,9 @@ export interface UpdatePlanFeatureParams {
   id: string;
   featureId: string;
   enabled?: boolean;
+  /** Must be 0 when `unlimited` is true, sent or already set on the plan feature. */
   includedAmount?: number;
+  /** When true, `includedAmount` must be 0, sent or already set on the plan feature. */
   unlimited?: boolean;
   overage?: {
     enabled?: boolean;
@@ -355,16 +299,22 @@ export interface RemovePlanFeatureParams {
 
 export interface AddPlanFeatureParams {
   id: string;
+  /** The feature's ID (`ftr_…`) or its code. */
   featureId: string;
   enabled?: boolean;
+  /** Must be 0 when `unlimited` is true. */
   includedAmount?: number;
+  /** When true, `includedAmount` must be 0. */
   unlimited?: boolean;
   overage?: {
     enabled?: boolean;
+    /** Must be above 0 when `enabled` is true, `pricingMode` is `fixed` and the plan is metered or balance. */
     unitPrice?: number;
   };
+  /** Above 0 only on a credits plan. */
   creditsPerUnit?: number | null;
   pricingMode?: "fixed" | "ai_model";
+  /** Required when `overage.enabled` is true, `pricingMode` is `ai_model` and the plan is metered or balance. */
   margin?: number | null;
 }
 
@@ -388,65 +338,37 @@ export interface ListPlanMovesParams {
   id: string;
 }
 
-export type CreatePlanMoveParams =
-  | {
-      id: string;
-      /** Public IDs of the subscriptions to move. */
-      subscriptionIds: Array<string>;
-      /** The version subscribers move to. */
-      toVersionId: string;
-      /** now changes features and the included amount today and the price at renewal; period_end moves each subscriber at its next renewal. */
-      effective: "now" | "period_end";
-      /** Per-subscriber changes that make each one fit, applied at its renewal. */
-      changes?: Array<{
-        subscriptionId: string;
-        /** Leave this subscriber on its version. */
-        keepOnVersion?: true;
-        billingInterval?:
-          | "weekly"
-          | "monthly"
-          | "quarterly"
-          | "semiannual"
-          | "yearly";
-        /** Lower its seats to the version's limit at renewal. */
-        seatLimit?: true;
-        /** Add-ons it stops paying at renewal. */
-        removeAddonIds?: Array<string>;
-        /** usd to charge it in USD from its renewal when the version does not sell the currency it pays, or the USD price of its country. */
-        currency?: string;
-      }>;
-      /** Check every subscriber without moving anyone. */
-      preview?: boolean;
-    }
-  | {
-      id: string;
-      /** Move every active, trialing and past due subscription on this version of the plan. */
-      fromVersionId: string;
-      /** The version subscribers move to. */
-      toVersionId: string;
-      /** now changes features and the included amount today and the price at renewal; period_end moves each subscriber at its next renewal. */
-      effective: "now" | "period_end";
-      /** Per-subscriber changes that make each one fit, applied at its renewal. */
-      changes?: Array<{
-        subscriptionId: string;
-        /** Leave this subscriber on its version. */
-        keepOnVersion?: true;
-        billingInterval?:
-          | "weekly"
-          | "monthly"
-          | "quarterly"
-          | "semiannual"
-          | "yearly";
-        /** Lower its seats to the version's limit at renewal. */
-        seatLimit?: true;
-        /** Add-ons it stops paying at renewal. */
-        removeAddonIds?: Array<string>;
-        /** usd to charge it in USD from its renewal when the version does not sell the currency it pays, or the USD price of its country. */
-        currency?: string;
-      }>;
-      /** Check every subscriber without moving anyone. */
-      preview?: boolean;
-    };
+export interface CreatePlanMoveParams {
+  id: string;
+  /** Public IDs of the subscriptions to move. Required unless `fromVersionId` is sent. Cannot be combined with `fromVersionId`. */
+  subscriptionIds?: Array<string>;
+  /** Move every active, trialing and past due subscription on this version of the plan. Another version than `toVersionId`. Required unless `subscriptionIds` is sent. Cannot be combined with `subscriptionIds`. */
+  fromVersionId?: string;
+  /** The version subscribers move to. */
+  toVersionId: string;
+  /** now changes features and the included amount today and the price at renewal; period_end moves each subscriber at its next renewal. */
+  effective: "now" | "period_end";
+  /** Per-subscriber changes that make each one fit, applied at its renewal. */
+  changes?: Array<{
+    subscriptionId: string;
+    /** Leave this subscriber on its version. */
+    keepOnVersion?: true;
+    billingInterval?:
+      | "weekly"
+      | "monthly"
+      | "quarterly"
+      | "semiannual"
+      | "yearly";
+    /** Lower its seats to the version's limit at renewal. */
+    seatLimit?: true;
+    /** Add-ons it stops paying at renewal. */
+    removeAddonIds?: Array<string>;
+    /** usd to charge it in USD from its renewal when the version does not sell the currency it pays, or the USD price of its country. */
+    currency?: string;
+  }>;
+  /** Check every subscriber without moving anyone. */
+  preview?: boolean;
+}
 
 export interface KeepPlanSubscriberOnVersionParams {
   id: string;
@@ -522,95 +444,61 @@ export interface DeletePlanPriceParams {
   priceId: string;
 }
 
-export type AddPlanPriceParams =
-  | {
-      id: string;
-      billingInterval:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time";
-      metadata?: Record<string, unknown>;
-      price: number;
-      trialDays?: number;
-      /** Set to false so the price's free trial starts without a payment method. Requires trialDays on the price. */
-      trialRequiresPaymentMethod?: boolean;
-      isDefault?: boolean;
-      includedBalance?: number | null;
-      includedCredits?: number | null;
-      marketPrices?: Array<{
-        /** Public ID of a reusable pricing market group. */
-        marketGroupId: string;
-        /** Presentment currency configured for this plan and market. */
-        currency:
-          | "usd"
-          | "ars"
-          | "brl"
-          | "clp"
-          | "cop"
-          | "pen"
-          | "uyu"
-          | "pyg"
-          | "bob"
-          | "mxn"
-          | "cad"
-          | "eur"
-          | "gbp"
-          | "jpy"
-          | "cny"
-          | "krw"
-          | "hkd"
-          | "sgd"
-          | "twd"
-          | "inr"
-          | "thb";
-        /** Market price in the currency's minor unit. */
-        price: number;
-      }>;
-    }
-  | {
-      id: string;
-      billingInterval:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time";
-      metadata?: Record<string, unknown>;
-      inheritsFromPriceId: string;
-      marketPrices: Array<{
-        /** Public ID of a reusable pricing market group. */
-        marketGroupId: string;
-        /** Presentment currency configured for this plan and market. */
-        currency:
-          | "usd"
-          | "ars"
-          | "brl"
-          | "clp"
-          | "cop"
-          | "pen"
-          | "uyu"
-          | "pyg"
-          | "bob"
-          | "mxn"
-          | "cad"
-          | "eur"
-          | "gbp"
-          | "jpy"
-          | "cny"
-          | "krw"
-          | "hkd"
-          | "sgd"
-          | "twd"
-          | "inr"
-          | "thb";
-        /** Market price in the currency's minor unit. */
-        price: number;
-      }>;
-    };
+export interface AddPlanPriceParams {
+  id: string;
+  billingInterval:
+    | "weekly"
+    | "monthly"
+    | "quarterly"
+    | "semiannual"
+    | "yearly"
+    | "one_time";
+  metadata?: Record<string, unknown>;
+  /** The base price, in the currency's minor unit. Required unless `inheritsFromPriceId` is sent. Cannot be combined with `inheritsFromPriceId`. */
+  price?: number;
+  /** Cannot be combined with `inheritsFromPriceId`. */
+  trialDays?: number;
+  /** Set to false so the price's free trial starts without a payment method. Requires trialDays on the price. Cannot be combined with `inheritsFromPriceId`. */
+  trialRequiresPaymentMethod?: boolean;
+  /** Cannot be combined with `inheritsFromPriceId`. */
+  isDefault?: boolean;
+  /** Only on a balance plan. Cannot be combined with `inheritsFromPriceId`. */
+  includedBalance?: number | null;
+  /** Only on a credits plan. Cannot be combined with `inheritsFromPriceId`. */
+  includedCredits?: number | null;
+  /** Market price overrides. Optional on a base price, where currency pricing remains the fallback elsewhere. Required when `inheritsFromPriceId` is sent. */
+  marketPrices?: Array<{
+    /** Public ID of a reusable pricing market group. */
+    marketGroupId: string;
+    /** Presentment currency configured for this plan and market. */
+    currency:
+      | "usd"
+      | "ars"
+      | "brl"
+      | "clp"
+      | "cop"
+      | "pen"
+      | "uyu"
+      | "pyg"
+      | "bob"
+      | "mxn"
+      | "cad"
+      | "eur"
+      | "gbp"
+      | "jpy"
+      | "cny"
+      | "krw"
+      | "hkd"
+      | "sgd"
+      | "twd"
+      | "inr"
+      | "thb";
+    /** Market price in the currency's minor unit. */
+    price: number;
+  }>;
+  /** Makes the price a selectable market price variant of this base price. It inherits the base terms and must override at least one market already configured on the base price. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`. */
+  inheritsFromPriceId?: string;
+}
 
 export interface SetPlanRegionalPricingParams {
   id: string;
@@ -643,6 +531,7 @@ export interface SetPlanRegionalPricingParams {
     includedBalance?: number;
   }>;
   features?: Array<{
+    /** The feature's ID (`ftr_…`) or its code. */
     featureId: string;
     overageUnitPrice: number;
   }>;
@@ -659,15 +548,12 @@ export interface UpdatePlanParams {
   metadata?: Record<string, unknown>;
   isPublic?: boolean;
   /** Credits plans only. What happens to unused plan credits at each reset. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
-  unusedPlanCredits?:
-    | {
-        type: "expire";
-      }
-    | {
-        type: "roll_over";
-        /** The most plan credits a subscription holds after a reset, including the credits that reset grants; credits above it expire. At least the included credits of every price. null means no limit other than the largest storable balance, 2,147,483,647 plan credits. */
-        maxPlanCredits: number | null;
-      };
+  unusedPlanCredits?: {
+    /** `expire`: each reset replaces unused plan credits with the price's included credits. `roll_over`: unused plan credits roll over: each reset adds the price's included credits to them. */
+    type: "expire" | "roll_over";
+    /** The most plan credits a subscription holds after a reset, including the credits that reset grants; credits above it expire. At least the included credits of every price. null means no limit other than the largest storable balance, 2,147,483,647 plan credits. Required when `type` is `roll_over`. Ignored when `type` is `expire`. */
+    maxPlanCredits?: number | null;
+  };
   /** Credits plans only. true makes the plan credits unlimited: usage never spends them, only planCreditLimit caps it, and every price includes 0 credits. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
   unlimitedPlanCredits?: boolean;
   /** Credits plans only. The most plan credits a subscription spends per day or per week; null removes the limit. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
@@ -678,15 +564,12 @@ export interface UpdatePlanParams {
     interval: "day" | "week";
   } | null;
   /** Balance plans only. What happens to unused plan balance at each reset. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
-  unusedPlanBalance?:
-    | {
-        type: "expire";
-      }
-    | {
-        type: "roll_over";
-        /** The most plan balance a subscription holds after a reset, in USD cents, including the balance that reset grants; balance above it expires. At least the included balance of every price. Other currencies convert it with the plan's exchange rate unless the dashboard sets a custom amount for that currency. null means no limit other than the largest storable amount, 2,147,483,647 cents. */
-        maxPlanBalance: number | null;
-      };
+  unusedPlanBalance?: {
+    /** `expire`: each reset replaces unused plan balance with the price's included balance. `roll_over`: unused plan balance rolls over: each reset adds the price's included balance to it. */
+    type: "expire" | "roll_over";
+    /** The most plan balance a subscription holds after a reset, in USD cents, including the balance that reset grants; balance above it expires. At least the included balance of every price. Other currencies convert it with the plan's exchange rate unless the dashboard sets a custom amount for that currency. null means no limit other than the largest storable amount, 2,147,483,647 cents. Required when `type` is `roll_over`. Ignored when `type` is `expire`. */
+    maxPlanBalance?: number | null;
+  };
   /** Balance plans only. true makes the plan balance unlimited: usage never spends it, only planBalanceLimit caps it, and every price and country includes no balance. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
   unlimitedPlanBalance?: boolean;
   /** Balance plans only. The most plan balance a subscription spends per day or per week, in USD cents; null removes the limit. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
@@ -698,7 +581,7 @@ export interface UpdatePlanParams {
   } | null;
   /** Credits and balance plans only. false lets usage continue past the plan and purchased amounts and bills the missing amount as overage at the next renewal; a credits plan bills it at the price per credit and needs one. Trials and free plans always stop, so free plans accept only true. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
   blockOnExhaustion?: boolean;
-  /** Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling. Requires a free plan in a plan group; replaces the group's previous default plan. false unmarks it. */
+  /** Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan in a plan group; replaces the group's previous default plan. false unmarks it. */
   isDefault?: boolean;
 }
 
@@ -775,15 +658,12 @@ export interface CreatePlanParams {
   /** Credits and balance plans. Omitted, credits plans and free plans stop usage when the plan and purchased amounts run out, and paid balance plans bill the missing balance as overage. A new credits plan always stops usage: it allows overage only with a price per credit, which is set after creation, and then `PATCH /v1/plans/{id}` turns overage on. */
   blockOnExhaustion?: boolean;
   /** Credits plans only. What happens to unused plan credits at each reset; omitted means they expire. */
-  unusedPlanCredits?:
-    | {
-        type: "expire";
-      }
-    | {
-        type: "roll_over";
-        /** The most plan credits a subscription holds after a reset, including the credits that reset grants; credits above it expire. At least the included credits of every price. null means no limit other than the largest storable balance, 2,147,483,647 plan credits. */
-        maxPlanCredits: number | null;
-      };
+  unusedPlanCredits?: {
+    /** `expire`: each reset replaces unused plan credits with the price's included credits. `roll_over`: unused plan credits roll over: each reset adds the price's included credits to them. */
+    type: "expire" | "roll_over";
+    /** The most plan credits a subscription holds after a reset, including the credits that reset grants; credits above it expire. At least the included credits of every price. null means no limit other than the largest storable balance, 2,147,483,647 plan credits. Required when `type` is `roll_over`. Ignored when `type` is `expire`. */
+    maxPlanCredits?: number | null;
+  };
   /** Credits plans only. true makes the plan credits unlimited: usage never spends them, only planCreditLimit caps it, and every price includes 0 credits. Omitted means false. */
   unlimitedPlanCredits?: boolean;
   /** Credits plans only. The most plan credits a subscription spends per day or per week; omitted or null means no limit. */
@@ -794,15 +674,12 @@ export interface CreatePlanParams {
     interval: "day" | "week";
   } | null;
   /** Balance plans only. What happens to unused plan balance at each reset; omitted means it expires. */
-  unusedPlanBalance?:
-    | {
-        type: "expire";
-      }
-    | {
-        type: "roll_over";
-        /** The most plan balance a subscription holds after a reset, in USD cents, including the balance that reset grants; balance above it expires. At least the included balance of every price. Other currencies convert it with the plan's exchange rate unless the dashboard sets a custom amount for that currency. null means no limit other than the largest storable amount, 2,147,483,647 cents. */
-        maxPlanBalance: number | null;
-      };
+  unusedPlanBalance?: {
+    /** `expire`: each reset replaces unused plan balance with the price's included balance. `roll_over`: unused plan balance rolls over: each reset adds the price's included balance to it. */
+    type: "expire" | "roll_over";
+    /** The most plan balance a subscription holds after a reset, in USD cents, including the balance that reset grants; balance above it expires. At least the included balance of every price. Other currencies convert it with the plan's exchange rate unless the dashboard sets a custom amount for that currency. null means no limit other than the largest storable amount, 2,147,483,647 cents. Required when `type` is `roll_over`. Ignored when `type` is `expire`. */
+    maxPlanBalance?: number | null;
+  };
   /** Balance plans only. true makes the plan balance unlimited: usage never spends it, only planBalanceLimit caps it, and every price and country includes no balance. Omitted means false. */
   unlimitedPlanBalance?: boolean;
   /** Balance plans only. The most plan balance a subscription spends per day or per week, in USD cents; omitted or null means no limit. */
@@ -813,7 +690,7 @@ export interface CreatePlanParams {
     interval: "day" | "week";
   } | null;
   planGroupId?: string;
-  /** Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling. Requires a free plan with a planGroupId; replaces the group's previous default plan. */
+  /** Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan with a planGroupId; replaces the group's previous default plan. */
   isDefault?: boolean;
   metadata?: Record<string, unknown>;
 }

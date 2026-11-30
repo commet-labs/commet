@@ -25,6 +25,7 @@ export interface ListPaymentsParams {
 }
 
 export interface CreatePaymentParams {
+  /** In the currency's minor unit, at least the currency's minimum charge. */
   amount: number;
   currency: string;
   customerId?: string;

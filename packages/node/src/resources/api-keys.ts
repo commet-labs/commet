@@ -15,25 +15,44 @@ export interface CreateApiKeyParams {
   name: string;
   expiresInDays?: number;
   permissions?: {
-    customer?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    subscription?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    invoice?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    usage?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    seat?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    plan?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    plan_group?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    feature?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    addon?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    credit_pack?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    offer?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    promo_code?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    market_group?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    payment?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    transaction?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    payout?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    test_clock?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    organization?: Array<"read"> | ["read", "write"] | ["write", "read"];
-    api_key?: Array<"read"> | ["read", "write"] | ["write", "read"];
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    customer?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    subscription?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    invoice?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    usage?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    seat?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    plan?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    plan_group?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    feature?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    addon?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    credit_pack?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    offer?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    promo_code?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    market_group?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    payment?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    transaction?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    payout?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    test_clock?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    organization?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    api_key?: Array<"read" | "write">;
   };
 }
 
