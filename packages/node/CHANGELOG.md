@@ -1,5 +1,11 @@
 # @commet/node
 
+## 9.14.0
+
+### Minor Changes
+
+- eb039f5: Point the SDK at another Commet host with the `baseUrl` option or the `COMMET_BASE_URL` environment variable (the option wins; production is the default).
+
 ## 9.13.0
 
 ### Minor Changes
