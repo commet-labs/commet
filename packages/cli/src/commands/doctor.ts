@@ -9,6 +9,7 @@ import {
   findProjectRoot,
   type InstalledCommetPackage,
 } from "../utils/agent-project";
+import { findEnvironmentVariable } from "../utils/environment-files";
 import { setupAgentRules } from "./agents";
 
 export interface DoctorCheck {
@@ -156,7 +157,7 @@ export function runDoctor(startDirectory: string): DoctorReport {
   }
 
   for (const variableName of sourceConfiguration.environmentVariables) {
-    const source = findEnvironmentVariableSource(projectRoot, variableName);
+    const source = findEnvironmentVariable(projectRoot, variableName)?.source;
     checks.push(
       source
         ? {
@@ -555,53 +556,6 @@ function stripComments(source: string): string {
 function extension(fileName: string): string {
   const dot = fileName.lastIndexOf(".");
   return dot === -1 ? "" : fileName.slice(dot);
-}
-
-function findEnvironmentVariableSource(
-  projectRoot: string,
-  variableName: string,
-): string | undefined {
-  if (process.env[variableName]?.trim()) return "process environment";
-
-  const nodeEnvironment = process.env.NODE_ENV?.trim() || "development";
-  const environmentFiles = [
-    `.env.${nodeEnvironment}.local`,
-    ...(nodeEnvironment === "test" ? [] : [".env.local"]),
-    `.env.${nodeEnvironment}`,
-    ".env",
-  ];
-  for (const environmentFile of environmentFiles) {
-    const envPath = join(projectRoot, environmentFile);
-    if (!existsSync(envPath)) continue;
-    const value = readEnvironmentVariable(
-      readFileSync(envPath, "utf8"),
-      variableName,
-    );
-    if (value?.trim()) return environmentFile;
-  }
-  return undefined;
-}
-
-function readEnvironmentVariable(
-  content: string,
-  variableName: string,
-): string | undefined {
-  for (const line of content.split(/\r?\n/)) {
-    const match = line.match(
-      /^\s*(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*=\s*(.*)\s*$/,
-    );
-    if (match?.[1] !== variableName) continue;
-    const rawValue = match[2]?.trim();
-    if (!rawValue) return undefined;
-    if (
-      (rawValue.startsWith('"') && rawValue.endsWith('"')) ||
-      (rawValue.startsWith("'") && rawValue.endsWith("'"))
-    ) {
-      return rawValue.slice(1, -1);
-    }
-    return rawValue.replace(/\s+#.*$/, "").trim();
-  }
-  return undefined;
 }
 
 function readInstalledApiVersion(

@@ -1,13 +1,15 @@
+import { BASE_URL } from "./base-url";
 import { loadAuth } from "./config";
 import { getClientInfoHeader, getUserAgent, markApiRequest } from "./telemetry";
 
-export const BASE_URL = "https://commet.co";
+export { BASE_URL };
 
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {},
+  credentials?: { apiKey: string },
 ): Promise<{ data?: T; error?: { code: string; message: string } }> {
-  const apiKey = process.env.COMMET_API_KEY;
+  const apiKey = credentials?.apiKey ?? process.env.COMMET_API_KEY;
   const auth = apiKey ? null : loadAuth();
 
   if (!apiKey && !auth) {

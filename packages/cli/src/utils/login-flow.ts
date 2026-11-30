@@ -1,7 +1,7 @@
 import chalk from "chalk";
 import open from "open";
 import ora from "ora";
-import { BASE_URL } from "./api";
+import { BASE_URL } from "./base-url";
 import { saveAuth } from "./config";
 import { commetColor } from "./prompt-theme";
 

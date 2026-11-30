@@ -58,6 +58,7 @@ await commet.subscriptions.create({
 ## Commands
 
 ```bash
+commet init            # Get a sandbox API key for this project, with or without an account
 commet login           # Authenticate with Commet
 commet logout          # Remove credentials
 commet link            # Link project to organization

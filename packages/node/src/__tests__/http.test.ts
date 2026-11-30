@@ -43,6 +43,26 @@ describe("CommetHTTPClient", () => {
       );
     });
 
+    it("sends requests to the baseUrl option, then COMMET_BASE_URL, then production", async () => {
+      vi.stubEnv("COMMET_BASE_URL", "http://localhost:3015/");
+      vi.mocked(fetch).mockImplementation(async () =>
+        jsonResponse({ success: true, data: {} }),
+      );
+
+      await createClient({ baseUrl: "http://127.0.0.1:4000" }).get(
+        "/customers",
+      );
+      await createClient().get("/customers");
+      vi.unstubAllEnvs();
+      await createClient().get("/customers");
+
+      expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
+        "http://127.0.0.1:4000/api/v1/customers",
+        "http://localhost:3015/api/v1/customers",
+        "https://commet.co/api/v1/customers",
+      ]);
+    });
+
     it("appends query parameters", async () => {
       const client = createClient();
       vi.mocked(fetch).mockResolvedValueOnce(

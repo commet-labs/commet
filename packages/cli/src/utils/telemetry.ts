@@ -1,3 +1,4 @@
+import { BASE_URL } from "./base-url";
 import { resolveCliCommand } from "./command-name";
 import { loadProjectConfig } from "./config";
 
@@ -6,7 +7,7 @@ declare const __CLI_VERSION__: string;
 const CLI_VERSION: string =
   typeof __CLI_VERSION__ !== "undefined" ? __CLI_VERSION__ : "0.0.0";
 
-const TELEMETRY_URL = "https://commet.co/api/cli/telemetry";
+const TELEMETRY_URL = `${BASE_URL}/api/cli/telemetry`;
 
 function detectRuntime(): { name: string; version: string } {
   if ("Bun" in globalThis) {
