@@ -9,7 +9,7 @@ The operation could not complete its payment or required tax calculation.
 
 ## What to do
 
-Follow the operation-specific response message and details to correct the payment method, provider condition, or tax calculation failure.
+Follow the operation-specific response message and details to correct the payment method, provider condition, or tax calculation failure. When a card is declined on a plan change, a purchase that sent successUrl or a one-time charge, details.checkoutUrl is a link where the customer pays it with another method.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

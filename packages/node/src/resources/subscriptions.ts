@@ -28,7 +28,7 @@ export interface DeactivateAddonParams {
 export interface ActivateAddonParams {
   id: string;
   addonId: string;
-  /** Where the customer returns after paying. When it is set and the subscription has no saved payment method, the response has status `requires_checkout` and a `checkoutUrl` where the customer pays this purchase and saves the method in one step. Without it, the request is rejected when there is no saved payment method. A saved method is always charged directly, and a declined charge is rejected either way. */
+  /** Where the customer returns after paying. When it is set and the subscription has no saved payment method, or the saved method is declined or asks for authentication, the response has status `requires_checkout` and a `checkoutUrl` where the customer pays this purchase and saves the method in one step. Without it, the request is rejected in both cases. A saved method is always charged directly first, and a payment that fails for any other reason is rejected either way. */
   successUrl?: string;
 }
 
@@ -58,7 +58,7 @@ export interface TopupBalanceParams {
   id: string;
   /** The amount to add, in minor units of the subscription currency (cents; whole units for zero-decimal currencies). */
   amount: number;
-  /** Where the customer returns after paying. When it is set and the subscription has no saved payment method, the response has status `requires_checkout` and a `checkoutUrl` where the customer pays this purchase and saves the method in one step. Without it, the request is rejected when there is no saved payment method. A saved method is always charged directly, and a declined charge is rejected either way. */
+  /** Where the customer returns after paying. When it is set and the subscription has no saved payment method, or the saved method is declined or asks for authentication, the response has status `requires_checkout` and a `checkoutUrl` where the customer pays this purchase and saves the method in one step. Without it, the request is rejected in both cases. A saved method is always charged directly first, and a payment that fails for any other reason is rejected either way. */
   successUrl?: string;
 }
 
@@ -68,34 +68,26 @@ export interface CancelSubscriptionParams {
   immediate?: boolean;
 }
 
-export type ChangePlanParams =
-  | {
-      id: string;
-      newPlanId?: string;
-      newBillingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly";
-      successUrl?: string;
-      offerId?: string;
-      promoCode?: never;
-    }
-  | {
-      id: string;
-      newPlanId?: string;
-      newBillingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly";
-      successUrl?: string;
-      offerId?: never;
-      /** Promo code whose Offer prices the change, validated with the checkout's rules: a code the checkout would refuse returns 400 validation_error with the checkout's reason in details.reason. Cannot be combined with offerId. */
-      promoCode: string;
-    };
+export interface ChangePlanParams {
+  id: string;
+  newBillingInterval?:
+    | "weekly"
+    | "monthly"
+    | "quarterly"
+    | "semiannual"
+    | "yearly";
+  successUrl?: string;
+  /** Cannot be combined with `promoCode`. */
+  offerId?: string;
+  /** Promo code whose Offer prices the change, validated with the checkout's rules: a code the checkout would refuse returns 400 validation_error with the checkout's reason in details.reason. Cannot be combined with `offerId`. */
+  promoCode?: string;
+  /** The plan's ID (`pln_…`) or its code. Cannot be combined with `planCode`. */
+  newPlanId?: string;
+  /** Code of the destination plan, or `<plan code>:<experiment code>` to change to the experiment's latest version while it runs (the plan's current version once the experiment is won or archived). Same rules as planCode on subscription creation. Cannot be combined with `newPlanId`. */
+  planCode?: string;
+  /** Public ID of a published version of the destination plan, current or not, including a running experiment's versions. The change is priced, checked out and activated on that version. Only for an immediate change to another paid plan, and not with an experiment code. When omitted, the change lands on the plan's current version, or the version its experiment code sells. Requires `newPlanId` or `planCode`. */
+  planVersionId?: string;
+}
 
 export interface ChangeSubscriptionVersionParams {
   id: string;
@@ -107,25 +99,23 @@ export interface ChangeSubscriptionVersionParams {
   currency?: string;
 }
 
-export type PurchaseCreditsParams =
-  | {
-      id: string;
-      creditPackId: string;
-      quantity?: never;
-      /** Where the customer returns after paying. When it is set and the subscription has no saved payment method, the response has status `requires_checkout` and a `checkoutUrl` where the customer pays this purchase and saves the method in one step. Without it, the request is rejected when there is no saved payment method. A saved method is always charged directly, and a declined charge is rejected either way. */
-      successUrl?: string;
-    }
-  | {
-      id: string;
-      quantity: number;
-      /** Where the customer returns after paying. When it is set and the subscription has no saved payment method, the response has status `requires_checkout` and a `checkoutUrl` where the customer pays this purchase and saves the method in one step. Without it, the request is rejected when there is no saved payment method. A saved method is always charged directly, and a declined charge is rejected either way. */
-      successUrl?: string;
-    };
+export interface PurchaseCreditsParams {
+  id: string;
+  /** Required unless `quantity` is sent. Cannot be combined with `quantity`. */
+  creditPackId?: string;
+  /** Required unless `creditPackId` is sent. Cannot be combined with `creditPackId`. */
+  quantity?: number;
+  /** Where the customer returns after paying. When it is set and the subscription has no saved payment method, or the saved method is declined or asks for authentication, the response has status `requires_checkout` and a `checkoutUrl` where the customer pays this purchase and saves the method in one step. Without it, the request is rejected in both cases. A saved method is always charged directly first, and a payment that fails for any other reason is rejected either way. */
+  successUrl?: string;
+}
 
 export interface ApplySubscriptionOfferParams {
   id: string;
   offerId: string;
-  /** @format date-time */
+  /**
+   * Only for a pending payment checkout, and later than the current time.
+   * @format date-time
+   */
   expiresAt?: string;
 }
 
@@ -162,34 +152,26 @@ export interface CreatePrepaidPeriodsCheckoutParams {
   successUrl?: string;
 }
 
-export type PreviewChangePlanParams =
-  | {
-      id: string;
-      planId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time";
-      offerId?: string;
-      promoCode?: never;
-    }
-  | {
-      id: string;
-      planId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time";
-      offerId?: never;
-      /** Promo code whose Offer prices the change, validated with the checkout's rules: a code the checkout would refuse returns 400 validation_error with the checkout's reason in details.reason. Cannot be combined with offerId. */
-      promoCode: string;
-    };
+export interface PreviewChangePlanParams {
+  id: string;
+  billingInterval?:
+    | "weekly"
+    | "monthly"
+    | "quarterly"
+    | "semiannual"
+    | "yearly"
+    | "one_time";
+  /** Cannot be combined with `promoCode`. */
+  offerId?: string;
+  /** Promo code whose Offer prices the change, validated with the checkout's rules: a code the checkout would refuse returns 400 validation_error with the checkout's reason in details.reason. Cannot be combined with `offerId`. */
+  promoCode?: string;
+  /** The plan's ID (`pln_…`) or its code. Required unless `planCode` is sent. Cannot be combined with `planCode`. */
+  planId?: string;
+  /** Code of the destination plan, or `<plan code>:<experiment code>` to change to the experiment's latest version while it runs (the plan's current version once the experiment is won or archived). Same rules as planCode on subscription creation. Required unless `planId` is sent. Cannot be combined with `planId`. */
+  planCode?: string;
+  /** Public ID of a published version of the destination plan, current or not, including a running experiment's versions. The change is priced, checked out and activated on that version. Only for an immediate change to another paid plan, and not with an experiment code. When omitted, the change lands on the plan's current version, or the version its experiment code sells. */
+  planVersionId?: string;
+}
 
 export interface ReactivateSubscriptionParams {
   id: string;
@@ -225,269 +207,63 @@ export interface GetActiveSubscriptionParams {
 }
 
 export interface ListSubscriptionsParams {
+  cursor?: string;
+  limit?: number;
   customerId?: string;
   status?: SubscriptionStatus;
   planVersionId?: string;
 }
 
-export type CreateSubscriptionParams =
-  | {
-      customerId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time"
-        | null;
-      /** Public price ID. When omitted, Commet selects the default price for the billing interval and still applies its market pricing. */
-      priceId?: string;
-      initialSeats?: Record<string, number>;
-      /** Payment provider name or exact public payment connection ID for the initial checkout. Overrides country routing when present. */
-      provider?: "stripe" | "commet" | "dlocal" | string;
-      /** Payment methods the initial checkout may offer. Restricts what the checkout already offers for the buyer's country, currency and payment connection; it never enables a method the connection does not have and never changes routing. When none of them is available to the buyer, the checkout shows that it cannot accept payments. */
-      paymentMethodTypes?: Array<
-        | "card"
-        | "mercado_pago"
-        | "oxxo"
-        | "google_pay"
-        | "smartpix"
-        | "apple_pay"
-        | "link"
-      >;
-      name?: string;
-      /** @format date-time */
-      startDate?: string;
-      successUrl?: string;
-      /** Billing periods of the subscription's interval paid with the first payment, including the current one. Defaults to 1. The interval does not change: each paid period renews at zero and the subscription renews normally after the last one unless `cancelAtPeriodEnd` is true. */
-      prepaidPeriods?: number;
-      /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. */
-      cancelAtPeriodEnd?: boolean;
-      /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. */
-      planVersionId?: string;
-      offerId?: never;
-      promoCode?: string;
-      /** Trial length in days, replacing the price's trial. A customer who already had this plan, in a trial or paying, gets no trial and goes through the regular checkout. */
-      customTrialDays?: number;
-      skipTrial?: boolean;
-      planId: string;
-    }
-  | {
-      customerId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time"
-        | null;
-      /** Public price ID. When omitted, Commet selects the default price for the billing interval and still applies its market pricing. */
-      priceId?: string;
-      initialSeats?: Record<string, number>;
-      /** Payment provider name or exact public payment connection ID for the initial checkout. Overrides country routing when present. */
-      provider?: "stripe" | "commet" | "dlocal" | string;
-      /** Payment methods the initial checkout may offer. Restricts what the checkout already offers for the buyer's country, currency and payment connection; it never enables a method the connection does not have and never changes routing. When none of them is available to the buyer, the checkout shows that it cannot accept payments. */
-      paymentMethodTypes?: Array<
-        | "card"
-        | "mercado_pago"
-        | "oxxo"
-        | "google_pay"
-        | "smartpix"
-        | "apple_pay"
-        | "link"
-      >;
-      name?: string;
-      /** @format date-time */
-      startDate?: string;
-      successUrl?: string;
-      /** Billing periods of the subscription's interval paid with the first payment, including the current one. Defaults to 1. The interval does not change: each paid period renews at zero and the subscription renews normally after the last one unless `cancelAtPeriodEnd` is true. */
-      prepaidPeriods?: number;
-      /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. */
-      cancelAtPeriodEnd?: boolean;
-      /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. */
-      planVersionId?: string;
-      offerId?: never;
-      promoCode?: string;
-      /** Trial length in days, replacing the price's trial. A customer who already had this plan, in a trial or paying, gets no trial and goes through the regular checkout. */
-      customTrialDays?: number;
-      skipTrial?: boolean;
-      /** The plan code, or an experiment code as `<plan code>:<experiment code>` to sell the version the experiment sells. */
-      planCode: string;
-    }
-  | {
-      customerId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time"
-        | null;
-      /** Public price ID. When omitted, Commet selects the default price for the billing interval and still applies its market pricing. */
-      priceId?: string;
-      initialSeats?: Record<string, number>;
-      /** Payment provider name or exact public payment connection ID for the initial checkout. Overrides country routing when present. */
-      provider?: "stripe" | "commet" | "dlocal" | string;
-      /** Payment methods the initial checkout may offer. Restricts what the checkout already offers for the buyer's country, currency and payment connection; it never enables a method the connection does not have and never changes routing. When none of them is available to the buyer, the checkout shows that it cannot accept payments. */
-      paymentMethodTypes?: Array<
-        | "card"
-        | "mercado_pago"
-        | "oxxo"
-        | "google_pay"
-        | "smartpix"
-        | "apple_pay"
-        | "link"
-      >;
-      name?: string;
-      /** @format date-time */
-      startDate?: string;
-      successUrl?: string;
-      /** Billing periods of the subscription's interval paid with the first payment, including the current one. Defaults to 1. The interval does not change: each paid period renews at zero and the subscription renews normally after the last one unless `cancelAtPeriodEnd` is true. */
-      prepaidPeriods?: number;
-      /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. */
-      cancelAtPeriodEnd?: boolean;
-      /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. */
-      planVersionId?: string;
-      offerId: string;
-      promoCode?: never;
-      /** Trial length in days, replacing the price's trial. A customer who already had this plan, in a trial or paying, gets no trial and goes through the regular checkout. */
-      customTrialDays?: number;
-      skipTrial?: boolean;
-      planId: string;
-    }
-  | {
-      customerId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time"
-        | null;
-      /** Public price ID. When omitted, Commet selects the default price for the billing interval and still applies its market pricing. */
-      priceId?: string;
-      initialSeats?: Record<string, number>;
-      /** Payment provider name or exact public payment connection ID for the initial checkout. Overrides country routing when present. */
-      provider?: "stripe" | "commet" | "dlocal" | string;
-      /** Payment methods the initial checkout may offer. Restricts what the checkout already offers for the buyer's country, currency and payment connection; it never enables a method the connection does not have and never changes routing. When none of them is available to the buyer, the checkout shows that it cannot accept payments. */
-      paymentMethodTypes?: Array<
-        | "card"
-        | "mercado_pago"
-        | "oxxo"
-        | "google_pay"
-        | "smartpix"
-        | "apple_pay"
-        | "link"
-      >;
-      name?: string;
-      /** @format date-time */
-      startDate?: string;
-      successUrl?: string;
-      /** Billing periods of the subscription's interval paid with the first payment, including the current one. Defaults to 1. The interval does not change: each paid period renews at zero and the subscription renews normally after the last one unless `cancelAtPeriodEnd` is true. */
-      prepaidPeriods?: number;
-      /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. */
-      cancelAtPeriodEnd?: boolean;
-      /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. */
-      planVersionId?: string;
-      offerId: string;
-      promoCode?: never;
-      /** Trial length in days, replacing the price's trial. A customer who already had this plan, in a trial or paying, gets no trial and goes through the regular checkout. */
-      customTrialDays?: number;
-      skipTrial?: boolean;
-      /** The plan code, or an experiment code as `<plan code>:<experiment code>` to sell the version the experiment sells. */
-      planCode: string;
-    }
-  | {
-      customerId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time"
-        | null;
-      /** Public price ID. When omitted, Commet selects the default price for the billing interval and still applies its market pricing. */
-      priceId?: string;
-      initialSeats?: Record<string, number>;
-      /** Payment provider name or exact public payment connection ID for the initial checkout. Overrides country routing when present. */
-      provider?: "stripe" | "commet" | "dlocal" | string;
-      /** Payment methods the initial checkout may offer. Restricts what the checkout already offers for the buyer's country, currency and payment connection; it never enables a method the connection does not have and never changes routing. When none of them is available to the buyer, the checkout shows that it cannot accept payments. */
-      paymentMethodTypes?: Array<
-        | "card"
-        | "mercado_pago"
-        | "oxxo"
-        | "google_pay"
-        | "smartpix"
-        | "apple_pay"
-        | "link"
-      >;
-      name?: string;
-      /** @format date-time */
-      startDate?: string;
-      successUrl?: string;
-      /** Billing periods of the subscription's interval paid with the first payment, including the current one. Defaults to 1. The interval does not change: each paid period renews at zero and the subscription renews normally after the last one unless `cancelAtPeriodEnd` is true. */
-      prepaidPeriods?: number;
-      /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. */
-      cancelAtPeriodEnd?: boolean;
-      /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. */
-      planVersionId?: string;
-      offerId?: never;
-      /** Public card promotion ID. The offer is shown immediately and remains conditional on card eligibility until checkout confirmation. */
-      cardPromotionId: string;
-      promoCode?: never;
-      customTrialDays?: never;
-      skipTrial?: false;
-      planId: string;
-    }
-  | {
-      customerId: string;
-      billingInterval?:
-        | "weekly"
-        | "monthly"
-        | "quarterly"
-        | "semiannual"
-        | "yearly"
-        | "one_time"
-        | null;
-      /** Public price ID. When omitted, Commet selects the default price for the billing interval and still applies its market pricing. */
-      priceId?: string;
-      initialSeats?: Record<string, number>;
-      /** Payment provider name or exact public payment connection ID for the initial checkout. Overrides country routing when present. */
-      provider?: "stripe" | "commet" | "dlocal" | string;
-      /** Payment methods the initial checkout may offer. Restricts what the checkout already offers for the buyer's country, currency and payment connection; it never enables a method the connection does not have and never changes routing. When none of them is available to the buyer, the checkout shows that it cannot accept payments. */
-      paymentMethodTypes?: Array<
-        | "card"
-        | "mercado_pago"
-        | "oxxo"
-        | "google_pay"
-        | "smartpix"
-        | "apple_pay"
-        | "link"
-      >;
-      name?: string;
-      /** @format date-time */
-      startDate?: string;
-      successUrl?: string;
-      /** Billing periods of the subscription's interval paid with the first payment, including the current one. Defaults to 1. The interval does not change: each paid period renews at zero and the subscription renews normally after the last one unless `cancelAtPeriodEnd` is true. */
-      prepaidPeriods?: number;
-      /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. */
-      cancelAtPeriodEnd?: boolean;
-      /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. */
-      planVersionId?: string;
-      offerId?: never;
-      /** Public card promotion ID. The offer is shown immediately and remains conditional on card eligibility until checkout confirmation. */
-      cardPromotionId: string;
-      promoCode?: never;
-      customTrialDays?: never;
-      skipTrial?: false;
-      /** The plan code, or an experiment code as `<plan code>:<experiment code>` to sell the version the experiment sells. */
-      planCode: string;
-    };
+export interface CreateSubscriptionParams {
+  customerId: string;
+  billingInterval?:
+    | "weekly"
+    | "monthly"
+    | "quarterly"
+    | "semiannual"
+    | "yearly"
+    | "one_time"
+    | null;
+  /** Public price ID. When omitted, Commet selects the default price for the billing interval and still applies its market pricing. */
+  priceId?: string;
+  initialSeats?: Record<string, number>;
+  /** Payment provider name or exact public payment connection ID for the initial checkout. Overrides country routing when present. Not available on free plans or with a free trial that requires no payment method. */
+  provider?: "stripe" | "commet" | "dlocal" | string;
+  /** Payment methods the initial checkout may offer. Restricts what the checkout already offers for the buyer's country, currency and payment connection; it never enables a method the connection does not have and never changes routing. When none of them is available to the buyer, the checkout shows that it cannot accept payments. Not available on free plans or with a free trial that requires no payment method. */
+  paymentMethodTypes?: Array<
+    | "card"
+    | "mercado_pago"
+    | "oxxo"
+    | "google_pay"
+    | "smartpix"
+    | "apple_pay"
+    | "link"
+  >;
+  name?: string;
+  /** @format date-time */
+  startDate?: string;
+  successUrl?: string;
+  /** Billing periods of the subscription's interval paid with the first payment, including the current one. Defaults to 1. The interval does not change: each paid period renews at zero and the subscription renews normally after the last one unless `cancelAtPeriodEnd` is true. Above 1, needs a paid recurring price, cannot take an Offer whose phases bill on another interval and cannot be combined with `customTrialDays` above 0. */
+  prepaidPeriods?: number;
+  /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. When the plan's group has a default free plan, it moves to that plan then instead of ending. When true, needs a paid recurring price and cannot be combined with `customTrialDays` above 0. */
+  cancelAtPeriodEnd?: boolean;
+  /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. Cannot be combined with an experiment code in `planCode`. */
+  planVersionId?: string;
+  /** Cannot be combined with `promoCode`. Cannot be combined with `cardPromotionId`. */
+  offerId?: string;
+  /** Cannot be combined with `offerId`. Cannot be combined with `cardPromotionId`. */
+  promoCode?: string;
+  /** Trial length in days, replacing the price's trial. A customer who already had this plan, in a trial or paying, gets no trial and goes through the regular checkout. Above 0, cannot be combined with `prepaidPeriods` above 1 or with `cancelAtPeriodEnd` true. Cannot be combined with `cardPromotionId`. */
+  customTrialDays?: number;
+  /** Cannot be `true` with `cardPromotionId`. */
+  skipTrial?: boolean;
+  /** Public card promotion ID. The offer is shown immediately and remains conditional on card eligibility until checkout confirmation. Cannot be combined with `offerId`. Cannot be combined with `promoCode`. Cannot be combined with `customTrialDays`. Cannot be used when `skipTrial` is `true`. */
+  cardPromotionId?: string;
+  /** Required unless `planCode` is sent. Cannot be combined with `planCode`. */
+  planId?: string;
+  /** The plan code, or an experiment code as `<plan code>:<experiment code>` to sell the version the experiment sells. Required unless `planId` is sent. Cannot be combined with `planId`. */
+  planCode?: string;
+}
 
 export class SubscriptionsResource {
   constructor(private httpClient: CommetHTTPClient) {}
@@ -505,7 +281,7 @@ export class SubscriptionsResource {
     );
   }
 
-  /** Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Without a saved payment method, send successUrl to receive a checkout that charges the activation and saves the method. Rejected with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable. */
+  /** Activate an add-on on a subscription. Creates the activation invoice and charges a prorated amount for the current billing period; the add-on is active once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the activation and saves the method. Rejected with 409 while the add-on is active or an activation of it is still processing. An add-on that the subscription's plan version does not sell is rejected with addon_unavailable. */
   async activateAddon(
     params: ActivateAddonParams,
     options?: RequestOptions,
@@ -553,7 +329,7 @@ export class SubscriptionsResource {
     );
   }
 
-  /** Top up a balance subscription. Creates the top-up invoice and charges the customer's payment method for the amount plus tax. Once the payment is confirmed, adds the amount to the subscription's purchased balance (after paying back any overage owed on the plan balance), marks the invoice paid and emits `balance.topped_up`. Purchased balance is spent after the plan balance and is kept until the subscription ends. Without a saved payment method, send successUrl to receive a checkout that charges the top-up and saves the method. Rejected with 400 when the subscription is not on a balance plan, its plan has top-ups turned off, or the amount is below the effective minimum: the plan's minimum top-up in the subscription currency, raised to the currency's minimum charge. */
+  /** Top up a balance subscription. Creates the top-up invoice and charges the customer's payment method for the amount plus tax. Once the payment is confirmed, adds the amount to the subscription's purchased balance (after paying back any overage owed on the plan balance), marks the invoice paid and emits `balance.topped_up`. Purchased balance is spent after the plan balance and is kept until the subscription ends. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the top-up and saves the method. Rejected with 400 when the subscription is not on a balance plan, its plan has top-ups turned off, or the amount is below the effective minimum: the plan's minimum top-up in the subscription currency, raised to the currency's minimum charge. */
   async topupBalance(
     params: TopupBalanceParams,
     options?: RequestOptions,
@@ -566,7 +342,7 @@ export class SubscriptionsResource {
     );
   }
 
-  /** Cancel immediately or at period end and return the updated subscription. */
+  /** Cancel immediately or at period end and return the updated subscription. When the plan's group has a default free plan, a paid subscription moves to that plan instead of ending: now when `immediate` is true, otherwise at the end of the period or trial as a scheduled plan change that `POST /subscriptions/{id}/uncancel` undoes. The move sends `subscription.plan_change_scheduled` and `subscription.plan_changed` with the `reason` as `cancelReason`, never `subscription.canceled`. Cancelling the default plan itself ends the subscription. */
   async cancel(
     params: CancelSubscriptionParams,
     options?: RequestOptions,
@@ -601,7 +377,7 @@ export class SubscriptionsResource {
     );
   }
 
-  /** Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Without a saved payment method, send successUrl to receive a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable. */
+  /** Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable. */
   async purchaseCredits(
     params: PurchaseCreditsParams,
     options?: RequestOptions,
@@ -702,7 +478,7 @@ export class SubscriptionsResource {
     );
   }
 
-  /** Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A canceled subscription may apply an Offer by offerId; past-due recovery cannot. */
+  /** Reactivates a subscription. A past_due subscription retries its outstanding renewal charge (recovering to active on success). A canceled subscription generates a fresh invoice, charges the saved card, and resets the billing period; when that invoice totals zero, for example under an Offer, it is marked paid without a charge and the subscription becomes active at once, still requiring a saved payment method. On a successful charge the subscription becomes active; a declined charge returns an error with a recoveryUrl in the error details that can be sent to the customer to update their card. A past_due subscription without a payment method returns no_payment_method with the same recoveryUrl. A canceled subscription may apply an Offer by offerId; past-due recovery cannot. */
   async reactivate(
     params: ReactivateSubscriptionParams,
     options?: RequestOptions,
@@ -772,7 +548,7 @@ export class SubscriptionsResource {
     );
   }
 
-  /** Revert a scheduled cancellation and return the updated subscription. Only works before cancellation takes effect. */
+  /** Revert a scheduled cancellation and return the updated subscription. Only works before cancellation takes effect. When the cancellation scheduled a move to the group's default plan instead, it reverts that move: the subscription keeps its plan and renews normally. */
   async uncancel(
     params: UncancelSubscriptionParams,
     options?: RequestOptions,
@@ -789,7 +565,7 @@ export class SubscriptionsResource {
     return this.httpClient.get("/subscriptions/active", params, options);
   }
 
-  /** List all subscriptions. Filter by customer ID or status. */
+  /** List subscriptions, newest first. Filter by customer ID, status or plan version. Send `limit` or `cursor` to receive them in pages and follow `nextCursor` while `hasMore` is true; without them the response holds every matching subscription, up to 80,000. */
   async list(
     params?: ListSubscriptionsParams,
     options?: RequestOptions,
@@ -802,7 +578,7 @@ export class SubscriptionsResource {
     return this.httpClient.get("/subscriptions", params, options);
   }
 
-  /** Create a subscription for a customer. Commet selects the default price when priceId is omitted. The subscription starts at the base USD price; market and currency are resolved from the buyer's request country when the checkout opens. Without an offer override, Commet applies the price's automatic introductory Offer. Pass offerId to apply an active compatible Offer directly, or cardPromotionId to preselect a card-eligible Promotional Offer for the initial checkout when card promotions are enabled for the organization. For the initial checkout, provider accepts either a processor name or an exact payment connection ID. When the price's free trial requires no payment method, the subscription starts trialing right away with no checkout (checkoutUrl null, hasPaymentMethod false); it cannot be combined with offerId, promoCode, cardPromotionId or provider, and an organization that cannot charge yet receives 403. */
+  /** Create a subscription for a customer. Commet selects the default price when priceId is omitted. The subscription starts at the base USD price; market and currency are resolved from the buyer's request country when the checkout opens. Without an offer override, Commet applies the price's automatic introductory Offer. Pass offerId to apply an active compatible Offer directly, or cardPromotionId to preselect a card-eligible Promotional Offer for the initial checkout when card promotions are enabled for the organization. For the initial checkout, provider accepts either a processor name or an exact payment connection ID. When the price's free trial requires no payment method, the subscription starts trialing right away with no checkout (checkoutUrl null, hasPaymentMethod false); it cannot be combined with offerId, promoCode, cardPromotionId, provider or paymentMethodTypes, and an organization that cannot charge yet receives 403. When the customer already has a past_due subscription, the 409 error details carry its subscriptionId, its status and, while its renewal is unpaid, a recoveryUrl where the customer can pay it. */
   async create(
     params: CreateSubscriptionParams,
     options?: RequestOptions,

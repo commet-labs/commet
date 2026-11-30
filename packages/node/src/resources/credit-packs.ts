@@ -13,7 +13,7 @@ export interface UpdateCreditPackParams {
   credits?: number;
   price?: number;
   isActive?: boolean;
-  /** Plans that sell the credit pack, replacing the current ones. Empty means every plan; omitted keeps them. */
+  /** Plans that sell the credit pack, replacing the current ones. Empty means every plan; omitted keeps them. Each entry is a plan ID (`pln_…`) or a plan code. */
   planIds?: Array<string>;
 }
 
@@ -27,7 +27,7 @@ export interface CreateCreditPackParams {
   credits: number;
   price: number;
   isActive?: boolean;
-  /** Plans that sell the credit pack. Omitted or empty, every plan sells it. Plans created later sell it too. */
+  /** Plans that sell the credit pack. Omitted or empty, every plan sells it. Plans created later sell it too. Each entry is a plan ID (`pln_…`) or a plan code. */
   planIds?: Array<string>;
 }
 

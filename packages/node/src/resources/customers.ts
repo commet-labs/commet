@@ -54,58 +54,39 @@ export interface RevokePlanGrantParams {
   reason: string;
 }
 
-export type UpdatePlanGrantParams =
-  | {
-      id: string;
-      grantId: string;
-      reason: string;
-      duration: "cycles";
-      durationCycles: number;
-    }
-  | {
-      id: string;
-      grantId: string;
-      reason: string;
-      duration: "until_date";
-      /** @format date-time */
-      expiresAt: string;
-    }
-  | {
-      id: string;
-      grantId: string;
-      reason: string;
-      duration: "until_revoked";
-    };
+export interface UpdatePlanGrantParams {
+  id: string;
+  grantId: string;
+  duration: "cycles" | "until_date" | "until_revoked";
+  reason: string;
+  /** Required when `duration` is `cycles`. Ignored when `duration` is `until_date` or `until_revoked`. */
+  durationCycles?: number;
+  /**
+   * Required when `duration` is `until_date`. Ignored when `duration` is `cycles` or `until_revoked`.
+   * @format date-time
+   */
+  expiresAt?: string;
+}
 
 export interface ListPlanGrantsParams {
   id: string;
 }
 
-export type CreatePlanGrantParams =
-  | {
-      id: string;
-      subscriptionId: string;
-      planId: string;
-      reason: string;
-      duration: "cycles";
-      durationCycles: number;
-    }
-  | {
-      id: string;
-      subscriptionId: string;
-      planId: string;
-      reason: string;
-      duration: "until_date";
-      /** @format date-time */
-      expiresAt: string;
-    }
-  | {
-      id: string;
-      subscriptionId: string;
-      planId: string;
-      reason: string;
-      duration: "until_revoked";
-    };
+export interface CreatePlanGrantParams {
+  id: string;
+  duration: "cycles" | "until_date" | "until_revoked";
+  subscriptionId: string;
+  /** The plan's ID (`pln_…`) or its code. */
+  planId: string;
+  reason: string;
+  /** Required when `duration` is `cycles`. Ignored when `duration` is `until_date` or `until_revoked`. */
+  durationCycles?: number;
+  /**
+   * Required when `duration` is `until_date`. Ignored when `duration` is `cycles` or `until_revoked`.
+   * @format date-time
+   */
+  expiresAt?: string;
+}
 
 export interface GetCustomerParams {
   id: string;

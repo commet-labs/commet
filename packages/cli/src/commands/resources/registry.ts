@@ -64,13 +64,13 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--included-units <number>",
-            description: "Included units",
+            description: "Only on a metered add-on.",
             parse: parseNumber,
             sdkKey: "includedUnits",
           },
           {
             flag: "--overage-rate <number>",
-            description: "Overage rate",
+            description: "Only on a metered or balance add-on.",
             parse: parseNumber,
             sdkKey: "overageRate",
           },
@@ -127,6 +127,12 @@ export const resourceDefinitions: ResourceDef[] = [
         hasParams: true,
         params: [
           {
+            flag: "--consumption-model <consumption-model>",
+            description: "Consumption model",
+            required: true,
+            sdkKey: "consumptionModel",
+          },
+          {
             flag: "--name <name>",
             description: "Name",
             required: true,
@@ -157,26 +163,21 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "planIds",
           },
           {
-            flag: "--consumption-model <consumption-model>",
-            description: "Consumption model",
-            required: true,
-            sdkKey: "consumptionModel",
-          },
-          {
             flag: "--included-units <number>",
-            description: "Included units",
+            description: "Required when `consumptionModel` is `metered`.",
             parse: parseNumber,
             sdkKey: "includedUnits",
           },
           {
             flag: "--overage-rate <number>",
-            description: "Overage rate",
+            description:
+              "Required when `consumptionModel` is `metered` or `balance`.",
             parse: parseNumber,
             sdkKey: "overageRate",
           },
           {
             flag: "--credit-cost <number>",
-            description: "Credit cost",
+            description: "Required when `consumptionModel` is `credits`.",
             parse: parseNumber,
             sdkKey: "creditCost",
           },
@@ -187,19 +188,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["name", "basePrice", "featureId", "consumptionModel"],
-          [
-            "name",
-            "basePrice",
-            "featureId",
-            "consumptionModel",
-            "includedUnits",
-            "overageRate",
-          ],
-          ["name", "basePrice", "featureId", "consumptionModel", "creditCost"],
-          ["name", "basePrice", "featureId", "consumptionModel", "overageRate"],
         ],
       },
     },
@@ -567,26 +555,26 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "grantId",
           },
           {
-            flag: "--reason <reason>",
-            description: "Reason",
-            required: true,
-            sdkKey: "reason",
-          },
-          {
             flag: "--duration <duration>",
             description: "Duration",
             required: true,
             sdkKey: "duration",
           },
           {
+            flag: "--reason <reason>",
+            description: "Reason",
+            required: true,
+            sdkKey: "reason",
+          },
+          {
             flag: "--duration-cycles <number>",
-            description: "Duration cycles",
+            description: "Required when `duration` is `cycles`.",
             parse: parseNumber,
             sdkKey: "durationCycles",
           },
           {
             flag: "--expires-at <expires-at>",
-            description: "Expires at",
+            description: "Required when `duration` is `until_date`.",
             sdkKey: "expiresAt",
           },
           {
@@ -596,11 +584,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["reason", "duration", "durationCycles"],
-          ["reason", "duration", "expiresAt"],
-          ["reason", "duration"],
         ],
       },
       "list-plan-grants": {
@@ -630,6 +613,12 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "id",
           },
           {
+            flag: "--duration <duration>",
+            description: "Duration",
+            required: true,
+            sdkKey: "duration",
+          },
+          {
             flag: "--subscription-id <subscription-id>",
             description: "Subscription id",
             required: true,
@@ -637,7 +626,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--plan-id <plan-id>",
-            description: "Plan id",
+            description: "The plan's ID (`pln_…`) or its code.",
             required: true,
             sdkKey: "planId",
           },
@@ -648,20 +637,14 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "reason",
           },
           {
-            flag: "--duration <duration>",
-            description: "Duration",
-            required: true,
-            sdkKey: "duration",
-          },
-          {
             flag: "--duration-cycles <number>",
-            description: "Duration cycles",
+            description: "Required when `duration` is `cycles`.",
             parse: parseNumber,
             sdkKey: "durationCycles",
           },
           {
             flag: "--expires-at <expires-at>",
-            description: "Expires at",
+            description: "Required when `duration` is `until_date`.",
             sdkKey: "expiresAt",
           },
           {
@@ -671,11 +654,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["subscriptionId", "planId", "reason", "duration", "durationCycles"],
-          ["subscriptionId", "planId", "reason", "duration", "expiresAt"],
-          ["subscriptionId", "planId", "reason", "duration"],
         ],
       },
       get: {
@@ -1348,7 +1326,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--ends-at <ends-at>",
-            description: "Ends at",
+            description: "After `startsAt`.",
             sdkKey: "endsAt",
           },
           {
@@ -1356,6 +1334,19 @@ export const resourceDefinitions: ResourceDef[] = [
             description: "Active",
             parse: parseBool,
             sdkKey: "active",
+          },
+          {
+            flag: "--plan-ids <json>",
+            description:
+              "Plans the offer is limited to: it cannot be applied to a subscription on another plan, and an applied offer ends when the subscriber changes to one.",
+            parse: parseJson,
+            sdkKey: "planIds",
+          },
+          {
+            flag: "--billing-interval <billing-interval>",
+            description:
+              "Billing interval the offer is limited to: it cannot be applied to a subscription on another interval, and an applied offer ends when the subscriber changes to one.",
+            sdkKey: "billingInterval",
           },
           {
             flag: "--idempotency-key <key>",
@@ -1405,8 +1396,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       create: {
         method: "create",
-        description:
-          "Create reusable offer terms without assigning a plan, price, eligibility rule, or distribution channel.",
+        description: "Create reusable offer terms.",
         hasParams: true,
         params: [
           {
@@ -1435,7 +1425,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--ends-at <ends-at>",
-            description: "Ends at",
+            description: "After `startsAt`.",
             sdkKey: "endsAt",
           },
           {
@@ -1443,6 +1433,19 @@ export const resourceDefinitions: ResourceDef[] = [
             description: "Active",
             parse: parseBool,
             sdkKey: "active",
+          },
+          {
+            flag: "--plan-ids <json>",
+            description:
+              "Plans the offer is limited to: it cannot be applied to a subscription on another plan, and an applied offer ends when the subscriber changes to one.",
+            parse: parseJson,
+            sdkKey: "planIds",
+          },
+          {
+            flag: "--billing-interval <billing-interval>",
+            description:
+              "Billing interval the offer is limited to: it cannot be applied to a subscription on another interval, and an applied offer ends when the subscriber changes to one.",
+            sdkKey: "billingInterval",
           },
           {
             flag: "--idempotency-key <key>",
@@ -1569,7 +1572,8 @@ export const resourceDefinitions: ResourceDef[] = [
         params: [
           {
             flag: "--amount <number>",
-            description: "Amount",
+            description:
+              "In the currency's minor unit, at least the currency's minimum charge.",
             required: true,
             parse: parseNumber,
             sdkKey: "amount",
@@ -1741,7 +1745,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--plan-ids <json>",
-            description: "Plan ids",
+            description: "Each entry is a plan ID (`pln_…`) or a plan code.",
             required: true,
             parse: parseJson,
             sdkKey: "planIds",
@@ -1769,7 +1773,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--plan-id <plan-id>",
-            description: "Plan id",
+            description: "The plan's ID (`pln_…`) or its code.",
             required: true,
             sdkKey: "planId",
           },
@@ -1941,15 +1945,15 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "changes",
           },
           {
+            flag: "--experiment-code <experiment-code>",
+            description: "The experiment's own code, after the plan's code.",
+            sdkKey: "experimentCode",
+          },
+          {
             flag: "--preview <boolean>",
             description: "Check everything without publishing.",
             parse: parseBool,
             sdkKey: "preview",
-          },
-          {
-            flag: "--experiment-code <experiment-code>",
-            description: "The experiment's own code, after the plan's code.",
-            sdkKey: "experimentCode",
           },
           {
             flag: "--idempotency-key <key>",
@@ -1958,11 +1962,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["publishAs"],
-          ["publishAs", "experimentCode"],
-          ["publishAs"],
         ],
       },
       "get-draft": {
@@ -2340,13 +2339,15 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--included-amount <number>",
-            description: "Included amount",
+            description:
+              "Must be 0 when `unlimited` is true, sent or already set on the plan feature.",
             parse: parseNumber,
             sdkKey: "includedAmount",
           },
           {
             flag: "--unlimited <boolean>",
-            description: "Unlimited",
+            description:
+              "When true, `includedAmount` must be 0, sent or already set on the plan feature.",
             parse: parseBool,
             sdkKey: "unlimited",
           },
@@ -2404,7 +2405,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--feature-id <feature-id>",
-            description: "Feature id",
+            description: "The feature's ID (`ftr_…`) or its code.",
             required: true,
             sdkKey: "featureId",
           },
@@ -2416,13 +2417,13 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--included-amount <number>",
-            description: "Included amount",
+            description: "Must be 0 when `unlimited` is true.",
             parse: parseNumber,
             sdkKey: "includedAmount",
           },
           {
             flag: "--unlimited <boolean>",
-            description: "Unlimited",
+            description: "When true, `includedAmount` must be 0.",
             parse: parseBool,
             sdkKey: "unlimited",
           },
@@ -2434,7 +2435,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--credits-per-unit <number|null>",
-            description: "Credits per unit",
+            description: "Above 0 only on a credits plan.",
             parse: parseNullableNumber,
             sdkKey: "creditsPerUnit",
           },
@@ -2445,7 +2446,8 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--margin <number|null>",
-            description: "Margin",
+            description:
+              "Required when `overage.enabled` is true, `pricingMode` is `ai_model` and the plan is metered or balance.",
             parse: parseNullableNumber,
             sdkKey: "margin",
           },
@@ -2570,6 +2572,12 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "subscriptionIds",
           },
           {
+            flag: "--from-version-id <from-version-id>",
+            description:
+              "Move every active, trialing and past due subscription on this version of the plan.",
+            sdkKey: "fromVersionId",
+          },
+          {
             flag: "--to-version-id <to-version-id>",
             description: "The version subscribers move to.",
             required: true,
@@ -2596,22 +2604,12 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "preview",
           },
           {
-            flag: "--from-version-id <from-version-id>",
-            description:
-              "Move every active, trialing and past due subscription on this version of the plan.",
-            sdkKey: "fromVersionId",
-          },
-          {
             flag: "--idempotency-key <key>",
             description:
               "Unique key used to safely retry this write for 24 hours without applying it twice.",
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["subscriptionIds", "toVersionId", "effective"],
-          ["fromVersionId", "toVersionId", "effective"],
         ],
       },
       "keep-subscriber-on-version": {
@@ -2854,13 +2852,13 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--price <number>",
-            description: "Price",
+            description: "The base price, in the currency's minor unit.",
             parse: parseNumber,
             sdkKey: "price",
           },
           {
             flag: "--trial-days <number>",
-            description: "Trial days",
+            description: "Cannot be combined with `inheritsFromPriceId`.",
             parse: parseNumber,
             sdkKey: "trialDays",
           },
@@ -2873,31 +2871,32 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--is-default <boolean>",
-            description: "Is default",
+            description: "Cannot be combined with `inheritsFromPriceId`.",
             parse: parseBool,
             sdkKey: "isDefault",
           },
           {
             flag: "--included-balance <number|null>",
-            description: "Included balance",
+            description: "Only on a balance plan.",
             parse: parseNullableNumber,
             sdkKey: "includedBalance",
           },
           {
             flag: "--included-credits <number|null>",
-            description: "Included credits",
+            description: "Only on a credits plan.",
             parse: parseNullableNumber,
             sdkKey: "includedCredits",
           },
           {
             flag: "--market-prices <json>",
-            description: "Market prices",
+            description: "Market price overrides.",
             parse: parseJson,
             sdkKey: "marketPrices",
           },
           {
             flag: "--inherits-from-price-id <inherits-from-price-id>",
-            description: "Inherits from price id",
+            description:
+              "Makes the price a selectable market price variant of this base price.",
             sdkKey: "inheritsFromPriceId",
           },
           {
@@ -2907,10 +2906,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["billingInterval", "price"],
-          ["billingInterval", "inheritsFromPriceId", "marketPrices"],
         ],
       },
       "set-regional-pricing": {
@@ -3048,7 +3043,7 @@ export const resourceDefinitions: ResourceDef[] = [
           {
             flag: "--is-default <boolean>",
             description:
-              "Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling.",
+              "Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling.",
             parse: parseBool,
             sdkKey: "isDefault",
           },
@@ -3325,7 +3320,7 @@ export const resourceDefinitions: ResourceDef[] = [
           {
             flag: "--is-default <boolean>",
             description:
-              "Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends from the customer portal, a revoked payment authorization or exhausted dunning moves to it instead of canceling.",
+              "Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling.",
             parse: parseBool,
             sdkKey: "isDefault",
           },
@@ -3356,16 +3351,20 @@ export const resourceDefinitions: ResourceDef[] = [
         description: "Generate a customer portal URL.",
         hasParams: true,
         params: [
-          { flag: "--email <email>", description: "Email", sdkKey: "email" },
+          {
+            flag: "--email <email>",
+            description: "Required unless `customerId` is sent.",
+            sdkKey: "email",
+          },
+          {
+            flag: "--customer-id <customer-id>",
+            description: "Required unless `email` is sent.",
+            sdkKey: "customerId",
+          },
           {
             flag: "--return-url <return-url>",
             description: "Return url",
             sdkKey: "returnUrl",
-          },
-          {
-            flag: "--customer-id <customer-id>",
-            description: "Customer id",
-            sdkKey: "customerId",
           },
           {
             flag: "--idempotency-key <key>",
@@ -3375,7 +3374,6 @@ export const resourceDefinitions: ResourceDef[] = [
             requestOption: true,
           },
         ],
-        requiredAlternatives: [["email"], ["customerId"]],
       },
     },
   },
@@ -3386,7 +3384,8 @@ export const resourceDefinitions: ResourceDef[] = [
     actions: {
       get: {
         method: "get",
-        description: "Retrieve a promo code by its public ID.",
+        description:
+          "Retrieve a promo code by its public ID or by the code customers enter, in any letter case.",
         hasParams: true,
         params: [
           {
@@ -3433,7 +3432,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--plan-ids <json>",
-            description: "Plan ids",
+            description: "Each entry is a plan ID (`pln_…`) or a plan code.",
             parse: parseJson,
             sdkKey: "planIds",
           },
@@ -3507,7 +3506,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--plan-ids <json>",
-            description: "Plan ids",
+            description: "Each entry is a plan ID (`pln_…`) or a plan code.",
             parse: parseJson,
             sdkKey: "planIds",
           },
@@ -3928,11 +3927,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "id",
           },
           {
-            flag: "--new-plan-id <new-plan-id>",
-            description: "New plan id",
-            sdkKey: "newPlanId",
-          },
-          {
             flag: "--new-billing-interval <new-billing-interval>",
             description: "New billing interval",
             sdkKey: "newBillingInterval",
@@ -3944,13 +3938,31 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--offer-id <offer-id>",
-            description: "Offer id",
+            description: "Cannot be combined with `promoCode`.",
             sdkKey: "offerId",
           },
           {
             flag: "--promo-code <promo-code>",
-            description: "Promo code",
+            description:
+              "Promo code whose Offer prices the change, validated with the checkout's rules: a code the checkout would refuse returns 400 validation_error with the checkout's reason in details.reason.",
             sdkKey: "promoCode",
+          },
+          {
+            flag: "--new-plan-id <new-plan-id>",
+            description: "The plan's ID (`pln_…`) or its code.",
+            sdkKey: "newPlanId",
+          },
+          {
+            flag: "--plan-code <plan-code>",
+            description:
+              "Code of the destination plan, or `<plan code>:<experiment code>` to change to the experiment's latest version while it runs (the plan's current version once the experiment is won or archived).",
+            sdkKey: "planCode",
+          },
+          {
+            flag: "--plan-version-id <plan-version-id>",
+            description:
+              "Public ID of a published version of the destination plan, current or not, including a running experiment's versions.",
+            sdkKey: "planVersionId",
           },
           {
             flag: "--idempotency-key <key>",
@@ -3960,7 +3972,6 @@ export const resourceDefinitions: ResourceDef[] = [
             requestOption: true,
           },
         ],
-        requiredAlternatives: [["promoCode"]],
       },
       "change-version": {
         method: "changeVersion",
@@ -4016,12 +4027,12 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--credit-pack-id <credit-pack-id>",
-            description: "Credit pack id",
+            description: "Required unless `quantity` is sent.",
             sdkKey: "creditPackId",
           },
           {
             flag: "--quantity <number>",
-            description: "Quantity",
+            description: "Required unless `creditPackId` is sent.",
             parse: parseNumber,
             sdkKey: "quantity",
           },
@@ -4038,7 +4049,6 @@ export const resourceDefinitions: ResourceDef[] = [
             requestOption: true,
           },
         ],
-        requiredAlternatives: [["creditPackId"], ["quantity"]],
       },
       "apply-offer": {
         method: "applyOffer",
@@ -4059,7 +4069,8 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--expires-at <expires-at>",
-            description: "Expires at",
+            description:
+              "Only for a pending payment checkout, and later than the current time.",
             sdkKey: "expiresAt",
           },
           {
@@ -4238,25 +4249,37 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "id",
           },
           {
-            flag: "--plan-id <plan-id>",
-            description: "Plan id",
-            required: true,
-            sdkKey: "planId",
-          },
-          {
             flag: "--billing-interval <billing-interval>",
             description: "Billing interval",
             sdkKey: "billingInterval",
           },
           {
             flag: "--offer-id <offer-id>",
-            description: "Offer id",
+            description: "Cannot be combined with `promoCode`.",
             sdkKey: "offerId",
           },
           {
             flag: "--promo-code <promo-code>",
-            description: "Promo code",
+            description:
+              "Promo code whose Offer prices the change, validated with the checkout's rules: a code the checkout would refuse returns 400 validation_error with the checkout's reason in details.reason.",
             sdkKey: "promoCode",
+          },
+          {
+            flag: "--plan-id <plan-id>",
+            description: "The plan's ID (`pln_…`) or its code.",
+            sdkKey: "planId",
+          },
+          {
+            flag: "--plan-code <plan-code>",
+            description:
+              "Code of the destination plan, or `<plan code>:<experiment code>` to change to the experiment's latest version while it runs (the plan's current version once the experiment is won or archived).",
+            sdkKey: "planCode",
+          },
+          {
+            flag: "--plan-version-id <plan-version-id>",
+            description:
+              "Public ID of a published version of the destination plan, current or not, including a running experiment's versions.",
+            sdkKey: "planVersionId",
           },
           {
             flag: "--idempotency-key <key>",
@@ -4266,7 +4289,6 @@ export const resourceDefinitions: ResourceDef[] = [
             requestOption: true,
           },
         ],
-        requiredAlternatives: [["planId"], ["planId", "promoCode"]],
       },
       reactivate: {
         method: "reactivate",
@@ -4412,9 +4434,20 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       list: {
         method: "list",
-        description: "List all subscriptions.",
+        description: "List subscriptions, newest first.",
         hasParams: true,
         params: [
+          {
+            flag: "--cursor <cursor>",
+            description: "Cursor",
+            sdkKey: "cursor",
+          },
+          {
+            flag: "--limit <number>",
+            description: "Limit",
+            parse: parseNumber,
+            sdkKey: "limit",
+          },
           {
             flag: "--customer-id <customer-id>",
             description: "Customer id",
@@ -4504,12 +4537,12 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--offer-id <offer-id>",
-            description: "Offer id",
+            description: "Cannot be combined with `promoCode`.",
             sdkKey: "offerId",
           },
           {
             flag: "--promo-code <promo-code>",
-            description: "Promo code",
+            description: "Cannot be combined with `offerId`.",
             sdkKey: "promoCode",
           },
           {
@@ -4520,13 +4553,18 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--skip-trial <boolean>",
-            description: "Skip trial",
+            description: "Cannot be `true` with `cardPromotionId`.",
             parse: parseBool,
             sdkKey: "skipTrial",
           },
           {
+            flag: "--card-promotion-id <card-promotion-id>",
+            description: "Public card promotion ID.",
+            sdkKey: "cardPromotionId",
+          },
+          {
             flag: "--plan-id <plan-id>",
-            description: "Plan id",
+            description: "Required unless `planCode` is sent.",
             sdkKey: "planId",
           },
           {
@@ -4536,25 +4574,12 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "planCode",
           },
           {
-            flag: "--card-promotion-id <card-promotion-id>",
-            description: "Public card promotion ID.",
-            sdkKey: "cardPromotionId",
-          },
-          {
             flag: "--idempotency-key <key>",
             description:
               "Unique key used to safely retry this write for 24 hours without applying it twice.",
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["customerId", "planId"],
-          ["customerId", "planCode"],
-          ["customerId", "offerId", "planId"],
-          ["customerId", "offerId", "planCode"],
-          ["customerId", "cardPromotionId", "planId"],
-          ["customerId", "cardPromotionId", "planCode"],
         ],
       },
     },
@@ -4593,13 +4618,13 @@ export const resourceDefinitions: ResourceDef[] = [
         params: [
           {
             flag: "--advance-days <number>",
-            description: "Advance days",
+            description: "Required unless `frozenTime` is sent.",
             parse: parseNumber,
             sdkKey: "advanceDays",
           },
           {
             flag: "--frozen-time <frozen-time>",
-            description: "Frozen time",
+            description: "Required unless `advanceDays` is sent.",
             sdkKey: "frozenTime",
           },
           {
@@ -4610,7 +4635,6 @@ export const resourceDefinitions: ResourceDef[] = [
             requestOption: true,
           },
         ],
-        requiredAlternatives: [["advanceDays"], ["frozenTime"]],
       },
     },
   },
@@ -4776,34 +4800,41 @@ export const resourceDefinitions: ResourceDef[] = [
             parse: parseJson,
             sdkKey: "properties",
           },
-          { flag: "--model <model>", description: "Model", sdkKey: "model" },
+          {
+            flag: "--model <model>",
+            description:
+              "Required when `inputTokens`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent.",
+            sdkKey: "model",
+          },
           {
             flag: "--input-tokens <number>",
-            description: "Input tokens",
+            description:
+              "Required when `model`, `outputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent.",
             parse: parseNumber,
             sdkKey: "inputTokens",
           },
           {
             flag: "--output-tokens <number>",
-            description: "Output tokens",
+            description:
+              "Required when `model`, `inputTokens`, `cacheReadTokens` or `cacheWriteTokens` is sent.",
             parse: parseNumber,
             sdkKey: "outputTokens",
           },
           {
             flag: "--value <number>",
-            description: "Value",
+            description: "Defaults to `1` unless `model` is sent.",
             parse: parseNumber,
             sdkKey: "value",
           },
           {
             flag: "--cache-read-tokens <number>",
-            description: "Cache read tokens",
+            description: "Requires `model`, `inputTokens` and `outputTokens`.",
             parse: parseNumber,
             sdkKey: "cacheReadTokens",
           },
           {
             flag: "--cache-write-tokens <number>",
-            description: "Cache write tokens",
+            description: "Requires `model`, `inputTokens` and `outputTokens`.",
             parse: parseNumber,
             sdkKey: "cacheWriteTokens",
           },
@@ -4814,10 +4845,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["featureCode", "customerId", "model", "inputTokens", "outputTokens"],
-          ["featureCode", "customerId"],
         ],
       },
       set: {
@@ -4899,12 +4926,12 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--customer-id <customer-id>",
-            description: "Customer id",
+            description: "Required unless `externalId` is sent.",
             sdkKey: "customerId",
           },
           {
             flag: "--external-id <external-id>",
-            description: "External id",
+            description: "Required unless `customerId` is sent.",
             sdkKey: "externalId",
           },
           {
@@ -4914,10 +4941,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["featureCode", "customerId"],
-          ["featureCode", "externalId"],
         ],
       },
       get: {
@@ -4959,12 +4982,12 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--customer-id <customer-id>",
-            description: "Customer id",
+            description: "Required unless `externalId` is sent.",
             sdkKey: "customerId",
           },
           {
             flag: "--external-id <external-id>",
-            description: "External id",
+            description: "Required unless `customerId` is sent.",
             sdkKey: "externalId",
           },
           {
@@ -4974,10 +4997,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["featureCode", "customerId"],
-          ["featureCode", "externalId"],
         ],
       },
       set: {
@@ -5001,12 +5020,12 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--customer-id <customer-id>",
-            description: "Customer id",
+            description: "Required unless `externalId` is sent.",
             sdkKey: "customerId",
           },
           {
             flag: "--external-id <external-id>",
-            description: "External id",
+            description: "Required unless `customerId` is sent.",
             sdkKey: "externalId",
           },
           {
@@ -5016,10 +5035,6 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "idempotencyKey",
             requestOption: true,
           },
-        ],
-        requiredAlternatives: [
-          ["featureCode", "count", "customerId"],
-          ["featureCode", "count", "externalId"],
         ],
       },
     },

@@ -4,7 +4,7 @@ API version: `2026-08-27`
 
 ## getUrl
 
-`commet.portal.getUrl(params, options?)`
+`commet.portal.getUrl(params?, options?)`
 
 `POST /portal/sessions` · operation `request-portal-access`
 
@@ -12,14 +12,9 @@ Generate a customer portal URL. Exactly one identifier (email or customerId) is 
 
 ### Parameters
 
-- `email` (`string`, optional)
+- `email` (`string`, optional) — Required unless `customerId` is sent. Cannot be combined with `customerId`.
+- `customerId` (`string`, optional) — Required unless `email` is sent. Cannot be combined with `email`.
 - `returnUrl` (`string`, optional)
-- `customerId` (`string`, optional)
-
-### Valid parameter combinations
-
-- `email`
-- `customerId`
 
 ### Request options
 

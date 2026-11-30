@@ -6,46 +6,37 @@ export interface GetAllQuotaAllowancesParams {
   customerId: string;
 }
 
-export type RemoveQuotaParams =
-  | {
-      featureCode: string;
-      count?: number;
-      customerId: string;
-    }
-  | {
-      featureCode: string;
-      count?: number;
-      externalId: string;
-    };
+export interface RemoveQuotaParams {
+  featureCode: string;
+  count?: number;
+  /** Required unless `externalId` is sent. Cannot be combined with `externalId`. */
+  customerId?: string;
+  /** Required unless `customerId` is sent. Cannot be combined with `customerId`. */
+  externalId?: string;
+}
 
 export interface GetQuotaAllowanceParams {
   customerId: string;
   featureCode: string;
 }
 
-export type AddQuotaParams =
-  | {
-      featureCode: string;
-      count?: number;
-      customerId: string;
-    }
-  | {
-      featureCode: string;
-      count?: number;
-      externalId: string;
-    };
+export interface AddQuotaParams {
+  featureCode: string;
+  count?: number;
+  /** Required unless `externalId` is sent. Cannot be combined with `externalId`. */
+  customerId?: string;
+  /** Required unless `customerId` is sent. Cannot be combined with `customerId`. */
+  externalId?: string;
+}
 
-export type SetQuotaParams =
-  | {
-      featureCode: string;
-      count: number;
-      customerId: string;
-    }
-  | {
-      featureCode: string;
-      count: number;
-      externalId: string;
-    };
+export interface SetQuotaParams {
+  featureCode: string;
+  count: number;
+  /** Required unless `externalId` is sent. Cannot be combined with `externalId`. */
+  customerId?: string;
+  /** Required unless `customerId` is sent. Cannot be combined with `customerId`. */
+  externalId?: string;
+}
 
 export class QuotaResource {
   constructor(private httpClient: CommetHTTPClient) {}

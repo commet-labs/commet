@@ -9,7 +9,7 @@ The subscription status does not permit the requested operation.
 
 ## What to do
 
-Read the current subscription status and use the lifecycle operation supported for that state.
+Read the current subscription status and use the lifecycle operation supported for that state. When the subscription is past due, details.recoveryUrl is a link where the customer can pay its debt.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

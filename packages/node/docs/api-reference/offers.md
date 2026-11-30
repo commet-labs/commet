@@ -30,11 +30,13 @@ Replace reusable offer terms. Existing applications keep their immutable accepte
 
 - `id` (`string`, required)
 - `name` (`string`, required)
-- `phases` (`Array<{ type: "percentage"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; percentage: number } | { type: "amount_off"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; amounts: Array<{ currency: string; amount: number }> } | { type: "fixed_price"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; prices: Array<{ currency: string; amount: number }> }>`, required)
+- `phases` (`Array<{ type: "percentage" | "amount_off" | "fixed_price"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; percentage?: number; amounts?: Array<{ currency: string; amount: number }>; prices?: Array<{ currency: string; amount: number }> }>`, required)
 - `metadata` (`Record<string, unknown>`, optional)
 - `startsAt` (`string | null`, optional)
-- `endsAt` (`string | null`, optional)
+- `endsAt` (`string | null`, optional) — After `startsAt`.
 - `active` (`boolean`, optional)
+- `planIds` (`Array<string>`, optional) — Plans the offer is limited to: it cannot be applied to a subscription on another plan, and an applied offer ends when the subscriber changes to one. An empty list removes the limit. Omit to keep the current limit. Each entry is a plan ID (`pln_…`) or a plan code.
+- `billingInterval` (`"weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time" | null`, optional) — Billing interval the offer is limited to: it cannot be applied to a subscription on another interval, and an applied offer ends when the subscriber changes to one. Null removes the limit. Omit to keep the current limit.
 
 ### Request options
 
@@ -84,16 +86,18 @@ List reusable offer terms. Offers are independent from plans, prices, eligibilit
 
 `POST /offers` · operation `create-offer`
 
-Create reusable offer terms without assigning a plan, price, eligibility rule, or distribution channel.
+Create reusable offer terms. An offer applies to any plan and billing interval unless `planIds` or `billingInterval` limit it.
 
 ### Parameters
 
 - `name` (`string`, required)
-- `phases` (`Array<{ type: "percentage"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; percentage: number } | { type: "amount_off"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; amounts: Array<{ currency: string; amount: number }> } | { type: "fixed_price"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; prices: Array<{ currency: string; amount: number }> }>`, required)
+- `phases` (`Array<{ type: "percentage" | "amount_off" | "fixed_price"; durationCycles: number | null; durationInterval?: "weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | null; percentage?: number; amounts?: Array<{ currency: string; amount: number }>; prices?: Array<{ currency: string; amount: number }> }>`, required)
 - `metadata` (`Record<string, unknown>`, optional)
 - `startsAt` (`string | null`, optional)
-- `endsAt` (`string | null`, optional)
+- `endsAt` (`string | null`, optional) — After `startsAt`.
 - `active` (`boolean`, optional)
+- `planIds` (`Array<string>`, optional) — Plans the offer is limited to: it cannot be applied to a subscription on another plan, and an applied offer ends when the subscriber changes to one. An empty list removes the limit. Omit to keep the current limit. Each entry is a plan ID (`pln_…`) or a plan code.
+- `billingInterval` (`"weekly" | "monthly" | "quarterly" | "semiannual" | "yearly" | "one_time" | null`, optional) — Billing interval the offer is limited to: it cannot be applied to a subscription on another interval, and an applied offer ends when the subscriber changes to one. Null removes the limit. Omit to keep the current limit.
 
 ### Request options
 
