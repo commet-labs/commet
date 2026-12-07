@@ -225,8 +225,11 @@ export async function checkSubscriptionStatusAction(): Promise<SubscriptionStatu
     }
 
     const subscription = result;
+    // past_due keeps access while Commet retries the payment.
     const isActive =
-      subscription.status === "active" || subscription.status === "trialing";
+      subscription.status === "active" ||
+      subscription.status === "trialing" ||
+      subscription.status === "past_due";
 
     const seatResult = await commet.featureAccess.get({
       customerId: user.id,

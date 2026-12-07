@@ -53,7 +53,10 @@ export const POST = Webhooks({
     // Handle new subscriptions
   },
   onSubscriptionUpdated: async (payload) => {
-    // Handle plan changes
+    // Cancellation scheduled or revoked, prepaid-period changes
+  },
+  onSubscriptionPlanChanged: async (payload) => {
+    // Upgrades, downgrades and interval changes (subscription.plan_changed)
   },
   onPayload: async (payload) => {
     // Catch-all for any event
