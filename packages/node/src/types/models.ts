@@ -2629,7 +2629,8 @@ export type UsageCheck =
       message?: string;
       consumptionModel: "metered";
       current: number;
-      remaining: number;
+      /** null when unlimited is true. */
+      remaining: number | null;
       unlimited: boolean;
       included: number;
       overageEnabled: boolean;

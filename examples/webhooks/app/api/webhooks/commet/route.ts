@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import { type WebhookPayload, Webhooks } from "@commet/node";
 import { type NextRequest, NextResponse } from "next/server";
 import {
@@ -46,7 +45,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const eventId = createHash("sha256").update(rawBody).digest("hex");
+  // Stable per event and preserved across redeliveries (also sent as the
+  // X-Commet-Event-Id header), so it is the dedupe key.
+  const eventId = payload.id;
   const insertResult = await recordWebhookEvent({ eventId, payload });
   if (insertResult === "completed") {
     return NextResponse.json({ received: true, duplicate: true });
@@ -96,9 +97,11 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     await markWebhookEventFailed(eventId);
     console.error("[commet-webhook] handler failed", { error, payload });
+    // A non-2xx response makes Commet redeliver the event, and the redelivery
+    // takes the "retry" path in recordWebhookEvent.
     return NextResponse.json(
-      { received: true, processed: false, error: "Handler failed" },
-      { status: 200 },
+      { received: false, error: "Handler failed" },
+      { status: 500 },
     );
   }
 
