@@ -8,7 +8,9 @@ import { z } from "zod";
 
 export interface SubscriptionsConfig {
   /**
-   * Optional plan mappings for easy slug-based plan changes
+   * @deprecated Ignored. The subscriptions plugin has no plan-change endpoint,
+   * so these mappings were never read. Change plans from your server with
+   * `commet.subscriptions.changePlan(...)` from `@commet/node`.
    */
   plans?: Array<{ planId: string; slug: string }>;
 }

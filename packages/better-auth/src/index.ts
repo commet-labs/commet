@@ -8,6 +8,18 @@ import {
 import type { CommetEndpoints, CommetOptions } from "./types";
 
 // Re-export client plugin
+export type {
+  CommetActiveSubscription,
+  CommetCanceledSubscription,
+  CommetFeatureAccess,
+  CommetSeatBalances,
+  CommetSeatsAdded,
+  CommetSeatsRemoved,
+  CommetSeatsSet,
+  CommetSeatsSetAll,
+  CommetTrackedUsage,
+  CommetUsageCheck,
+} from "./client";
 export { commetClient } from "./client";
 export type { FeaturesConfig } from "./plugins/features";
 export { features } from "./plugins/features";
@@ -48,7 +60,7 @@ export type {
  * import { Commet } from "@commet/node";
  *
  * const commetClient = new Commet({
- *   apiKey: process.env.COMMET_API_KEY,
+ *   apiKey: process.env.COMMET_API_KEY!,
  * });
  *
  * const auth = betterAuth({

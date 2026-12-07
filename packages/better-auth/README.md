@@ -47,7 +47,7 @@ import { commet, portal, subscriptions, features, usage, seats, webhooks } from 
 import { Commet } from "@commet/node";
 
 const commetClient = new Commet({
-  apiKey: process.env.COMMET_API_KEY,
+  apiKey: process.env.COMMET_API_KEY!,
 });
 
 const auth = betterAuth({
@@ -136,23 +136,16 @@ commet({
 
 ```typescript
 portal({
-  // Optional: URL to return to after leaving the portal
-  returnUrl: "/dashboard"
+  // Optional: where the portal's "return" link sends the customer.
+  // A relative path is resolved against your Better Auth baseURL
+  // (or the request URL when baseURL is not set).
+  returnUrl: "/dashboard" // or "https://app.example.com/dashboard"
 })
 ```
 
 ### Subscriptions Plugin
 
-```typescript
-subscriptions({
-  // Optional: Plan mappings for slug-based plan changes
-  plans: [
-    { planId: "pln_123", slug: "starter" },
-    { planId: "pln_456", slug: "pro" },
-    { planId: "pln_789", slug: "enterprise" }
-  ]
-})
-```
+`subscriptions()` takes no options. It exposes the active subscription and cancellation. To change plans, call `commet.subscriptions.changePlan(...)` from `@commet/node` on your server. The old `plans` option was never read and is deprecated.
 
 ### Webhooks Plugin
 
@@ -165,12 +158,18 @@ webhooks({
   onSubscriptionCreated: async (payload) => {},
   onSubscriptionActivated: async (payload) => {},
   onSubscriptionCanceled: async (payload) => {},
-  onSubscriptionUpdated: async (payload) => {},
+  onSubscriptionUpdated: async (payload) => {}, // e.g. cancellation scheduled or revoked
+  onSubscriptionPlanChanged: async (payload) => {}, // upgrades, downgrades, interval changes
+  onPaymentReceived: async (payload) => {},
+  onPaymentFailed: async (payload) => {},
+  onInvoiceCreated: async (payload) => {},
   onPayload: async (payload) => {} // Catch-all
 })
 ```
 
 ## Client Usage Examples
+
+Responses are typed with the `@commet/node` models. The type aliases are exported too (`CommetActiveSubscription`, `CommetFeatureAccess`, `CommetUsageCheck`, `CommetSeatBalances`, ...).
 
 ### Customer Portal
 
@@ -199,9 +198,11 @@ await authClient.subscription.cancel({
 // List all features
 const { data: features } = await authClient.features.list();
 
-// Get specific feature
+// Get specific feature (FeatureAccess: a union keyed by `type`)
 const { data: feature } = await authClient.features.get("team_members");
-console.log(feature?.current, feature?.included, feature?.remaining);
+if (feature?.type === "seats") {
+  console.log(feature.usage.unitsUsed, feature.usage.includedUnits, feature.usage.remainingUnits);
+}
 
 // Check if feature is enabled (boolean)
 const { data: check } = await authClient.features.check("custom_branding");
@@ -209,12 +210,16 @@ if (!check?.allowed) {
   redirect("/upgrade");
 }
 
-// Check if user can use one more unit
+// Check if user can use one more unit (UsageCheck)
 const { data: canUse } = await authClient.features.canUse("api_calls");
 if (!canUse?.allowed) {
   return { error: "Limit reached. Please upgrade." };
 }
-if (canUse?.willBeCharged) {
+if (
+  canUse.consumptionModel === "metered" &&
+  canUse.remaining === 0 &&
+  canUse.overageEnabled
+) {
   // Show confirmation: "This will incur overage charges"
 }
 ```
@@ -224,7 +229,7 @@ if (canUse?.willBeCharged) {
 ```typescript
 // Track a usage event
 await authClient.usage.track({
-  feature: "api_call",
+  feature: "api_calls",
   value: 1,
   idempotencyKey: `req_${requestId}`,
   properties: {

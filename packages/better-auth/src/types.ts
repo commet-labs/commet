@@ -8,7 +8,7 @@ import type { usage } from "./plugins/usage";
 import type { webhooks } from "./plugins/webhooks";
 
 /**
- * Plan mapping for easy reference in subscriptions
+ * @deprecated Only used by the ignored `subscriptions({ plans })` option.
  */
 export interface PlanMapping {
   /**
@@ -51,7 +51,8 @@ export interface CustomerCreateParams {
    */
   fullName?: string;
   /**
-   * Company domain
+   * @deprecated Ignored: it is never sent to Commet, and Commet customers
+   * have no domain field. Put it in `metadata` if you need it.
    */
   domain?: string;
   /**
