@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { type WebhookPayload, Webhooks } from "@commet/node";
 import { type NextRequest, NextResponse } from "next/server";
 import {
@@ -45,9 +46,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Stable per event and preserved across redeliveries (also sent as the
-  // X-Commet-Event-Id header), so it is the dedupe key.
-  const eventId = payload.id;
+  const eventId = createHash("sha256").update(rawBody).digest("hex");
   const insertResult = await recordWebhookEvent({ eventId, payload });
   if (insertResult === "completed") {
     return NextResponse.json({ received: true, duplicate: true });

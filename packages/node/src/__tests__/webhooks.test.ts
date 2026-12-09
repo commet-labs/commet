@@ -119,8 +119,6 @@ describe("Webhooks", () => {
       expectTypeOf(result).toEqualTypeOf<WebhookPayload | null>();
       expect(result?.event).toBe("subscription.activated");
       expect(result?.organizationId).toBe("org_123");
-      expect(result?.id).toBe("whev_123");
-      expectTypeOf<WebhookPayload["id"]>().toEqualTypeOf<string>();
       if (result?.event === "subscription.activated") {
         expect(result.data.customerId).toBe("cus_456");
       }
