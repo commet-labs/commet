@@ -1,5 +1,36 @@
 # @commet/node
 
+## 9.15.0
+
+### Minor Changes
+
+- 7667cf4: Sync the Node SDK and the CLI with the current API `2026-08-27` contract:
+
+  - `usage.check` and `featureAccess.get` answer for Commet when it does not answer: after the SDK's retries, a 5xx, a timeout or a network error returns `UsageCheckFallback` or `FeatureAccessFallback`, with `allowed: true` and `fallback: true` plus the feature code (and the quantity) you sent, instead of throwing. A 4xx still throws. Their return types are now `UsageCheck | UsageCheckFallback` and `FeatureAccess | FeatureAccessFallback`, so code that reads fields such as `type`, `consumptionModel` or `usage` checks `"fallback" in result` first.
+  - `plans.updateDraft` accepts volume prices: `creditPurchaseTiers` for credit purchases and `topUpTiers` for balance top-ups.
+  - `subscriptions.create` accepts `nequi` in `paymentMethodTypes`, and transactions can return it as `paymentMethod`.
+  - A usage check on an unlimited metered feature returns `remaining: null`.
+  - New error `service_unavailable` (503 with `Retry-After`) while Commet cannot reach its database; the SDK retries it like other 503s.
+
+  The bundled documentation matches the current contract.
+
+### Patch Changes
+
+- da6cd4f: `commet push` and `commet pull` now show plan prices correctly in the diff. Plan prices are in the currency's minor unit (cents for USD), but the diff divided them by 10000, so a $49 plan showed as "$0.49". The `defineConfig` JSDoc now says `PriceDef.amount` is in minor units (`4900` = $49.00), which is what `commet push` sends, and documents `overage.unitPrice` as rate scale (`10000` = $1.00).
+
+  `commet create` can now scaffold the `quota` and `webhooks` templates.
+
+- cdaf7ff: Webhook payloads now type `id`, the stable event id (`whev_…`) that Commet sends on every delivery and keeps across retries. Deduplicate on `payload.id`, which is also sent as the `X-Commet-Event-Id` header.
+
+  `UsageCheck.remaining` for metered features is now `number | null`, matching the API: it is `null` when `unlimited` is true. Code that does arithmetic on it should check `unlimited` or handle `null` first.
+
+- d14b33e: README corrections only, no code changes:
+
+  - `@commet/next`: plan changes fire `subscription.plan_changed` (`onSubscriptionPlanChanged`), not `onSubscriptionUpdated`.
+  - `@commet/node`: the quick start uses one feature code and the created customer's ID, and `apiKey: process.env.COMMET_API_KEY!` compiles under strict TypeScript.
+  - `@commet/node` and `commet`: `commet pull` writes `commet.config.ts`. It does not generate types, so the READMEs no longer promise autocomplete for plan and feature codes.
+  - `commet`: the command list now includes `create`, `agents`, `doctor` and the API resource command groups.
+
 ## 9.14.0
 
 ### Minor Changes
