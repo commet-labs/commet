@@ -4,7 +4,7 @@ services:
     container_name: seats-postgres
     restart: unless-stopped
     ports:
-      - "54323:5432"
+      - "54329:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

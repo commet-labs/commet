@@ -4,7 +4,7 @@ services:
     container_name: metered-postgres
     restart: unless-stopped
     ports:
-      - "54324:5432"
+      - "54327:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres

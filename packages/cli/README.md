@@ -13,7 +13,7 @@
 
 <br/>
 
-Manage your [Commet](https://commet.co) project from the terminal. Link to your organization, generate TypeScript types for autocomplete on plan codes and feature codes, and inspect your billing setup.
+Manage your [Commet](https://commet.co) project from the terminal. Scaffold an app from a template, link to your organization, keep your features and plans in `commet.config.ts`, and call any API resource.
 
 ## Installation
 
@@ -30,34 +30,20 @@ commet login
 # Link to organization
 commet link
 
-# Generate types
+# Sync billing config to commet.config.ts
 commet pull
 ```
 
-## Type Generation
+## Billing config as code
 
-The CLI generates TypeScript types from your organization for type-safe autocomplete:
+`commet pull` writes your organization's features and plans to `commet.config.ts`, and `commet push` applies that file back. It does not generate TypeScript types: plan and feature codes in `@commet/node` calls are typed as `string`.
 
-```typescript
-// After running 'commet pull'
-import { Commet } from '@commet/node';
-
-const commet = new Commet({ apiKey: '...' });
-
-await commet.usage.track({
-  featureCode: 'api_calls', // Autocomplete works!
-  customerId: 'cus_123'
-});
-
-await commet.subscriptions.create({
-  planCode: 'pro', // Autocomplete with your plans!
-  customerId: 'cus_123'
-});
-```
+In `commet.config.ts`, plan prices (`prices[].amount`) are in the currency's minor unit (`4900` = $49.00), and `overage.unitPrice` is in rate scale (`10000` = $1.00).
 
 ## Commands
 
 ```bash
+commet create [name]   # Scaffold an app from a template (commet create --list)
 commet init            # Get a sandbox API key for this project, with or without an account
 commet login           # Authenticate with Commet
 commet logout          # Remove credentials
@@ -66,10 +52,11 @@ commet orgs            # List your organizations
 commet pull            # Fetch billing config and generate commet.config.ts
 commet push            # Push commet.config.ts to Commet
 commet listen <url>    # Forward webhook events to your local server
-commet features list   # List the feature catalog
-commet plans list      # List plans
-commet customers list  # List customers
+commet agents setup    # Manage the Commet block in AGENTS.md
+commet doctor          # Diagnose the local installation
 ```
+
+Every API resource is also a command group: `commet <resource> <action>`, for example `commet features list`, `commet customers list` or `commet subscriptions get --id sub_...`. Resources include `subscriptions`, `usage`, `seats`, `quota`, `plans`, `features`, `customers`, `offers`, `markets`, `invoices` and more. Run `commet --help` for the full list and `commet <resource> --help` for its actions.
 
 ## Agent setup and diagnostics
 

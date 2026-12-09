@@ -38,7 +38,7 @@ COMMET_API_KEY=ck_...
 import { Commet } from '@commet/node';
 
 const commet = new Commet({
-  apiKey: process.env.COMMET_API_KEY,
+  apiKey: process.env.COMMET_API_KEY!,
 });
 ```
 
@@ -53,47 +53,47 @@ const customer = await commet.customers.create({
 
 // Subscribe them to a plan
 await commet.subscriptions.create({
-  customerId: 'cus_123',
-  planCode: 'pro', // autocomplete works after `commet pull`
+  customerId: customer.id,
+  planCode: 'pro',
   billingInterval: 'yearly',
 });
 
 // Track usage events
 await commet.usage.track({
-  featureCode: 'api_call',
+  featureCode: 'api_calls',
   value: 1,
-  customerId: 'cus_123'
+  customerId: customer.id
 });
 
 // Manage seats
 await commet.seats.add({
-  customerId: 'cus_123',
+  customerId: customer.id,
   featureCode: 'admin',
   count: 5
 });
 
 // Track durable quota (e.g. projects, tasks)
 await commet.quota.add({
-  customerId: 'cus_123',
+  customerId: customer.id,
   featureCode: 'projects',
   count: 5
 });
 
 // Read the current quota allowance (held vs included)
 const projects = await commet.quota.get({
-  customerId: 'cus_123',
+  customerId: customer.id,
   featureCode: 'projects'
 });
 
 // Check feature access
 const access = await commet.usage.check({
-  customerId: 'cus_123',
+  customerId: customer.id,
   featureCode: 'api_calls'
 });
 
 // Generate customer portal link
 const portal = await commet.portal.getUrl({
-  customerId: 'cus_123'
+  customerId: customer.id
 });
 ```
 
@@ -141,18 +141,19 @@ await commet.promoCodes.create({
 
 Omitting `priceId` preserves default price resolution and still applies Currency Pricing and Markets. A subscription keeps the selected price identity and renews from that catalog price's current value.
 
-## Type Safety
+## Billing config as code
 
-Use the [Commet CLI](https://www.npmjs.com/package/commet) to generate TypeScript types from your organization:
+Use the [Commet CLI](https://www.npmjs.com/package/commet) to keep your features and plans in a `commet.config.ts` file:
 
 ```bash
 npm install -g commet
 commet login
 commet link
-commet pull
+commet pull   # writes commet.config.ts from your organization
+commet push   # applies commet.config.ts to your organization
 ```
 
-This generates type-safe autocomplete for your plan codes, feature codes, and seat types.
+`commet pull` writes the config file only. It does not generate types: plan, feature and seat codes in SDK calls are typed as `string`.
 
 ## Update notifications
 
