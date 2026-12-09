@@ -621,6 +621,16 @@ export type FeatureAccess =
       livemode: boolean;
     };
 
+/** What the SDK returns in place of FeatureAccess when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product. */
+export interface FeatureAccessFallback {
+  /** Always true: the SDK grants access while Commet does not answer. */
+  allowed: true;
+  /** Always true: the SDK built this answer because Commet did not answer. */
+  fallback: true;
+  /** The code the call sent. */
+  code: string;
+}
+
 export interface Invoice {
   id: string;
   customerId: string;
@@ -2517,7 +2527,7 @@ export interface Transaction {
   currency: string;
   /** The payment provider the charge was routed to: stripe, commet, or dlocal. */
   provider: PaymentProvider;
-  /** The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** The source of funds for this charge, when reported by the provider. Null when unavailable or unknown. */
   subPaymentMethod: SubPaymentMethod | null;
@@ -2579,7 +2589,7 @@ export interface TransactionListItem {
   currency: string;
   /** The payment provider the charge was routed to: stripe, commet, or dlocal. */
   provider: PaymentProvider;
-  /** The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The method used for this charge: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** The source of funds for this charge, when reported by the provider. Null when unavailable or unknown. */
   subPaymentMethod: SubPaymentMethod | null;
@@ -2629,7 +2639,8 @@ export type UsageCheck =
       message?: string;
       consumptionModel: "metered";
       current: number;
-      remaining: number;
+      /** null when unlimited is true. */
+      remaining: number | null;
       unlimited: boolean;
       included: number;
       overageEnabled: boolean;
@@ -2714,6 +2725,18 @@ export type UsageCheck =
       object: "usage_check";
       livemode: boolean;
     };
+
+/** What the SDK returns in place of UsageCheck when Commet does not answer: a 5xx, a timeout or a network error after the SDK's retries. Access is granted so an outage never blocks your product. */
+export interface UsageCheckFallback {
+  /** Always true: the SDK grants access while Commet does not answer. */
+  allowed: true;
+  /** Always true: the SDK built this answer because Commet did not answer. */
+  fallback: true;
+  /** The featureCode the call sent. */
+  featureCode: string;
+  /** The quantity the call sent, or 1 when it sent none. */
+  quantity: number;
+}
 
 export interface UsageEvent {
   id: string;

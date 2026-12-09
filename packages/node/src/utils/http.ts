@@ -26,6 +26,25 @@ function resolveBaseUrl(configuredBaseUrl: string | undefined): string {
   }
 }
 
+// Commet did not answer: a 5xx (also one whose body is not JSON), a timeout or
+// a network error. A 4xx is an answer.
+export function isCommetUnavailable(error: unknown): boolean {
+  if (error instanceof CommetAPIError) {
+    return error.statusCode !== undefined && error.statusCode >= 500;
+  }
+  return isNetworkOrTimeoutError(error);
+}
+
+function isNetworkOrTimeoutError(error: unknown): boolean {
+  const isNetworkError =
+    error instanceof TypeError && error.message.includes("fetch");
+  const isTimeoutError =
+    typeof globalThis.DOMException !== "undefined" &&
+    error instanceof DOMException &&
+    (error.name === "AbortError" || error.name === "TimeoutError");
+  return isNetworkError || isTimeoutError;
+}
+
 export interface RetryConfig {
   maxRetries: number;
   baseDelay: number;
@@ -314,17 +333,7 @@ export class CommetHTTPClient {
 
       return responseData as T;
     } catch (error) {
-      // Handle network errors and timeouts
-      const isNetworkError =
-        error instanceof TypeError && error.message.includes("fetch");
-      const isTimeoutError =
-        error instanceof DOMException && error.name === "AbortError";
-      const isTimeoutErrorModern =
-        typeof globalThis.DOMException !== "undefined" &&
-        error instanceof DOMException &&
-        error.name === "TimeoutError";
-
-      if (isNetworkError || isTimeoutError || isTimeoutErrorModern) {
+      if (isNetworkOrTimeoutError(error)) {
         if (attempt <= this.retryConfig.maxRetries) {
           const delay = this.backoffDelayMs(attempt);
 

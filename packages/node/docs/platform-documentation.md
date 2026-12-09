@@ -63,6 +63,7 @@ This documentation snapshot is serialized from the source of commet.co/docs and 
 - [documentation/finance/acceptable-use.md](./documentation/finance/acceptable-use.md)
 - [documentation/finance/supported-countries.md](./documentation/finance/supported-countries.md)
 - [documentation/finance/payouts-verification.md](./documentation/finance/payouts-verification.md)
+- [documentation/finance/taxes.md](./documentation/finance/taxes.md)
 - [documentation/finance/local-currency-taxes.md](./documentation/finance/local-currency-taxes.md)
 - [documentation/finance/merchant-of-record.md](./documentation/finance/merchant-of-record.md)
 - [documentation/platform/organization-settings.md](./documentation/platform/organization-settings.md)

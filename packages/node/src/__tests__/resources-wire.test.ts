@@ -623,3 +623,122 @@ describe("FeatureAccess — direct access lookup", () => {
     expect(data.consumption.unitsUsed).toBe(90);
   });
 });
+
+describe("Access checks — answer when Commet does not", () => {
+  function clientWithoutRetries() {
+    return new Commet({ apiKey: "ck_test_123", retries: 0 });
+  }
+
+  it("usage.check() grants access with fallback on a 5xx, with the default quantity", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse(
+        { error: { type: "internal_error", code: "service_unavailable" } },
+        503,
+      ),
+    );
+
+    const check = await clientWithoutRetries().usage.check({
+      customerId: "cus_1",
+      featureCode: "api_calls",
+    });
+
+    expect(check).toEqual({
+      allowed: true,
+      fallback: true,
+      featureCode: "api_calls",
+      quantity: 1,
+    });
+  });
+
+  it("usage.check() keeps the quantity sent when the network fails", async () => {
+    vi.mocked(fetch).mockRejectedValueOnce(new TypeError("fetch failed"));
+
+    const check = await clientWithoutRetries().usage.check({
+      customerId: "cus_1",
+      featureCode: "api_calls",
+      quantity: 5,
+    });
+
+    expect(check).toEqual({
+      allowed: true,
+      fallback: true,
+      featureCode: "api_calls",
+      quantity: 5,
+    });
+  });
+
+  it("featureAccess.get() grants access with fallback on a timeout and on a 5xx without JSON", async () => {
+    vi.mocked(fetch)
+      .mockRejectedValueOnce(new DOMException("timed out", "TimeoutError"))
+      .mockResolvedValueOnce(
+        new Response("<html>Bad gateway</html>", { status: 502 }),
+      );
+    const commet = clientWithoutRetries();
+
+    const afterTimeout = await commet.featureAccess.get({
+      customerId: "cus_1",
+      code: "seats",
+    });
+    const afterBadGateway = await commet.featureAccess.get({
+      customerId: "cus_1",
+      code: "seats",
+    });
+
+    const expected = { allowed: true, fallback: true, code: "seats" };
+    expect(afterTimeout).toEqual(expected);
+    expect(afterBadGateway).toEqual(expected);
+  });
+
+  it("retries before answering with the fallback", async () => {
+    vi.useFakeTimers();
+    vi.mocked(fetch).mockImplementation(async () =>
+      jsonResponse({ error: { code: "service_unavailable" } }, 503),
+    );
+
+    const pending = new Commet({
+      apiKey: "ck_test_123",
+      retries: 2,
+    }).usage.check({
+      customerId: "cus_1",
+      featureCode: "api_calls",
+    });
+    await vi.runAllTimersAsync();
+
+    expect(await pending).toMatchObject({ allowed: true, fallback: true });
+    expect(fetch).toHaveBeenCalledTimes(3);
+    vi.useRealTimers();
+  });
+
+  it("throws on a 4xx, which is an answer", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse(
+        { error: { type: "invalid_request_error", code: "not_found" } },
+        404,
+      ),
+    );
+
+    await expect(
+      clientWithoutRetries().featureAccess.get({
+        customerId: "cus_missing",
+        code: "seats",
+      }),
+    ).rejects.toMatchObject({ name: "CommetAPIError", statusCode: 404 });
+  });
+
+  it("returns the API's answer when Commet answers", async () => {
+    const answer = {
+      object: "feature_access",
+      code: "dark_mode",
+      allowed: false,
+      type: "boolean",
+    };
+    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse(answer));
+
+    const access = await clientWithoutRetries().featureAccess.get({
+      customerId: "cus_1",
+      code: "dark_mode",
+    });
+
+    expect(access).toEqual(answer);
+  });
+});
