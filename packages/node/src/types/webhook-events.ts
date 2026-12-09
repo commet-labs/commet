@@ -1837,11 +1837,7 @@ export interface PayoutFailedData {
 }
 
 export interface WebhookEventEnvelope<E extends WebhookEvent, D> {
-  /**
-   * Stable event id (`whev_…`). Unique per event and preserved across
-   * delivery retries, so deduplicate on it. Also sent as the
-   * `X-Commet-Event-Id` header.
-   */
+  /** Stable event id (`whev_…`), the same on every delivery of the event, so deduplicate on it. Also sent as the `X-Commet-Event-Id` header. */
   id: string;
   event: E;
   timestamp: string;
