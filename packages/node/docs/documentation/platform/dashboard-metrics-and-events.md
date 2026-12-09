@@ -17,6 +17,10 @@ Hover the info icon next to a widget title to see how it is calculated. Most wid
 
 The period, comparison, plan, and currency filters live in the URL, so a shared link opens the same view. Periods range from **Today** to **All time** or a **Custom range**, and their boundaries are in UTC.
 
+A period that includes today runs up to now: widgets that count events include everything so far, widgets that read a state (MRR, ARR, Active Subscriptions, Seats) read it now, and the comparison covers the same stretch of its own period, so **Today** compares against yesterday up to the same time. A period with a single point, such as **Today**, shows no chart in the widgets.
+
+When the selected period does not admit the chosen comparison, because it overlaps the period or starts before Commet imported your subscriptions from another provider, the dashboard compares against the previous period if that one fits, or shows no comparison, and brings your choice back when you select a period that admits it. History before an import holds only the subscriptions that were still active at the import, so a comparison against it would overstate growth.
+
 The currency selector lists **All currencies**, USD, and every currency your organization has received:
 
 - **All currencies** sums every payment in USD. A non-USD payment is converted at the previous UTC day's rate when it was made.
@@ -31,7 +35,7 @@ The currency selector lists **All currencies**, USD, and every currency your org
 | **MRR**                        | Effective recurring prices net of recurring discounts at period end, normalized to a month. Excludes tax, usage overage, one-time charges, and proration              |
 | **MRR after scheduled churn**  | MRR of subscriptions still in service at period end, leaving out subscriptions scheduled to cancel before then. Hidden by default                                     |
 | **ARR**                        | MRR at period end × 12. A run rate, not cash collected                                                                                                                |
-| **Active Subscriptions**       | Subscriptions entitled to service at period end: active, past due, or scheduled to cancel after the cutoff                                                            |
+| **Active Subscriptions**       | Subscriptions to paid plans entitled to service at period end: active, past due, or scheduled to cancel after the cutoff. Subscriptions to free plans are left out    |
 | **New Customers**              | Customers created in the period. The currency filter does not apply                                                                                                   |
 | **New Paid Subscriptions**     | Subscriptions whose first successful payment happened in the period, even if later refunded or disputed                                                               |
 | **Churned Subscriptions**      | Subscriptions that reached `canceled` in the period. **User Churned** and **Dunning Churned** split them by whether exhausted payment retries caused the cancellation |

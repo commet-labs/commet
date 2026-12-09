@@ -8,7 +8,7 @@ API version: `2026-08-27`
 
 `POST /usage/check` · operation `check-usage-availability`
 
-Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model.
+Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model. When Commet does not answer (a 5xx, a timeout or a network error after the retries), the SDK returns UsageCheckFallback with allowed and fallback set to true instead of failing, so an outage never blocks access.
 
 ### Parameters
 
@@ -19,6 +19,8 @@ Check if a customer can consume a feature before actual consumption. Returns ava
 ### Returns
 
 `UsageCheck`
+
+`UsageCheckFallback` when Commet does not answer.
 
 ## track
 
