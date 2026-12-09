@@ -28,7 +28,7 @@ Each [plan version](/docs/plan-versions) lists the credit packs it sells, with t
 - New customers can buy the pack at its price on the plan's current version.
 - Existing subscribers keep the packs and prices of their version. Buying a pack their version doesn't sell returns `409 credit_pack_unavailable` until you [move them](/docs/plan-versions#move-subscribers) to a version that sells it.
 
-Send `planIds` when you create or update a pack to choose the plans that sell it. Left out on create, or empty, every plan sells it, including plans created later.
+Send `planIds` when you create or update a pack to choose the plans that sell it. Left out on create, or empty, every plan sells it, including plans created later. Each entry is a plan ID or a plan code.
 
 ## List credit packs via SDK
 

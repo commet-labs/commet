@@ -9,7 +9,7 @@ Subscriptions move only to a newer version than the one they are on. A subscript
 
 ## What to do
 
-Choose a newer version of the plan, or archive or make current the experiment first.
+Choose a version published after the subscription's current one (list them with GET /plans/{id}/versions), or archive or make current the experiment first.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

@@ -199,7 +199,10 @@ export async function getTaskQuotaStatusAction(): Promise<TaskQuotaStatus> {
       customerId: user.id,
       code: TASKS_FEATURE_CODE,
     });
-    const usage = feature.type === "quota" ? feature.usage : undefined;
+    const usage =
+      !("fallback" in feature) && feature.type === "quota"
+        ? feature.usage
+        : undefined;
     const overageUnitPrice = usage?.overage.unitPrice;
 
     return {

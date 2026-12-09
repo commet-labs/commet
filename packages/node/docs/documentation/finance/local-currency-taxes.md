@@ -27,7 +27,7 @@ Rates and rules change frequently and vary by bank, card type, and local regulat
 ## What this means for your customers
 
 - **It is not a duplicate charge.** The Commet charge and the bank's tax perception are separate line items on the statement.
-- **Commet invoices show only the price you configured.** Bank-applied taxes never appear on the Commet invoice or receipt.
+- **Bank-applied taxes never appear on the Commet invoice or receipt.** Where Commet charges [tax](/docs/taxes), the invoice shows your price and that tax.
 - **Refunds don't include bank taxes.** If you refund a payment, Commet returns the amount it charged. Tax perceptions are refunded (or credited) by the customer's bank or tax authority under local rules.
 
 If a customer asks about an unexpected extra charge, direct them to their card issuer — the bank can confirm which tax was applied and how to claim it back where local rules allow it.

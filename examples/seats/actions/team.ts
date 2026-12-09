@@ -58,7 +58,9 @@ export async function inviteMemberAction(
       code: "member",
     });
     const memberUsage =
-      memberAccess.type === "seats" ? memberAccess.usage : undefined;
+      !("fallback" in memberAccess) && memberAccess.type === "seats"
+        ? memberAccess.usage
+        : undefined;
     if (!memberAccess.allowed || !memberUsage) {
       return {
         success: false,
@@ -236,7 +238,9 @@ export async function checkSubscriptionStatusAction(): Promise<SubscriptionStatu
       code: "member",
     });
     const seatUsage =
-      seatResult.type === "seats" ? seatResult.usage : undefined;
+      !("fallback" in seatResult) && seatResult.type === "seats"
+        ? seatResult.usage
+        : undefined;
 
     return {
       isPaid: isActive,

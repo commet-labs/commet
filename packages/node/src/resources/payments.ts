@@ -13,6 +13,7 @@ export interface GetPaymentParams {
 export interface ChargePaymentParams {
   customerId: string;
   amount: number;
+  /** One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. Returned as sent. */
   currency: string;
   description: string;
   metadata?: Record<string, string>;
@@ -27,6 +28,7 @@ export interface ListPaymentsParams {
 export interface CreatePaymentParams {
   /** In the currency's minor unit, at least the currency's minimum charge. */
   amount: number;
+  /** One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. Returned as sent. */
   currency: string;
   customerId?: string;
   description: string;

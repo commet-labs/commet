@@ -497,6 +497,6 @@ draft → pending_payment → trialing → active ⇄ past_due
 - Without a trial, `pending_payment` goes straight to `active` when the first charge confirms; with one, it goes to `trialing`. A [trial without a payment method](/docs/trial-periods#start-a-trial-without-a-payment-method) starts in `trialing` with no checkout.
 - `trialing → active` happens when the trial converts — and also when it expires: trial expiry activates the subscription and regular billing begins. A trial without a payment method that ends without a card moves to the plan group's default plan (`subscription.plan_changed`) or is canceled.
 - `active ⇄ past_due`: a failed renewal starts dunning; a recovered payment returns the subscription to `active`.
-- `canceled` is terminal, reached when a scheduled cancellation executes at period end or when dunning exhausts its retries.
+- `canceled` is reached when a scheduled cancellation executes at period end or when dunning exhausts its retries. A subscription canceled by dunning returns to `active`, with `subscription.reactivated`, if the customer pays its recovery link.
 
 Rule of thumb: gate access on `status === "active" || status === "trialing"`. Rely on `subscription.activated` to turn access on and `subscription.canceled` to turn it off.
