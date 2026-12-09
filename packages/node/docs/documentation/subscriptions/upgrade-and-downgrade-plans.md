@@ -22,7 +22,7 @@ Immediate changes accept an `offerId` or a [`promoCode`](/docs/promo-codes#apply
 
 An immediate upgrade is rejected with a seat-limit error when the customer's current seats exceed the target plan's included seats for a seat feature that is not unlimited and has overage disabled. Reduce seats first, or pick a plan with enough included seats. Interval-only changes and scheduled downgrades are not affected.
 
-During a trial without a payment method, an immediate change returns `409 no_payment_method`. Scheduled changes still apply.
+If the charge for an immediate change is declined, or there is no payment method to charge, the plan doesn't change. The API returns `402 payment_failed` with `details.checkoutUrl`, a checkout where your customer pays the change with another method, and the Customer Portal opens that checkout. During a trial without a payment method, an immediate change returns `409 no_payment_method` with `details.checkoutUrl`. Scheduled changes still apply.
 
 If you need to expand features or limits temporarily without changing the subscription's plan, price, or billing cycle, use a [Plan Grant](/docs/plan-grants) instead.
 

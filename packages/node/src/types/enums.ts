@@ -30,7 +30,8 @@ export type PaymentMethod =
   | "google_pay"
   | "smartpix"
   | "apple_pay"
-  | "link";
+  | "link"
+  | "nequi";
 
 export type PaymentProvider = "stripe" | "commet" | "dlocal";
 

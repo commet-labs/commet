@@ -36,10 +36,10 @@ The Offer does not contain `purpose`, `planPriceIds`, eligibility, or redemption
 
 An Offer applies to any plan and any billing interval, and it stays with the subscription when the customer changes either one. Two optional limits narrow that:
 
-| Field             | Limit                                                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------- |
-| `planIds`         | The Offer applies only to subscriptions on these plans. An empty list means every plan.       |
-| `billingInterval` | The Offer applies only to subscriptions billed on this interval. `null` means every interval. |
+| Field             | Limit                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `planIds`         | The Offer applies only to subscriptions on these plans. An empty list means every plan. Each entry is a plan ID or a plan code. |
+| `billingInterval` | The Offer applies only to subscriptions billed on this interval. `null` means every interval.                                   |
 
 In the dashboard, open **Limits (optional)** in the Offer form and choose **Subscription billing interval** and **Applicable plans**. The Offer page shows them as **Applies to** and **Billing interval**. Through the API, send `planIds` and `billingInterval` when you create or update the Offer. An update that omits a limit keeps it; `planIds: []` and `billingInterval: null` remove it.
 

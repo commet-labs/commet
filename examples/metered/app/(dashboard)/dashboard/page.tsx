@@ -23,7 +23,10 @@ export default async function DashboardPage() {
   const features = FEATURE_CODES.map((code, i) => {
     const feature = results[i];
     const consumption =
-      feature?.type === "usage" && feature.consumption.model === "metered"
+      feature &&
+      !("fallback" in feature) &&
+      feature.type === "usage" &&
+      feature.consumption.model === "metered"
         ? feature.consumption
         : undefined;
     return {

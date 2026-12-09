@@ -50,7 +50,7 @@ Charge a customer's vaulted payment method off-session. Calculates tax, generate
 
 - `customerId` (`string`, required)
 - `amount` (`number`, required)
-- `currency` (`string`, required)
+- `currency` (`string`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. Returned as sent.
 - `description` (`string`, required)
 - `metadata` (`Record<string, string>`, optional)
 
@@ -91,7 +91,7 @@ Create a hosted payment link. Returns a url the customer opens to pay with any c
 ### Parameters
 
 - `amount` (`number`, required) — In the currency's minor unit, at least the currency's minimum charge.
-- `currency` (`string`, required)
+- `currency` (`string`, required) — One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. Returned as sent.
 - `customerId` (`string`, optional)
 - `description` (`string`, required)
 - `successUrl` (`string`, optional)

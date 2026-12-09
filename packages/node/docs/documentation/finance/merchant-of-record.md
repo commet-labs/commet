@@ -23,7 +23,7 @@ A Merchant of Record (MoR) is the legal entity that sells your product to the en
 
 ## When Commet is the MoR
 
-Commet is the Merchant of Record when you run on Commet's payment rail — the default. If you connect your own Stripe or dLocal account instead, you remain the merchant and Commet acts as your billing layer on top.
+Commet is the Merchant of Record when you run on Commet's payment rail — the default. If you connect your own Stripe or dLocal account instead, you remain the merchant and Commet acts as your billing layer on top. See [Taxes](/docs/taxes) for what Commet charges as MoR.
 
 ## Use Commet alongside your PSPs
 

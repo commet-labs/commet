@@ -41,7 +41,7 @@ Save the returned `apiKey` as described below. Resource commands use `COMMET_API
 
 ### MCP
 
-Connect your agent to the [Commet MCP server](/docs/mcp-server) at `https://commet.co/mcp/v2`. With OAuth, you can sign in through your browser and select a **sandbox organization** without an existing API key. The connection stays fixed to that organization.
+Connect your agent to the [Commet MCP server](/docs/mcp-server) at `https://commet.co/mcp`. With OAuth, you can sign in through your browser and select a **sandbox organization** without an existing API key. The connection stays fixed to that organization.
 
 Ask the agent to create an application key using `api_create_api_key` with these arguments:
 
