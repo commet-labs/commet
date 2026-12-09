@@ -74,7 +74,7 @@ Deleting a plan is a **soft delete**. The plan disappears from your pricing page
 
 A canceled subscription can be **reactivated** — from the dashboard, the API, or the Customer Portal.
 
-Reactivation returns the subscription on the latest [version](/docs/plan-versions#reactivate-a-canceled-subscription) of what your customer bought: the plan's current version when they bought it with the plan code. It generates a fresh invoice at that version's price, charges the saved card, and starts a new billing period on the reactivation date. If the charge is declined, the subscription stays canceled and your customer gets a link to update their card.
+Reactivation returns the subscription on the latest [version](/docs/plan-versions#reactivate-a-canceled-subscription) of what your customer bought: the plan's current version when they bought it with the plan code. It generates a fresh invoice at that version's price, charges the saved card, and starts a new billing period on the reactivation date. If the charge is declined, the subscription stays canceled and the response carries a link where your customer pays with another method; paying it reactivates the subscription.
 
 If the cancellation is only scheduled for the end of the period, your customer can undo it in the portal before it takes effect.
 

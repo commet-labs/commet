@@ -9,7 +9,7 @@ The plan has no experiment with that code, or the plan belongs to another organi
 
 ## What to do
 
-List the plan's experiments with GET /plans/{id}/experiments and use one of their codes.
+List the plan's experiments with GET /plans/{id}/experiments and use one of their codes. When creating a subscription, send planCode as <plan code>:<experiment code>.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

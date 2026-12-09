@@ -137,7 +137,7 @@ Fired when a subscription is actually terminated. A scheduled cancellation fires
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `status` (`string`, required) — Always "canceled" for this event. Revoke access when you receive this.
 - `canceledAt` (`string`, optional) — ISO 8601 datetime when the cancellation was requested or triggered.
-- `cancelReason` (`string | null`, required) — The reason for cancellation, if provided. Set to "dunning_exhausted" when all payment retries fail, and to "trial_ended_without_payment_method" when a trial without a payment method ends with no card and no default plan. Historical refund-triggered cancellations may have "refund".
+- `cancelReason` (`string | null`, required) — The reason for cancellation, if provided. Set to "dunning_exhausted" when all payment retries fail, to "trial_ended_without_payment_method" when a trial without a payment method ends with no card and no default plan, and to "customer_deleted" when deleting the customer cancels it. Historical refund-triggered cancellations may have "refund".
 - `endDate` (`string`, optional) — ISO 8601 datetime when the subscription ended. Matches the billing period end for scheduled cancellations; for immediate terminations it is the moment of termination.
 
 ## subscription.updated
@@ -350,7 +350,7 @@ Fired every time a payment settles successfully — the first payment and every 
 - `subscriptionId` (`string | null`, required) — The subscription ID.
 - `paymentTransactionId` (`string | null`, required) — The payment transaction ID.
 - `provider` (`"stripe" | "commet" | "dlocal" | null`, required) — The payment provider the charge was routed to: stripe, commet, or dlocal. Null for billing-only charges with no Commet ledger row.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `subPaymentMethod` (`SubPaymentMethod | null`, required) — The source of funds for this charge, when reported by the provider. Null when unavailable or unknown.
 - `grossAmount` (`number | null`, required) — Gross amount in cents before fees.
 - `currency` (`string | null`, required) — The payment currency code.
@@ -370,7 +370,7 @@ Fired when an invoice-linked subscription charge fails.
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `subscriptionId` (`string | null`, required) — The subscription ID, if the invoice is linked to a subscription.
 - `provider` (`"stripe" | "commet" | "dlocal"`, required) — The payment provider the charge was routed to: stripe, commet, or dlocal.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `subPaymentMethod` (`SubPaymentMethod | null`, required) — The source of funds for this charge, when reported by the provider. Null when unavailable or unknown.
 - `failureCode` (`string`, required) — The failure code from the payment processor.
 - `failureMessage` (`string`, required) — A human-readable failure message.
@@ -388,7 +388,7 @@ Fired when an outstanding invoice that previously failed is successfully paid �
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `subscriptionId` (`string | null`, required) — The subscription ID, if the invoice is linked to a subscription.
 - `provider` (`"stripe" | "commet" | "dlocal" | null`, required) — The payment provider that recovered the payment, or null when the invoice was recovered without a processor charge.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `subPaymentMethod` (`SubPaymentMethod | null`, required) — The source of funds for this charge, when reported by the provider. Null when unavailable or unknown.
 
 ## payment.retry_failed
@@ -485,7 +485,7 @@ Fired when a payment link is paid. The charge settled and a one-time invoice was
 - `invoiceId` (`string`, required) — The one-time invoice generated for this payment.
 - `invoiceNumber` (`string`, required) — The human-readable invoice number.
 - `paymentTransactionId` (`string | null`, required) — The payment transaction ID for the settled charge.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `subPaymentMethod` (`SubPaymentMethod | null`, required) — The source of funds for this charge, when reported by the provider. Null when unavailable or unknown.
 
 ## payment_link.failed
@@ -503,7 +503,7 @@ Fired when a payment link charge attempt is declined. The link stays open and ca
 - `customerId` (`string | null`, required) — The customer ID, or null when the link is not tied to a customer. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `failureCode` (`string`, required) — The failure code from the payment processor.
 - `failureMessage` (`string`, required) — A human-readable failure message.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `subPaymentMethod` (`SubPaymentMethod | null`, required) — The source of funds for this charge, when reported by the provider. Null when unavailable or unknown.
 
 ## payment_link.canceled
@@ -598,7 +598,7 @@ Fired when Commet records a payment method for a subscription: after a paid chec
 
 - `subscriptionId` (`string`, required) — The subscription the payment method was saved for.
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `card` (`WebhookCardInfo | null`, required) — Card display metadata: brand, last4, expMonth, expYear. Null when the method is not a card or its details cannot be retrieved.
 
 ## payment_method.updated
@@ -608,7 +608,7 @@ Fired when a customer replaces their default payment method through the customer
 ### Data
 
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `card` (`WebhookCardInfo | null`, required) — Card display metadata for the new method: brand, last4, expMonth, expYear. Null when the method is not a card or its details cannot be retrieved.
 
 ## payment_method.detached
@@ -618,7 +618,7 @@ Fired when a saved payment method is removed from a customer: the customer unlin
 ### Data
 
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
-- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown.
+- `paymentMethod` (`PaymentMethod | null`, required) — The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown.
 - `card` (`WebhookCardInfo | null`, required) — Card display metadata of the removed method: brand, last4, expMonth, expYear. Null when the method is not a card or its details cannot be retrieved.
 - `reason` (`"unlinked_at_provider" | "removed_by_customer"`, required) — Why the method was removed: `unlinked_at_provider` when the customer revoked it at the payment provider, `removed_by_customer` when the customer removed it through the customer portal.
 
