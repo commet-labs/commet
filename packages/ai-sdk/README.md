@@ -31,7 +31,7 @@ import { tracked } from '@commet/ai-sdk';
 import { openai } from '@ai-sdk/openai';
 import { generateText } from 'ai';
 
-const commet = new Commet({ apiKey: process.env.COMMET_API_KEY });
+const commet = new Commet({ apiKey: process.env.COMMET_API_KEY! });
 
 const result = await generateText({
   model: tracked(openai('gpt-4o'), {
@@ -69,8 +69,33 @@ const result = streamText({
 | `commet` | `Commet` | Yes | Commet SDK instance |
 | `feature` | `string` | Yes | Feature code to track usage against |
 | `customerId` | `string` | Yes | Commet customer ID (`cus_*`) or external ID |
-| `idempotencyKey` | `string` | No | Prevent duplicate tracking for retries |
-| `onTrackingError` | `(error: Error) => void` | No | Custom error handler. Defaults to `console.warn` |
+| `idempotencyKey` | `string \| ({ callIndex }) => string` | No | Deduplicates usage when a request is retried. See [Idempotency](#idempotency) |
+| `onTrackingError` | `(error: Error, context) => void` | No | Called when reporting usage fails. Defaults to `console.warn`. Throw from it to fail the model call |
+
+## Idempotency
+
+Each model call made through a `tracked(...)` model is its own usage event, so each one needs its own idempotency key. A multi-step `generateText` (tool loop) makes one call per step.
+
+- With a string, the first call uses the key as is and later calls use `${key}:${callIndex}` (`req_1`, `req_1:1`, `req_1:2`, ...).
+- With a function, you build the key: ``idempotencyKey: ({ callIndex }) => `${requestId}:${callIndex}` ``.
+
+Wrap the model per request, so a retried request produces the same keys and Commet counts its usage once.
+
+## Tracking errors
+
+By default a failed usage report is logged with `console.warn` and the model call still succeeds. To make failures visible, pass `onTrackingError`. It receives the error and `{ callIndex, modelId, idempotencyKey }`. If it throws, the model call fails: the `generateText` promise rejects, or the stream errors.
+
+```typescript
+tracked(openai('gpt-4o'), {
+  commet,
+  feature: 'ai_chat',
+  customerId: 'cus_123',
+  onTrackingError: (error, { callIndex }) => {
+    logger.error({ error, callIndex }, 'Commet usage not recorded');
+    throw error; // fail the request instead of losing usage
+  },
+});
+```
 
 ## How It Works
 

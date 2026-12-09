@@ -1,6 +1,6 @@
 import type { LanguageModelV3 } from "@ai-sdk/provider";
 import { type LanguageModelMiddleware, wrapLanguageModel } from "ai";
-import type { CommetAIOptions } from "./types";
+import type { CommetAIOptions, CommetTrackingContext } from "./types";
 
 interface TokenUsage {
   inputTokens: {
@@ -13,9 +13,21 @@ interface TokenUsage {
   };
 }
 
+export function resolveIdempotencyKey(
+  idempotencyKey: CommetAIOptions["idempotencyKey"],
+  callIndex: number,
+): string | undefined {
+  if (typeof idempotencyKey === "function") {
+    return idempotencyKey({ callIndex }) || undefined;
+  }
+  if (!idempotencyKey) return undefined;
+  return callIndex === 0 ? idempotencyKey : `${idempotencyKey}:${callIndex}`;
+}
+
 async function reportTokenUsage(
   options: CommetAIOptions,
   modelId: string,
+  callIndex: number,
   usage: TokenUsage,
 ): Promise<void> {
   const inputTokens = usage.inputTokens?.total ?? 0;
@@ -25,6 +37,10 @@ async function reportTokenUsage(
 
   const cacheReadTokens = usage.inputTokens?.cacheRead ?? 0;
   const cacheWriteTokens = usage.inputTokens?.cacheWrite ?? 0;
+  const idempotencyKey = resolveIdempotencyKey(
+    options.idempotencyKey,
+    callIndex,
+  );
 
   try {
     await options.commet.usage.track(
@@ -37,16 +53,20 @@ async function reportTokenUsage(
         ...(cacheReadTokens > 0 && { cacheReadTokens }),
         ...(cacheWriteTokens > 0 && { cacheWriteTokens }),
       },
-      options.idempotencyKey
-        ? { idempotencyKey: options.idempotencyKey }
-        : undefined,
+      idempotencyKey ? { idempotencyKey } : undefined,
     );
   } catch (error) {
     const trackingError =
       error instanceof Error ? error : new Error("Unknown tracking error");
 
+    const context: CommetTrackingContext = {
+      callIndex,
+      modelId,
+      ...(idempotencyKey && { idempotencyKey }),
+    };
+
     if (options.onTrackingError) {
-      options.onTrackingError(trackingError);
+      options.onTrackingError(trackingError, context);
     } else {
       console.warn(
         "[commet/ai-sdk] Failed to report token usage:",
@@ -70,17 +90,26 @@ export function tracked(
     throw new Error("@commet/ai-sdk: customerId is required");
   }
 
+  let nextCallIndex = 0;
+
   const middleware: LanguageModelMiddleware = {
     specificationVersion: "v3",
     wrapGenerate: async ({ doGenerate, model: wrappedModel }) => {
+      const callIndex = nextCallIndex++;
       const result = await doGenerate();
 
-      await reportTokenUsage(options, wrappedModel.modelId, result.usage);
+      await reportTokenUsage(
+        options,
+        wrappedModel.modelId,
+        callIndex,
+        result.usage,
+      );
 
       return result;
     },
 
     wrapStream: async ({ doStream, model: wrappedModel }) => {
+      const callIndex = nextCallIndex++;
       const { stream, ...rest } = await doStream();
 
       let pendingUsage: TokenUsage | null = null;
@@ -99,6 +128,7 @@ export function tracked(
               await reportTokenUsage(
                 options,
                 wrappedModel.modelId,
+                callIndex,
                 pendingUsage,
               );
             }
