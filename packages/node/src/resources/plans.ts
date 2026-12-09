@@ -147,6 +147,20 @@ export interface UpdatePlanDraftParams {
     creditPurchaseUnitPrice?: number | null;
     creditPurchaseMinimum?: number | null;
     topUpMinimum?: number | null;
+    /** Credits plans only. Volume prices for buying credits: a purchase that reaches fromQuantity pays its unitPrice on every credit. Below the first tier, and for overage, the price per credit applies. Each tier starts above creditPurchaseMinimum and the tier before it, and fromQuantity × unitPrice reaches the minimum charge. Sent, it replaces the tiers; [] removes them. Turning purchasesEnabled off removes them. */
+    creditPurchaseTiers?: Array<{
+      /** Credits a purchase reaches to pay this price. */
+      fromQuantity: number;
+      /** Price per credit in rate scale (10000 = $1.00), lower than creditPurchaseUnitPrice and than the tier before it. */
+      unitPrice: number;
+    }>;
+    /** Balance plans only. Volume prices for balance top-ups: a top-up that reaches fromAmount is charged its amount × unitPrice, and the balance still receives the whole amount. Below the first tier a top-up charges what it adds. Each tier starts above topUpMinimum and the tier before it, and a currency the plan sells needs its exchange rate. Sent, it replaces the tiers; [] removes them. Turning purchasesEnabled off removes them. */
+    topUpTiers?: Array<{
+      /** Balance a top-up reaches to pay this price, in USD cents. Other currencies convert it at the plan's exchange rate, like topUpMinimum. */
+      fromAmount: number;
+      /** What each 1.00 of balance costs, in rate scale (9000 charges 0.90), lower than the tier before it. */
+      unitPrice: number;
+    }>;
   };
   /** Change keys to put back as the version the draft started from had them. */
   undo?: Array<string>;

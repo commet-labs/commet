@@ -65,7 +65,7 @@ When the trial ends without a card:
 
 With a card added, the trial ends like a trial that started with one.
 
-During the trial, an immediate plan change returns `409 no_payment_method`. Scheduled changes still apply.
+During the trial, an immediate plan change returns `409 no_payment_method` with `details.checkoutUrl`, a checkout where your customer pays the change. Scheduled changes still apply.
 
 ## Override the trial per subscription
 

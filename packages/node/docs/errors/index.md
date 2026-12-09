@@ -28,7 +28,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`no_payment_method`](./no_payment_method.md) — The subscription has no reusable payment method for this operation.
 - [`duplicate`](./duplicate.md) — The request conflicts with an existing resource, unique value, or previously recorded event.
 - [`already_scheduled`](./already_scheduled.md) — The requested subscription action is already scheduled.
-- [`subscribers_do_not_fit`](./subscribers_do_not_fit.md) — Some subscribers of earlier versions do not fit the version being published, so nothing was published and nobody moved.
+- [`subscribers_do_not_fit`](./subscribers_do_not_fit.md) — Some subscribers do not fit the destination version, so nothing changed and nobody moved. Publishing a draft, creating a move and archiving an experiment return this error.
 - [`feature_not_in_plan`](./feature_not_in_plan.md) — The requested feature is not included in the customer's plan or subscription.
 - [`feature_disabled`](./feature_disabled.md) — The requested feature is disabled for the customer's subscription.
 - [`insufficient_balance`](./insufficient_balance.md) — The operation cannot be charged against the available balance, or the required regional overage price is missing.
@@ -104,3 +104,4 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`claim_not_pending`](./claim_not_pending.md) — The organization has no pending claim to complete.
 - [`rate_limited`](./rate_limited.md) — The caller exceeded the request allowance for the current window.
 - [`internal_error`](./internal_error.md) — Platform could not complete the operation because an internal execution path or dependency failed.
+- [`service_unavailable`](./service_unavailable.md) — Platform could not reach its database for a moment, so it did not perform the operation.

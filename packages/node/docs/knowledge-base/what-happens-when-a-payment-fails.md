@@ -26,7 +26,7 @@ All retries fail
 
 > **Warning**
 >
-> **Purchases are blocked while `past_due`.** Plan changes, add-ons, credit packs, and balance top-ups are rejected until the outstanding invoice is paid. Usage and seat tracking keep working so your customer can pay and continue without interruption.
+> **Purchases are blocked while `past_due`.** Plan changes, add-ons, credit packs, and balance top-ups are rejected until the outstanding invoice is paid. Through the API, the error's `details.recoveryUrl` is the link where your customer pays it. Usage and seat tracking keep working so your customer can pay and continue without interruption.
 
 ## First Charge After a Trial
 

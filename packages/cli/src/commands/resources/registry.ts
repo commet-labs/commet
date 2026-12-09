@@ -781,7 +781,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       create: {
         method: "create",
-        description: "Create a new customer.",
+        description: "Create a new customer and answer 201 with it.",
         hasParams: true,
         params: [
           { flag: "--id <id>", description: "Id", sdkKey: "id" },
@@ -1517,7 +1517,8 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--currency <currency>",
-            description: "Currency",
+            description:
+              "One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.",
             required: true,
             sdkKey: "currency",
           },
@@ -1580,7 +1581,8 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--currency <currency>",
-            description: "Currency",
+            description:
+              "One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case.",
             required: true,
             sdkKey: "currency",
           },
@@ -4016,7 +4018,7 @@ export const resourceDefinitions: ResourceDef[] = [
       "purchase-credits": {
         method: "purchaseCredits",
         description:
-          "Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan price and minimum.",
+          "Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan's price per credit and minimum.",
         hasParams: true,
         params: [
           {

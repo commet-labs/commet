@@ -321,13 +321,13 @@ curl -X POST https://commet.co/api/v1/subscriptions/sub_xxx/resume \
 
 The response includes `subscriptionId`, `invoiceId`, and `status`. An immediate resume has no new invoice, so `invoiceId` is `null`.
 
-| Response                      | Meaning                                                                                                |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `200`, `status: "succeeded"`  | Resume completed. Access is restored.                                                                  |
-| `200`, `status: "processing"` | The resume payment or settlement is still pending. Do not restore access based on this response alone. |
-| `402`, `charge_failed`        | The payment was declined. The subscription stays paused.                                               |
-| `422`, `no_payment_method`    | A period-end resume needs a saved payment method.                                                      |
-| `500`, `internal_error`       | An internal failure prevented completion; this is distinct from a declined payment.                    |
+| Response                      | Meaning                                                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `200`, `status: "succeeded"`  | Resume completed. Access is restored.                                                                                               |
+| `200`, `status: "processing"` | The resume payment or settlement is still pending. Do not restore access based on this response alone.                              |
+| `402`, `charge_failed`        | The payment was declined. The subscription stays paused. `details.recoveryUrl` opens a checkout where the customer pays the resume. |
+| `422`, `no_payment_method`    | A period-end resume needs a saved payment method. `details.recoveryUrl` opens a checkout where the customer pays the resume.        |
+| `500`, `internal_error`       | An internal failure prevented completion; this is distinct from a declined payment.                                                 |
 
 A declined resume keeps its invoice outstanding. Automatic payment retries follow the calendar of your [retry window](/docs/handle-failed-payments#automatic-retries) from the original failure and reuse that invoice. The subscription stays paused during retries. If all retries fail, it is canceled and the resume invoice becomes uncollectible. Manual resume attempts do not consume automatic retry slots.
 

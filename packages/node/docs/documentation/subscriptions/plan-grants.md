@@ -55,7 +55,7 @@ Creating or updating a grant never restarts the billing cycle.
 
 ## Grant access
 
-Create the grant with the customer, active subscription, and target plan public IDs:
+Create the grant with the customer and active subscription public IDs, and the target plan's ID or code:
 
 ```bash
 curl -X POST https://commet.co/api/v1/customers/cus_xxx/plan-grants \

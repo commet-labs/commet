@@ -1,6 +1,11 @@
 import type { RequestOptions } from "../types/common";
-import type { UsageAdjustment, UsageCheck, UsageEvent } from "../types/models";
-import type { CommetHTTPClient } from "../utils/http";
+import type {
+  UsageAdjustment,
+  UsageCheck,
+  UsageCheckFallback,
+  UsageEvent,
+} from "../types/models";
+import { type CommetHTTPClient, isCommetUnavailable } from "../utils/http";
 
 export interface CheckUsageAvailabilityParams {
   customerId: string;
@@ -42,12 +47,22 @@ export interface SetUsageParams {
 export class UsageResource {
   constructor(private httpClient: CommetHTTPClient) {}
 
-  /** Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model. */
+  /** Check if a customer can consume a feature before actual consumption. Returns availability and cost estimates based on the plan's consumption model. When Commet does not answer (a 5xx, a timeout or a network error after the retries), the SDK returns UsageCheckFallback with allowed and fallback set to true instead of failing, so an outage never blocks access. */
   async check(
     params: CheckUsageAvailabilityParams,
     options?: RequestOptions,
-  ): Promise<UsageCheck> {
-    return this.httpClient.post("/usage/check", params, options);
+  ): Promise<UsageCheck | UsageCheckFallback> {
+    try {
+      return await this.httpClient.post("/usage/check", params, options);
+    } catch (error) {
+      if (!isCommetUnavailable(error)) throw error;
+      return {
+        allowed: true,
+        fallback: true,
+        featureCode: params.featureCode,
+        quantity: params.quantity ?? 1,
+      };
+    }
   }
 
   /** Track a usage event for a metered feature. Deducts from balance/credits if applicable. */

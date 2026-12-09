@@ -22,7 +22,7 @@ As an example, you could use this to create a full billing setup, manage plans a
 The MCP endpoint is the same for sandbox and live data:
 
 ```
-https://commet.co/mcp/v2
+https://commet.co/mcp
 ```
 
 OAuth opens Commet in the browser and asks you to choose one organization for the connection. The connection stays fixed to that organization even if you later switch organizations in the dashboard; reconnect to choose another one. API key authentication uses the exact sandbox or live organization that created the key. OAuth currently exposes the same API tools to owners, admins, and members.
@@ -52,7 +52,7 @@ Open the command palette and choose "Cursor Settings" > "MCP" > "Add new global 
 {
   "mcpServers": {
     "commet": {
-      "url": "https://commet.co/mcp/v2"
+      "url": "https://commet.co/mcp"
     }
   }
 }
@@ -61,7 +61,7 @@ Open the command palette and choose "Cursor Settings" > "MCP" > "Add new global 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http commet https://commet.co/mcp/v2
+claude mcp add --transport http commet https://commet.co/mcp
 ```
 
 ### Claude Desktop
@@ -72,7 +72,7 @@ Open Claude Desktop settings > "Developer" tab > "Edit Config".
 {
   "mcpServers": {
     "commet": {
-      "url": "https://commet.co/mcp/v2"
+      "url": "https://commet.co/mcp"
     }
   }
 }
@@ -81,7 +81,7 @@ Open Claude Desktop settings > "Developer" tab > "Edit Config".
 ### Codex
 
 ```bash
-codex mcp add commet --url https://commet.co/mcp/v2
+codex mcp add commet --url https://commet.co/mcp
 ```
 
 The command opens the browser for OAuth authentication. Once complete, verify with:
@@ -100,7 +100,7 @@ Add the following to your VS Code `settings.json`:
     "servers": {
       "commet": {
         "type": "http",
-        "url": "https://commet.co/mcp/v2"
+        "url": "https://commet.co/mcp"
       }
     }
   }
@@ -115,7 +115,7 @@ Add the following to `~/.gemini/settings.json`:
 {
   "mcpServers": {
     "commet": {
-      "httpUrl": "https://commet.co/mcp/v2"
+      "httpUrl": "https://commet.co/mcp"
     }
   }
 }
@@ -130,7 +130,7 @@ Add the following to `opencode.json`:
   "mcp": {
     "commet": {
       "type": "remote",
-      "url": "https://commet.co/mcp/v2"
+      "url": "https://commet.co/mcp"
     }
   }
 }
@@ -142,7 +142,7 @@ Add the following to `opencode.json`:
 {
   "mcpServers": {
     "commet": {
-      "serverUrl": "https://commet.co/mcp/v2"
+      "serverUrl": "https://commet.co/mcp"
     }
   }
 }
@@ -153,7 +153,7 @@ Add the following to `opencode.json`:
 For clients that cannot open browser login, add an `x-api-key` header:
 
 ```bash
-claude mcp add --transport http commet https://commet.co/mcp/v2 --header "x-api-key: ck_xxxxxxxxx"
+claude mcp add --transport http commet https://commet.co/mcp --header "x-api-key: ck_xxxxxxxxx"
 ```
 
 For JSON-based clients:
@@ -162,7 +162,7 @@ For JSON-based clients:
 {
   "mcpServers": {
     "commet": {
-      "url": "https://commet.co/mcp/v2",
+      "url": "https://commet.co/mcp",
       "headers": {
         "x-api-key": "ck_xxxxxxxxx"
       }
@@ -175,7 +175,7 @@ API-key sessions authenticate as the user who created the key and use the exact 
 
 ## Available Tools
 
-MCP v2 exposes one generated tool for every operation in the current Commet OpenAPI document. The generated names use `api_` plus the operation ID in snake case:
+The MCP server exposes one generated tool for every operation in the current Commet OpenAPI document. The generated names use `api_` plus the operation ID in snake case:
 
 ```text
 list-plans   → api_list_plans
@@ -201,7 +201,7 @@ The following Commet-specific tools remain available:
 | `get_current_organization` | Get the organization used by API tools                 |
 | `search_docs`              | Search the live Commet documentation by semantic query |
 
-The previous endpoint, `https://commet.co/mcp`, is retired. It no longer exposes tools: it tells the connected agent to reconnect at `https://commet.co/mcp/v2`. Replace the URL in your client configuration and sign in again.
+`https://commet.co/mcp/v2` serves the same MCP server and keeps working. An OAuth sign-in is valid only at the address where it was made: if you switch a client between the two addresses, sign in again.
 
 > **Warning**
 >
