@@ -134,7 +134,7 @@ commet payments create \
 
 ## Charge a saved payment method
 
-Bills a customer's vaulted payment method off-session. The customer must have a payment method on file.
+Bills a customer's vaulted payment method off-session. The customer must have a payment method on file. If the charge is declined, the request returns `402 payment_failed` with `details.checkoutUrl`, a checkout where the customer pays the same charge with another method.
 
 ### TypeScript
 

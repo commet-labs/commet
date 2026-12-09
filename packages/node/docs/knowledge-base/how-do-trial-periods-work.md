@@ -40,13 +40,13 @@ A customer gets one trial per plan. A customer who already had the plan, in a tr
 
 ## During the trial
 
-| Behavior                              | During trial                                                                             |
-| ------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Plan features                         | Available                                                                                |
-| Overage                               | Blocked at included limits                                                               |
-| Credit, balance, and add-on purchases | Available with a saved payment method                                                    |
-| Immediate plan changes                | End the trial and charge the new plan; without a payment method, `409 no_payment_method` |
-| Metered usage reset                   | Monthly on the billing day for trials longer than a month                                |
-| Included balance and credits          | Granted once when the trial starts                                                       |
+| Behavior                              | During trial                                                                                                                                     |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Plan features                         | Available                                                                                                                                        |
+| Overage                               | Blocked at included limits                                                                                                                       |
+| Credit, balance, and add-on purchases | Available with a saved payment method                                                                                                            |
+| Immediate plan changes                | End the trial and charge the new plan; without a payment method, `409 no_payment_method` with a `checkoutUrl` where the customer pays the change |
+| Metered usage reset                   | Monthly on the billing day for trials longer than a month                                                                                        |
+| Included balance and credits          | Granted once when the trial starts                                                                                                               |
 
 See [Trial Periods](/docs/trial-periods) to configure trials.

@@ -3,7 +3,7 @@ title: Handle Failed Payments
 description: What happens when a customer's payment fails and how they can reactivate from the Customer Portal.
 ---
 
-When a renewal payment fails, the subscription moves to `past_due` and enters dunning. The customer keeps service during this grace window while Commet retries the charge. Customers can reactivate sooner from the Customer Portal by retrying payment or updating their card.
+When a renewal payment fails, the subscription moves to `past_due` and enters dunning. The customer keeps service during this grace window while Commet retries the charge. Customers can reactivate sooner by paying at the checkout the Customer Portal opens, with their saved method or another one.
 
 ## What happens when a payment fails
 
@@ -19,12 +19,12 @@ If a retry succeeds, the subscription returns to `active`. If all retries fail, 
 
 Commet translates provider responses into a common payment outcome and keeps the provider detail alongside it. For recurring failures, the [`payment.failed`](/docs/webhooks/payment-failed) webhook exposes `failureCode`, `failureMessage`, and a `recoveryUrl` when a recovery path is available. The exact `failureCode` depends on the provider, so use the normalized outcome and the recovery URL for customer handling instead of matching only one provider's raw codes.
 
-| Payment outcome                      | What it means                                                     | What to do                                                                                                              |
-| ------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `requires_action`                    | The provider needs an additional customer step, such as 3D Secure | Keep the customer in checkout and complete the authentication flow                                                      |
-| `PAYMENT_FAILED` with a decline code | The provider rejected the charge                                  | Show a retry or alternate payment method and record the provider code for support                                       |
-| `payment.failed`                     | A recurring charge failed and the invoice entered dunning         | Keep service during the grace window, communicate the recovery path, and wait for a retry or recovery                   |
-| `payment.retry_failed`               | All scheduled dunning retries were exhausted                      | Revoke paid access according to your product policy and ask the customer to start a new subscription or contact support |
+| Payment outcome                      | What it means                                                     | What to do                                                                                                                                                                 |
+| ------------------------------------ | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requires_action`                    | The provider needs an additional customer step, such as 3D Secure | Keep the customer in checkout and complete the authentication flow                                                                                                         |
+| `PAYMENT_FAILED` with a decline code | The provider rejected the charge                                  | Show a retry or alternate payment method and record the provider code for support                                                                                          |
+| `payment.failed`                     | A recurring charge failed and the invoice entered dunning         | Keep service during the grace window, communicate the recovery path, and wait for a retry or recovery                                                                      |
+| `payment.retry_failed`               | All scheduled dunning retries were exhausted                      | Revoke paid access according to your product policy. If the subscription was canceled, the customer can still pay the `recoveryUrl` from `payment.failed` to reactivate it |
 
 Initial checkout card declines do not emit `payment.failed`; the checkout response carries the failure state directly. Recurring failures use the dunning flow below.
 
@@ -200,7 +200,7 @@ On a declined charge or no saved card, the response returns a `recoveryUrl` in t
 
 ### Send the customer a recovery link
 
-`createRecoveryLink` returns a hosted, signed link so the customer pays the outstanding renewal themselves. Deliver it through your own email, SMS, or dashboard. The link stays valid until the charge is paid or the subscription is no longer `past_due`.
+`createRecoveryLink` returns a hosted, signed link so the customer pays the outstanding renewal themselves. Deliver it through your own email, SMS, or dashboard. The link stays payable while the subscription is `past_due` and the renewal is unpaid. If retries run out and the subscription is canceled, the same link still collects that renewal and paying it reactivates the subscription; if the customer already has another open subscription, the link charges nothing.
 
 The [`payment.failed` webhook](/docs/webhooks/payment-failed) already carries a `recoveryUrl`: the checkout URL for a first failed charge, a signed recovery link for a failed renewal. If you consume webhooks, no separate `createRecoveryLink` call is needed.
 
@@ -228,12 +228,12 @@ For a `pending_payment` subscription it returns `409` with `subscription_not_act
 
 ## Self-serve recovery
 
-Customers in `past_due` see their subscription in the [Customer Portal](/docs/customer-portal) with a **Reactivate Subscription** button. They can choose:
+Customers in `past_due` see their subscription in the [Customer Portal](/docs/customer-portal) with a **Reactivate Subscription** button that opens the checkout for the unpaid renewal. There they can:
 
-- **Retry with their current card** — useful when the failure was temporary (insufficient funds that are now available, a bank hold that cleared).
-- **Update their payment method** — enter a new card through the subscription's payment provider and retry in the same step.
+- **Retry with their saved method** — useful when the failure was temporary (insufficient funds that are now available, a bank hold that cleared).
+- **Pay with another method** — a new card or another method the checkout offers.
 
-A successful retry settles the outstanding invoice, moves the subscription back to `active`, and emits a `payment.recovered` event. A declined manual retry preserves the automatic dunning calendar. Retry attempts are rate-limited to 3 per day per customer.
+A successful retry settles the outstanding invoice, moves the subscription back to `active`, and emits a `payment.recovered` event. A declined manual retry preserves the automatic dunning calendar. Retries with the saved method are limited to 3 per day per subscription.
 
 ## Prompt payment update
 

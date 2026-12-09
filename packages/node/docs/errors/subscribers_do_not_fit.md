@@ -1,6 +1,6 @@
 # subscribers_do_not_fit
 
-Some subscribers of earlier versions do not fit the version being published, so nothing was published and nobody moved.
+Some subscribers do not fit the destination version, so nothing changed and nobody moved. Publishing a draft, creating a move and archiving an experiment return this error.
 
 - **Error type:** `conflict_error`
 - **`code`:** `subscribers_do_not_fit`
@@ -9,7 +9,7 @@ Some subscribers of earlier versions do not fit the version being published, so 
 
 ## What to do
 
-Read details.conflicts: for each subscriber, send a change that makes it fit (an interval, seats at the limit or add-ons to remove), keep it on its version, or publish without moving subscribers.
+Read details.conflicts: each entry names a subscription and the reasons it does not fit. In changes, send one for each subscription (billingInterval, seatLimit, removeAddonIds or currency) or keepOnVersion: true to leave it on its version. When publishing a draft or archiving an experiment, you can also keep every subscriber on its version. details.fitCount counts the subscribers that already fit and details.leftOut lists those left out of the move.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

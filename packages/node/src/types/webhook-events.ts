@@ -264,7 +264,7 @@ export interface SubscriptionCanceledData {
   status: string;
   /** ISO 8601 datetime when the cancellation was requested or triggered. */
   canceledAt?: string;
-  /** The reason for cancellation, if provided. Set to "dunning_exhausted" when all payment retries fail, and to "trial_ended_without_payment_method" when a trial without a payment method ends with no card and no default plan. Historical refund-triggered cancellations may have "refund". */
+  /** The reason for cancellation, if provided. Set to "dunning_exhausted" when all payment retries fail, to "trial_ended_without_payment_method" when a trial without a payment method ends with no card and no default plan, and to "customer_deleted" when deleting the customer cancels it. Historical refund-triggered cancellations may have "refund". */
   cancelReason: string | null;
   /** ISO 8601 datetime when the subscription ended. Matches the billing period end for scheduled cancellations; for immediate terminations it is the moment of termination. */
   endDate?: string;
@@ -558,7 +558,7 @@ export interface PaymentReceivedData {
   paymentTransactionId: string | null;
   /** The payment provider the charge was routed to: stripe, commet, or dlocal. Null for billing-only charges with no Commet ledger row. */
   provider: "stripe" | "commet" | "dlocal" | null;
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** The source of funds for this charge, when reported by the provider. Null when unavailable or unknown. */
   subPaymentMethod: SubPaymentMethod | null;
@@ -616,7 +616,7 @@ export interface PaymentFailedData {
   subscriptionId: string | null;
   /** The payment provider the charge was routed to: stripe, commet, or dlocal. */
   provider: "stripe" | "commet" | "dlocal";
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** The source of funds for this charge, when reported by the provider. Null when unavailable or unknown. */
   subPaymentMethod: SubPaymentMethod | null;
@@ -642,7 +642,7 @@ export interface PaymentRecoveredData {
   subscriptionId: string | null;
   /** The payment provider that recovered the payment, or null when the invoice was recovered without a processor charge. */
   provider: "stripe" | "commet" | "dlocal" | null;
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** The source of funds for this charge, when reported by the provider. Null when unavailable or unknown. */
   subPaymentMethod: SubPaymentMethod | null;
@@ -804,7 +804,7 @@ export interface PaymentLinkCompletedData {
   invoiceNumber: string;
   /** The payment transaction ID for the settled charge. */
   paymentTransactionId: string | null;
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** The source of funds for this charge, when reported by the provider. Null when unavailable or unknown. */
   subPaymentMethod: SubPaymentMethod | null;
@@ -858,7 +858,7 @@ export interface PaymentLinkFailedData {
   failureCode: string;
   /** A human-readable failure message. */
   failureMessage: string;
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** The source of funds for this charge, when reported by the provider. Null when unavailable or unknown. */
   subPaymentMethod: SubPaymentMethod | null;
@@ -988,7 +988,7 @@ export interface PaymentMethodAttachedData {
   subscriptionId: string;
   /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
   customerId: string;
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** Card display metadata: brand, last4, expMonth, expYear. Null when the method is not a card or its details cannot be retrieved. */
   card: WebhookCardInfo | null;
@@ -998,7 +998,7 @@ export interface PaymentMethodAttachedData {
 export interface PaymentMethodUpdatedData {
   /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
   customerId: string;
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** Card display metadata for the new method: brand, last4, expMonth, expYear. Null when the method is not a card or its details cannot be retrieved. */
   card: WebhookCardInfo | null;
@@ -1008,7 +1008,7 @@ export interface PaymentMethodUpdatedData {
 export interface PaymentMethodDetachedData {
   /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
   customerId: string;
-  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown. */
+  /** The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown. */
   paymentMethod: PaymentMethod | null;
   /** Card display metadata of the removed method: brand, last4, expMonth, expYear. Null when the method is not a card or its details cannot be retrieved. */
   card: WebhookCardInfo | null;
