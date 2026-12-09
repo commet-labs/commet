@@ -19,6 +19,7 @@ describe("Webhooks", () => {
   const webhooks = new Webhooks();
   const secret = "whsec_test_secret_key_1234567890";
   const payload = JSON.stringify({
+    id: "whev_123",
     event: "subscription.activated",
     timestamp: "2026-04-11T12:00:00Z",
     organizationId: "org_123",
@@ -118,6 +119,8 @@ describe("Webhooks", () => {
       expectTypeOf(result).toEqualTypeOf<WebhookPayload | null>();
       expect(result?.event).toBe("subscription.activated");
       expect(result?.organizationId).toBe("org_123");
+      expect(result?.id).toBe("whev_123");
+      expectTypeOf<WebhookPayload["id"]>().toEqualTypeOf<string>();
       if (result?.event === "subscription.activated") {
         expect(result.data.customerId).toBe("cus_456");
       }
@@ -149,6 +152,7 @@ describe("Webhooks", () => {
 
   describe("event narrowing and dispatch", () => {
     const stateChangedPayload = JSON.stringify({
+      id: "whev_456",
       event: "customer.state_changed",
       timestamp: "2026-04-11T12:00:00Z",
       organizationId: "org_123",
