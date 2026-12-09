@@ -163,7 +163,7 @@ function printAgentInfo() {
       path: configPath?.split("/").pop() ?? null,
     },
     mcp: {
-      url: "https://commet.co/mcp/v2",
+      url: "https://commet.co/mcp",
       hint: "For full billing CRUD (plans, features, customers, subscriptions), connect to the MCP server. The organization behind your credentials determines sandbox vs live mode.",
     },
     auth: {

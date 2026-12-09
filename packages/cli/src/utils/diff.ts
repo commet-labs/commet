@@ -45,6 +45,10 @@ export interface ConfigDiff {
   hasChanges: boolean;
 }
 
+function formatMinorUnits(amount: number): string {
+  return `$${(amount / 100).toFixed(2)}`;
+}
+
 export function computeDiff(
   config: BillingConfig,
   remote: RemoteState,
@@ -119,15 +123,16 @@ export function computeDiff(
       remotePrices.map((p) => [p.billingInterval, p]),
     );
 
+    // Plan prices are in the currency's minor unit (cents for USD).
     for (const [interval, localPrice] of localPriceMap) {
       const remotePrice = remotePriceMap.get(interval);
       if (!remotePrice) {
         changes.push(
-          `price ${interval}: new ($${(localPrice.amount / 10000).toFixed(2)})`,
+          `price ${interval}: new (${formatMinorUnits(localPrice.amount)})`,
         );
       } else if (remotePrice.price !== localPrice.amount) {
         changes.push(
-          `price ${interval}: $${(remotePrice.price / 10000).toFixed(2)} → $${(localPrice.amount / 10000).toFixed(2)}`,
+          `price ${interval}: ${formatMinorUnits(remotePrice.price)} → ${formatMinorUnits(localPrice.amount)}`,
         );
       }
     }

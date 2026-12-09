@@ -34,10 +34,22 @@ const TEMPLATES = [
     description: "Per-seat billing for team collaboration",
   },
   {
+    name: "quota",
+    dir: "quota",
+    templateId: "quota",
+    description: "Quota allowances (projects, tasks) with per-unit overage",
+  },
+  {
     name: "metered",
     dir: "metered",
     templateId: "metered",
     description: "Usage-based billing with included amounts and overage",
+  },
+  {
+    name: "webhooks",
+    dir: "webhooks",
+    templateId: "webhooks",
+    description: "Metered plans with webhook-driven state sync",
   },
   {
     name: "credits",
@@ -219,7 +231,7 @@ export const createCommand = new Command("create")
   .argument("[name]", "Project name")
   .option(
     "-t, --template <template>",
-    "Template to use (fixed, seats, metered, credits, balance-ai, balance-fixed)",
+    `Template to use (${TEMPLATES.map((t) => t.name).join(", ")})`,
   )
   .option("--org <slug>", "Organization slug or ID (skips selection)")
   .option("--skills", "Install agent skills")
