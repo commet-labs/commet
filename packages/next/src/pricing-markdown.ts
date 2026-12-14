@@ -1,4 +1,4 @@
-import type { BillingInterval, CreditPackListItem, Plan } from "@commet/node";
+import type { BillingInterval, Plan } from "@commet/node";
 import { Commet } from "@commet/node";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -8,6 +8,7 @@ export interface PricingMarkdownConfig {
   apiKey: string;
   title: string;
   description?: string;
+  /** @deprecated Credit packs no longer exist, so the page never lists them. */
   includeCreditPacks?: boolean;
   billingIntervals?: BillingInterval[];
   cacheMaxAge?: number;
@@ -27,7 +28,6 @@ export const PricingMarkdown = ({
   apiKey,
   title,
   description,
-  includeCreditPacks = false,
   billingIntervals,
   cacheMaxAge = 3600,
   onError,
@@ -40,15 +40,10 @@ export const PricingMarkdown = ({
 
       const publicPlans = plansResult.data.filter((plan) => plan.isPublic);
 
-      const creditPacks = includeCreditPacks
-        ? await commet.creditPacks.list().then((result) => result.data)
-        : [];
-
       const markdown = generateMarkdown(
         title,
         description,
         publicPlans,
-        creditPacks,
         billingIntervals,
       );
 
@@ -78,7 +73,6 @@ function generateMarkdown(
   title: string,
   description: string | undefined,
   plans: Plan[],
-  creditPacks: CreditPackListItem[],
   billingIntervals?: BillingInterval[],
 ): string {
   const sections: string[] = [`# ${title}`];
@@ -94,10 +88,6 @@ function generateMarkdown(
     if (featuresSection) {
       sections.push(featuresSection);
     }
-  }
-
-  if (creditPacks.length > 0) {
-    sections.push(renderCreditPacks(creditPacks));
   }
 
   return sections.join("\n\n");
@@ -259,19 +249,6 @@ function renderFeatures(plans: Plan[]): string | null {
   }
 
   return parts.length > 0 ? `## Features\n\n${parts.join("\n\n")}` : null;
-}
-
-function renderCreditPacks(packs: CreditPackListItem[]): string {
-  const lines = [
-    "| Pack | Credits | Price |",
-    "| --- | --- | --- |",
-    ...packs.map(
-      (pack) =>
-        `| ${pack.name} | ${formatNumber(pack.credits)} credits | ${formatSettlementPrice(pack.price)} |`,
-    ),
-  ];
-
-  return `## Credit Packs\n\n${lines.join("\n")}`;
 }
 
 interface UsageFeatureColumn {
