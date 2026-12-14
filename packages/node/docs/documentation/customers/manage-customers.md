@@ -102,11 +102,13 @@ const customerBatch = await commet.customers.createBatch({ customers: [{ email: 
 **Python**
 
 ```python
-from commet import Commet
+from commet import BatchCreateCustomersParamsCustomersItem, Commet
 
 commet = Commet("ck_xxx")
 
-customer_batch = commet.customers.create_batch(customers=[{"email": "user@example.com"}])
+customer_batch = commet.customers.create_batch(
+    customers=[BatchCreateCustomersParamsCustomersItem(email="user@example.com")]
+)
 ```
 
 **Go**
@@ -139,7 +141,7 @@ import java.util.List;
 var commet = Commet.builder().apiKey("ck_xxx").build();
 
 var customerBatch = commet.customers().createBatch(
-    BatchCreateCustomersParams.builder(List.of(new BatchCreateCustomersParamsCustomersItem("user@example.com", null, null, null, null, null, null, null))).build()
+    BatchCreateCustomersParams.builder(List.of(new BatchCreateCustomersParamsCustomersItem("user@example.com", null, null, null, null, null, null, null, null))).build()
 );
 ```
 
@@ -147,11 +149,12 @@ var customerBatch = commet.customers().createBatch(
 
 ```php
 use Commet\Commet;
+use Commet\Models\BatchCreateCustomersParamsCustomersItem;
 
 $commet = new Commet('ck_xxx');
 
 $customerBatch = $commet->customers->createBatch(
-    customers: [['email' => 'user@example.com']],
+    customers: [new BatchCreateCustomersParamsCustomersItem(email: 'user@example.com')],
 );
 ```
 

@@ -33,7 +33,7 @@ curl -X POST https://commet.co/api/v1/provision \
   -d '{"name":"Acme"}'
 ```
 
-The response holds a sandbox key, a live key and the claim link. Repeating the same UUID and body returns the same result; reusing it with another body fails.
+The response holds a sandbox key, a live key and the claim link. Repeating the same UUID and body returns the same result; reusing it with another body fails. `name` is optional, up to 36 characters. This endpoint is not part of the versioned [API reference](/docs/api-versioning): it takes no API key or `Commet-Version` header and only creates the organization.
 
 ## Connect the MCP server
 

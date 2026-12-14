@@ -3,7 +3,7 @@ title: Request a Payout to Your Bank
 description: Withdraw your available Commet balance to your bank account — $10 minimum, no payout fee, arrives in up to 7 business days.
 ---
 
-A payout is when Commet sends your available balance to your bank account.
+A payout is when Commet sends your available balance to your bank account. The balance comes from payments processed through your Commet connection; payments through your own Stripe or dLocal account pay out in that account.
 
 > Payouts are available only in live organizations. Sandbox organizations can test charges and billing, but cannot verify an account or move funds out.
 

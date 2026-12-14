@@ -115,12 +115,12 @@ export interface UpdatePlanDraftParams {
       /** Follow the add-on's USD price at the exchange rate. Required unless `price` is sent. Ignored when `price` is sent, unless it is true and `price` is invalid. */
       followBase?: true;
     }>;
-    /** What the country pays for each credit pack the draft sells. Left out keeps the country's pack prices; sent, it replaces them, and packs not listed follow the USD price. */
+    /** Deprecated: credit packs no longer exist. Only an empty list is accepted; a pack price is rejected as an unknown credit pack. */
     creditPackPrices?: Array<{
       creditPackId: string;
-      /** The pack's price set by hand, in the currency's minor unit. Required unless `followBase` is sent. Ignored when `followBase` is true and `price` is invalid. */
+      /** Required unless `followBase` is sent. Ignored when `followBase` is true and `price` is invalid. */
       price?: number;
-      /** Follow the pack's USD price at the exchange rate. Required unless `price` is sent. Ignored when `price` is sent, unless it is true and `price` is invalid. */
+      /** Required unless `price` is sent. Ignored when `price` is sent, unless it is true and `price` is invalid. */
       followBase?: true;
     }>;
   }>;
@@ -1097,7 +1097,7 @@ export class PlansResource {
     return this.httpClient.delete(`/plans/${id}`, undefined, options);
   }
 
-  /** List what changes from one version of a plan to another: prices, trials, features, rules, add-ons, credit packs and countries. */
+  /** List what changes from one version of a plan to another: prices, trials, features, rules, add-ons and countries. */
   async compareVersions(
     params: ComparePlanVersionsParams,
     options?: RequestOptions,

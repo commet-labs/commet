@@ -99,6 +99,8 @@ export const authClient = createAuthClient({
 ## Configuration Options
 
 ```typescript
+import { commet, portal } from "@commet/better-auth";
+
 commet({
   client: commetClient,                    // Required: Commet SDK instance
   createCustomerOnSignUp: true,            // Auto-create customer on signup
@@ -106,7 +108,7 @@ commet({
     fullName: user.name,
     metadata: { source: "web" },
   }),
-  use: [/* plugins */],
+  use: [portal()],                         // At least one plugin
 })
 ```
 
@@ -252,20 +254,26 @@ commet({
   client: commetClient,
   use: [
     webhooks({
-      secret: process.env.COMMET_WEBHOOK_SECRET,
-      onPayload: (payload) => {
+      secret: process.env.COMMET_WEBHOOK_SECRET!,
+      onPayload: async (payload) => {
         // Catch-all handler
       },
-      onSubscriptionCreated: (payload) => {},
-      onSubscriptionActivated: (payload) => {},
-      onSubscriptionCanceled: (payload) => {},
-      onSubscriptionUpdated: (payload) => {},
+      onSubscriptionCreated: async (payload) => {},
+      onSubscriptionActivated: async (payload) => {},
+      onSubscriptionCanceled: async (payload) => {},
+      onSubscriptionUpdated: async (payload) => {},
+      onSubscriptionPlanChanged: async (payload) => {},
+      onPaymentReceived: async (payload) => {},
+      onPaymentFailed: async (payload) => {},
+      onInvoiceCreated: async (payload) => {},
     }),
   ],
 })
 ```
 
 Configure the webhook endpoint in your Commet dashboard: `/api/auth/commet/webhooks`
+
+Other event types reach `onPayload` only.
 
 ## Full Example
 

@@ -47,7 +47,7 @@ Create a full-access or restricted API key. Provide permissions to restrict acce
 
 - `name` (`string`, required)
 - `expiresInDays` (`number`, optional)
-- `permissions` (`{ customer?: Array<"read" | "write">; subscription?: Array<"read" | "write">; invoice?: Array<"read" | "write">; usage?: Array<"read" | "write">; seat?: Array<"read" | "write">; plan?: Array<"read" | "write">; plan_group?: Array<"read" | "write">; feature?: Array<"read" | "write">; addon?: Array<"read" | "write">; credit_pack?: Array<"read" | "write">; offer?: Array<"read" | "write">; promo_code?: Array<"read" | "write">; market_group?: Array<"read" | "write">; payment?: Array<"read" | "write">; transaction?: Array<"read" | "write">; payout?: Array<"read" | "write">; test_clock?: Array<"read" | "write">; organization?: Array<"read" | "write">; api_key?: Array<"read" | "write"> }`, optional)
+- `permissions` (`{ customer?: Array<"read" | "write">; subscription?: Array<"read" | "write">; invoice?: Array<"read" | "write">; usage?: Array<"read" | "write">; seat?: Array<"read" | "write">; plan?: Array<"read" | "write">; plan_group?: Array<"read" | "write">; feature?: Array<"read" | "write">; addon?: Array<"read" | "write">; offer?: Array<"read" | "write">; promo_code?: Array<"read" | "write">; market_group?: Array<"read" | "write">; payment?: Array<"read" | "write">; transaction?: Array<"read" | "write">; payout?: Array<"read" | "write">; test_clock?: Array<"read" | "write">; organization?: Array<"read" | "write">; api_key?: Array<"read" | "write">; credit_pack?: Array<"read" | "write"> }`, optional)
 
 ### Request options
 

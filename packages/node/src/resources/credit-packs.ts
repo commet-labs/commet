@@ -1,58 +1,46 @@
 import type { RequestOptions } from "../types/common";
-import type {
-  CreditPack,
-  CreditPackListItem,
-  DeletedObject,
-} from "../types/models";
+import type { CreditPackListItem } from "../types/models";
 import type { CommetHTTPClient } from "../utils/http";
 
 export interface UpdateCreditPackParams {
   id: string;
-  name?: string;
-  description?: string;
-  credits?: number;
-  price?: number;
-  isActive?: boolean;
-  /** Plans that sell the credit pack, replacing the current ones. Empty means every plan; omitted keeps them. Each entry is a plan ID (`pln_…`) or a plan code. */
-  planIds?: Array<string>;
 }
 
 export interface DeleteCreditPackParams {
   id: string;
 }
 
-export interface CreateCreditPackParams {
-  name: string;
-  description?: string;
-  credits: number;
-  price: number;
-  isActive?: boolean;
-  /** Plans that sell the credit pack. Omitted or empty, every plan sells it. Plans created later sell it too. Each entry is a plan ID (`pln_…`) or a plan code. */
-  planIds?: Array<string>;
-}
-
 export class CreditPacksResource {
   constructor(private httpClient: CommetHTTPClient) {}
 
-  /** Update a credit pack's name, description, credits, price, active status, or the plans that sell it. */
+  /**
+   * Deprecated. Credit packs no longer exist and nothing changes. Customers buy credits by quantity at the plan's price per credit.
+   * @deprecated
+   */
   async update(
     params: UpdateCreditPackParams,
     options?: RequestOptions,
-  ): Promise<CreditPack> {
-    const { id, ...rest } = params;
-    return this.httpClient.patch(`/credit-packs/${id}`, rest, options);
+  ): Promise<void> {
+    const { id } = params;
+    return this.httpClient.patch(`/credit-packs/${id}`, {}, options);
   }
 
-  /** Soft-delete a credit pack. */
+  /**
+   * Deprecated. Credit packs no longer exist and nothing changes. Customers buy credits by quantity at the plan's price per credit.
+   * @deprecated
+   */
   async delete(
     params: DeleteCreditPackParams,
     options?: RequestOptions,
-  ): Promise<DeletedObject> {
+  ): Promise<void> {
     const { id } = params;
     return this.httpClient.delete(`/credit-packs/${id}`, undefined, options);
   }
 
-  /** List all active credit packs. */
+  /**
+   * Deprecated. Always an empty list: customers buy credits by quantity at the plan's price per credit.
+   * @deprecated
+   */
   async list(): Promise<{
     object: "list";
     data: Array<CreditPackListItem>;
@@ -62,11 +50,11 @@ export class CreditPacksResource {
     return this.httpClient.get("/credit-packs");
   }
 
-  /** Create a new credit pack. */
-  async create(
-    params: CreateCreditPackParams,
-    options?: RequestOptions,
-  ): Promise<CreditPack> {
-    return this.httpClient.post("/credit-packs", params, options);
+  /**
+   * Deprecated. Credit packs no longer exist and nothing changes. Customers buy credits by quantity at the plan's price per credit.
+   * @deprecated
+   */
+  async create(options?: RequestOptions): Promise<void> {
+    return this.httpClient.post("/credit-packs", {}, options);
   }
 }

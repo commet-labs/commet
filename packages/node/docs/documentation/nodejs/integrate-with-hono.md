@@ -12,11 +12,11 @@ npx skills add commet-labs/skills --skill commet
 1. ### Install
    ### pnpm
    ```bash
-   pnpm add @commet/node hono
+   pnpm add @commet/node hono @hono/node-server
    ```
    ### npm
    ```bash
-   npm install @commet/node hono
+   npm install @commet/node hono @hono/node-server
    ```
    ### bun
    ```bash

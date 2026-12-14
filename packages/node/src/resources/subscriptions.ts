@@ -101,7 +101,7 @@ export interface ChangeSubscriptionVersionParams {
 
 export interface PurchaseCreditsParams {
   id: string;
-  /** Required unless `quantity` is sent. Cannot be combined with `quantity`. */
+  /** Deprecated. Credit packs no longer exist: a purchase with a credit pack is rejected with credit_pack_not_found and charges nothing. Send quantity instead. Required unless `quantity` is sent. Cannot be combined with `quantity`. */
   creditPackId?: string;
   /** Required unless `creditPackId` is sent. Cannot be combined with `creditPackId`. */
   quantity?: number;
@@ -248,7 +248,7 @@ export interface CreateSubscriptionParams {
   prepaidPeriods?: number;
   /** Schedules the cancellation from creation so the subscription ends after its last paid period and never renews with any payment method. When the plan's group has a default free plan, it moves to that plan then instead of ending. When true, needs a paid recurring price and cannot be combined with `customTrialDays` above 0. */
   cancelAtPeriodEnd?: boolean;
-  /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits, add-ons and credit packs. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. Cannot be combined with an experiment code in `planCode`. */
+  /** Public ID of a published version of the plan, current or not, including an experiment's versions. The subscription is created on that version and stays on it: checkout charges its price and activation grants its credits and add-ons. When omitted, the subscription gets the current version, or the version an experiment code (planCode `<plan code>:<experiment code>`) sells. Cannot be combined with an experiment code in `planCode`. */
   planVersionId?: string;
   /** Cannot be combined with `promoCode`. Cannot be combined with `cardPromotionId`. */
   offerId?: string;
@@ -378,7 +378,7 @@ export class SubscriptionsResource {
     );
   }
 
-  /** Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan's price per credit and minimum. A quantity that reaches one of the plan's volume prices pays the highest one it reaches on every credit. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method. A credit pack that the subscription's plan version does not sell is rejected with credit_pack_unavailable. */
+  /** Purchase a whole credit quantity at the subscription plan's price per credit and minimum. A quantity that reaches one of the plan's volume prices pays the highest one it reaches on every credit. Creates the purchase invoice, charges the saved payment method and adds the purchased credits once the payment is confirmed. Send successUrl to receive, when there is no saved payment method or it is declined, a checkout that charges the purchase and saves the method. */
   async purchaseCredits(
     params: PurchaseCreditsParams,
     options?: RequestOptions,

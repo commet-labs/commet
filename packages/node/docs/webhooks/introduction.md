@@ -13,6 +13,8 @@ Webhooks let your application receive real-time HTTP notifications when events h
 
 An endpoint receives only the events it lists. New event types are not added to existing endpoints: when Commet adds one, such as `subscription.version_changed`, edit the endpoint to receive it.
 
+An endpoint also receives only the events that exist in its API version: the endpoint's pinned version, otherwise your organization's pin, otherwise the current version (see [API versioning](/docs/api-versioning#webhook-versioning)). Pause events such as `subscription.paused` need `2026-08-27` or later, and `plan_grant.*` events need `2026-07-31` or later. An endpoint pinned to an older version skips them even when it lists them.
+
 ## Local development
 
 Use the Commet CLI to forward webhook events to your local server in real time — no tunneling tools needed:
@@ -483,6 +485,7 @@ Most `subscription.*` webhooks include a `status` field. These are the valid val
 | `trialing`        | **Yes**            | Trial active, with or without a payment method; no charge yet                                                                               |
 | `active`          | **Yes**            | Paid and current                                                                                                                            |
 | `past_due`        | Yes (grace period) | A renewal charge failed; dunning retries in progress — usage and seats keep working, new purchases are blocked                              |
+| `paused`          | No                 | The subscription is paused, right away or from the end of its period; billing stops until it resumes. Exposed from API version `2026-08-27` |
 | `canceled`        | No                 | Terminal — the cancellation executed at period end, dunning exhausted its retries, or a trial without a payment method ended without a card |
 
 Typical flow:
@@ -492,11 +495,14 @@ draft → pending_payment → trialing → active ⇄ past_due
                   │                   ↑ │        │
                   └───────────────────┘ ↓        ↓
                                          canceled
+
+active ⇄ paused
 ```
 
 - Without a trial, `pending_payment` goes straight to `active` when the first charge confirms; with one, it goes to `trialing`. A [trial without a payment method](/docs/trial-periods#start-a-trial-without-a-payment-method) starts in `trialing` with no checkout.
 - `trialing → active` happens when the trial converts — and also when it expires: trial expiry activates the subscription and regular billing begins. A trial without a payment method that ends without a card moves to the plan group's default plan (`subscription.plan_changed`) or is canceled.
 - `active ⇄ past_due`: a failed renewal starts dunning; a recovered payment returns the subscription to `active`.
-- `canceled` is reached when a scheduled cancellation executes at period end or when dunning exhausts its retries. A subscription canceled by dunning returns to `active`, with `subscription.reactivated`, if the customer pays its recovery link.
+- `active ⇄ paused`: a pause takes effect with `subscription.paused` and revokes access; `subscription.resumed` restores it. `subscription.pause_scheduled`, `subscription.pause_updated` and `subscription.pause_revoked` track a pause before it starts, and `subscription.resume_failed` reports a resume whose charge failed.
+- `canceled` is reached when a scheduled cancellation executes at period end or when dunning exhausts its retries. When the plan group has a [default plan](/docs/plan-groups#default-plan-and-signup-trial), a canceled paid plan or exhausted dunning moves the subscription to that plan instead: you receive `subscription.plan_changed` with `cancelReason`, not `subscription.canceled`. A subscription canceled by dunning returns to `active`, with `subscription.reactivated`, if the customer pays its recovery link.
 
-Rule of thumb: gate access on `status === "active" || status === "trialing"`. Rely on `subscription.activated` to turn access on and `subscription.canceled` to turn it off.
+Rule of thumb: gate access on `active`, `trialing` or `past_due` (`past_due` keeps access during dunning; `paused` does not). Rely on `subscription.activated` to turn access on, `subscription.canceled` and `subscription.paused` to turn it off, and `subscription.plan_changed` to update the plan a customer lands on.

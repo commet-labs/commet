@@ -1,6 +1,6 @@
 # credit_pack_not_found
 
-The requested credit pack does not exist in this organization.
+Credit packs no longer exist, so a purchase with a credit pack finds none.
 
 - **Error type:** `not_found_error`
 - **`code`:** `credit_pack_not_found`
@@ -9,13 +9,13 @@ The requested credit pack does not exist in this organization.
 
 ## What to do
 
-Verify the credit-pack ID and organization.
+Buy credits by quantity at the plan's price per credit instead.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 
 ## Retry behavior
 
-Retry only with an existing credit pack.
+Do not retry with a credit pack.
 
 ## Correlate the request
 

@@ -42,12 +42,12 @@ await commet.customers.create({
 
 A paid plan of the group moves to the default plan instead of being canceled when:
 
-- the customer cancels it from the Customer Portal, at period end;
+- it's canceled through the API, the dashboard or the Customer Portal: at the end of the period or trial, or right away when the cancellation is immediate;
 - its payment authorization is revoked;
 - every payment retry fails;
 - a trial without a payment method ends without a card.
 
-Canceling through the API still cancels. A scheduled move to the default plan can be revoked like any [scheduled plan change](/docs/upgrade-and-downgrade-plans#revoke-a-scheduled-plan-change).
+The move fires `subscription.plan_changed` with the cancellation `reason` as `cancelReason`, not `subscription.canceled`. API versions before `2026-07-24` still cancel through the API. A scheduled move to the default plan can be revoked like any [scheduled plan change](/docs/upgrade-and-downgrade-plans#revoke-a-scheduled-plan-change).
 
 Removing the default plan makes later endings regular cancellations. Moves already scheduled keep their target.
 

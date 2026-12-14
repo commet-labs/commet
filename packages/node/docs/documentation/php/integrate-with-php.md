@@ -50,7 +50,8 @@ npx skills add commet-labs/skills --skill commet
 4. ### Check Access
    ```php
    $sub = $commet->subscriptions->getActive('user_123');
-   $status = $sub?->status->value;
+   // A SubscriptionStatus enum, or the raw string for a status this SDK version doesn't know
+   $status = $sub?->status;
 
    $access = $commet->featureAccess->get(code: 'custom_branding', customerId: 'user_123');
    $allowed = $access->allowed;

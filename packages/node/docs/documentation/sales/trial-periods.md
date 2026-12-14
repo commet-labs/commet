@@ -43,7 +43,7 @@ When the trial ends, Commet charges the selected price of the subscription's pla
 
 > **Warning**
 >
-> A price with `trialRequiresPaymentMethod: false` rejects `offerId`, `promoCode`, `cardPromotionId` and `provider` at creation with `400`. An organization that can't charge yet receives `403`.
+> A price with `trialRequiresPaymentMethod: false` rejects `offerId`, `promoCode`, `cardPromotionId`, `provider` and `paymentMethodTypes` at creation with `400`. An organization that can't charge yet receives `403`.
 
 ```typescript
 const subscription = await commet.subscriptions.create({
@@ -104,4 +104,4 @@ A customer gets one trial per plan. A customer who already had the plan, in a tr
 - `trialDays` accepts `0` to `730`. The dashboard accepts whole days from `1` to `730`; leave it empty for no trial.
 - One trial per customer per plan.
 - Trials don't combine with `prepaidPeriods` above `1` or `cancelAtPeriodEnd: true`.
-- A trial without a payment method can't start with an Offer, promo code, card promotion or provider override.
+- A trial without a payment method can't start with an Offer, promo code, card promotion, provider override or `paymentMethodTypes`.

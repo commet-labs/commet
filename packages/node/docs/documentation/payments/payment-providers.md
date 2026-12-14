@@ -37,21 +37,26 @@ Provide the credentials issued for the matching dLocal environment: **X-Login**,
 
 ## Choose payment methods per connection
 
-Stripe and Commet connections accept cards. A dLocal connection can also offer local methods; each one applies only to that connection.
+Stripe connections accept cards. Commet connections accept cards plus Apple Pay, Google Pay, and Link in checkout and payment links; they are always on. A dLocal connection can also offer local methods; each one applies only to that connection.
 
 Open **Settings → Payments**, open the connection menu, and choose **Payment methods**. Enable a method in your dLocal account before turning it on in Commet.
+
+The table lists the methods you turn on for a dLocal connection:
 
 | Method       | Where it's offered        |
 | ------------ | ------------------------- |
 | Card         | All countries             |
 | Google Pay   | All countries             |
 | Mercado Pago | Argentina, in ARS         |
+| Nequi        | Colombia, in COP          |
 | OXXO         | Mexico, as a cash voucher |
 | SmartPix     | Brazil, in BRL            |
 
 A country method appears under **Not available for this connection** until its country is assigned to the connection. Google Pay asks for the **dLocal gateway merchant ID**, the **Google merchant ID** (optional in sandbox), and the **Business name** buyers see.
 
-The `paymentMethod` of each [transaction](/docs/transactions-refunds-and-retries) names the method used: `card`, `google_pay`, `mercado_pago`, `oxxo`, or `smartpix`.
+The `paymentMethod` of each [transaction](/docs/transactions-refunds-and-retries) names the method used: `card`, `apple_pay`, `google_pay`, `link`, `mercado_pago`, `nequi`, `oxxo`, or `smartpix`.
+
+Payment links are charged through Commet and Stripe connections only. A customer whose billing country routes to a dLocal connection can't pay a payment link; route that country to another connection or use a subscription checkout.
 
 ### Limit the methods of one checkout
 
@@ -66,6 +71,12 @@ When no method in the list is available to the buyer, the checkout shows that it
 The customer authorizes Mercado Pago once in checkout. Commet charges the first payment after the authorization is active, and charges renewals to it automatically.
 
 If the customer revokes the authorization in Mercado Pago, Commet removes the saved method and sends the `payment_method.detached` webhook; the subscription does not change. If no other usable method is saved when the next renewal is due, the payment fails and the subscription follows [failed-payment recovery](/docs/what-happens-when-a-payment-fails). The customer can authorize Mercado Pago again from the [Customer Portal](/docs/customer-portal).
+
+### Nequi
+
+Nequi is the Colombian wallet. In checkout the customer types their Nequi mobile number and document, and approves once in the Nequi app; the checkout waits on screen until the approval arrives. Commet then charges the first payment, and charges renewals to the same authorization automatically. A free trial or a payment-method update only authorizes, without charging.
+
+If the customer unlinks you in the Nequi app, dLocal does not notify Commet: the next renewal fails, the saved Nequi becomes unavailable, and the subscription follows [failed-payment recovery](/docs/what-happens-when-a-payment-fails). The customer can authorize Nequi again from the [Customer Portal](/docs/customer-portal) or the recovery link.
 
 ### OXXO
 

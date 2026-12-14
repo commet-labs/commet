@@ -7,11 +7,11 @@ Every plan uses one consumption model that defines how customers consume feature
 
 ## The three models
 
-| Model       | Description                                                                   | Example Products            |
-| ----------- | ----------------------------------------------------------------------------- | --------------------------- |
-| **Metered** | Base price + included usage. Overage charged at period end                    | AWS, Twilio, SendGrid       |
-| **Credits** | Base price includes credits. Usage consumes credits. Buy packs when exhausted | ChatGPT, Midjourney, Jasper |
-| **Balance** | Base price becomes a spending balance. Usage deducts real dollars             | Google Cloud, Anthropic     |
+| Model       | Description                                                                  | Example Products            |
+| ----------- | ---------------------------------------------------------------------------- | --------------------------- |
+| **Metered** | Base price + included usage. Overage charged at period end                   | AWS, Twilio, SendGrid       |
+| **Credits** | Base price includes credits. Usage consumes credits. Buy more when exhausted | ChatGPT, Midjourney, Jasper |
+| **Balance** | Base price becomes a spending balance. Usage deducts real dollars            | Google Cloud, Anthropic     |
 
 ## Metered
 
@@ -25,7 +25,7 @@ Customers pay a base price and get included usage. Overage beyond the included a
 
 ## Credits
 
-Customers receive credits with their subscription. Feature usage consumes credits. When credits run out, customers can buy [Credit Packs or a chosen quantity](/docs/credit-packs), turn on [auto top-up](/docs/credit-packs#top-up-credits-automatically), or wait for the next billing cycle.
+Customers receive credits with their subscription. Feature usage consumes credits. When credits run out, customers can [buy more credits](/docs/buy-credits), turn on [auto top-up](/docs/buy-credits#top-up-credits-automatically), or wait for the next billing cycle.
 
 | Feature             | Credits per Use |
 | ------------------- | --------------- |
@@ -94,7 +94,7 @@ curl -X PATCH https://commet.co/api/v1/plans/pln_xxx \
 
 With `unlimitedPlanCredits`, usage never spends plan credits: every event is accepted and still recorded per feature, so you see what each customer consumed. An unlimited plan includes no set amount, so every price includes `0` credits and unused credits can't roll over.
 
-`planCreditLimit` still applies. Past the limit, purchased credits are spent, then usage is rejected with `402 plan_credit_limit_reached` until the next window. Without a limit, purchased credits are never spent, so the plan sells no credits or packs. Automatic top-ups don't run while plan credits are unlimited.
+`planCreditLimit` still applies. Past the limit, purchased credits are spent, then usage is rejected with `402 plan_credit_limit_reached` until the next window. Without a limit, purchased credits are never spent, so the plan sells no credits. Automatic top-ups don't run while plan credits are unlimited.
 
 Usage checks, usage events, feature access and the subscription's `credits` report `unlimited: true` and leave out the plan credit numbers. The same field is `unlimitedPlanBalance` on a balance plan. Changing it publishes a new plan version; moving a subscription to an unlimited version at once expires its unused plan credits.
 
@@ -125,13 +125,13 @@ Set a margin percentage instead of a fixed price. Commet looks up the model's to
 
 ## Comparison
 
-| Aspect               | Metered                                                                                                         | Credits                                     | Balance                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------- |
-| **When exceeded**    | Overage at period end                                                                                           | Blocked or buy credits                      | Overage at period end                     |
-| **Reset behavior**   | Usage resets to 0 each period                                                                                   | Plan credits reset or roll over each period | Balance resets to plan amount each period |
-| **Purchased extras** | N/A                                                                                                             | Credits persist forever                     | Top-ups reset at period                   |
-| **Reset frequency**  | Weekly plans reset every 7 days. Monthly, quarterly, semiannual, yearly, one-time, and free plans reset monthly | Same                                        | Same                                      |
-| **Customer portal**  | View usage                                                                                                      | Buy credits, set auto top-up                | Add balance (top-up)                      |
+| Aspect               | Metered                                                                                                         | Credits                                     | Balance                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
+| **When exceeded**    | Overage at period end                                                                                           | Blocked or buy credits                      | Overage at period end                         |
+| **Reset behavior**   | Usage resets to 0 each period                                                                                   | Plan credits reset or roll over each period | Plan balance resets or rolls over each period |
+| **Purchased extras** | N/A                                                                                                             | Credits persist forever                     | Top-ups are kept until the subscription ends  |
+| **Reset frequency**  | Weekly plans reset every 7 days. Monthly, quarterly, semiannual, yearly, one-time, and free plans reset monthly | Same                                        | Same                                          |
+| **Customer portal**  | View usage                                                                                                      | Buy credits, set auto top-up                | Add balance (top-up)                          |
 
 ## Overage restrictions by plan type
 

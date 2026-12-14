@@ -22,10 +22,10 @@ Owners and admins can change the option. It applies to new sales and to renewals
 
 ## When it starts
 
-| Charges                                                                                                                                                           | Start date        |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
-| New sales: first subscription payments, trial conversions, plan changes, reactivations, add-ons, credit packs, balance top-ups, payment links, and direct charges | December 15, 2026 |
-| Renewals, overage, adjustments, resumed subscriptions, and automatic credit top-ups                                                                               | January 15, 2027  |
+| Charges                                                                                                                                                               | Start date        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| New sales: first subscription payments, trial conversions, plan changes, reactivations, add-ons, credit purchases, balance top-ups, payment links, and direct charges | December 15, 2026 |
+| Renewals, overage, adjustments, resumed subscriptions, and automatic credit top-ups                                                                                   | January 15, 2027  |
 
 ## Where Commet charges tax
 

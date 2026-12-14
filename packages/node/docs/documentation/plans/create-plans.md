@@ -18,7 +18,7 @@ Plans are pre-configured billing packages that combine pricing, features, and bi
 
 ## Free plans
 
-A free plan has a price of $0 and no billing cycle. Customers are activated immediately without checkout. Free plans have one restriction: **overage cannot be configured**. Features on a free plan always block usage at the included limit. See [How Do Free Plans Work](/docs/how-do-free-plans-work-without-payment) for details.
+A free plan has a price of $0 and is never charged; its usage still resets every month on its billing day. Customers are activated immediately without checkout. Free plans have one restriction: **overage cannot be configured**. Features on a free plan always block usage at the included limit. See [How Do Free Plans Work](/docs/how-do-free-plans-work-without-payment) for details.
 
 ## Create a plan in the dashboard
 
@@ -26,7 +26,7 @@ Go to **Plans** and click **Create Plan**. Fill in each component from the table
 
 ## Edit a plan
 
-Editing a plan's prices, trials, features, rules, add-ons, credit packs, or country prices publishes a new [plan version](/docs/plan-versions). New customers get it; existing subscribers keep their version until you move them. In the dashboard, edits go into a draft that you publish when ready. The name, description, and visibility are not versioned and change at once with **Edit details**.
+Editing a plan's prices, trials, features, rules, add-ons, or country prices publishes a new [plan version](/docs/plan-versions). New customers get it; existing subscribers keep their version until you move them. In the dashboard, edits go into a draft that you publish when ready. The name, description, and visibility are not versioned and change at once with **Edit details**.
 
 ## Retrieve plans via SDK
 
@@ -51,7 +51,7 @@ plans, err := client.Plans.List(ctx, nil)
 ### Java
 
 ```java
-var plans = commet.plans().list();
+var plans = commet.plans().list(ListPlansParams.builder().build());
 ```
 
 ### PHP
@@ -72,19 +72,19 @@ Include private plans:
 ### TypeScript
 
 ```typescript
-const plans = await commet.plans.list({ includePrivate: 'true' })
+const plans = await commet.plans.list({ includePrivate: true })
 ```
 
 ### Python
 
 ```python
-plans = commet.plans.list(include_private="true")
+plans = commet.plans.list(include_private=True)
 ```
 
 ### Go
 
 ```go
-includePrivate := "true"
+includePrivate := true
 plans, err := client.Plans.List(ctx, &commet.ListPlansParams{
     IncludePrivate: &includePrivate,
 })
@@ -94,14 +94,14 @@ plans, err := client.Plans.List(ctx, &commet.ListPlansParams{
 
 ```java
 var plans = commet.plans().list(
-    ListPlansParams.builder().includePrivate("true").build()
+    ListPlansParams.builder().includePrivate(true).build()
 );
 ```
 
 ### PHP
 
 ```php
-$plans = $commet->plans->list(includePrivate: 'true');
+$plans = $commet->plans->list(includePrivate: true);
 ```
 
 ### cURL

@@ -291,8 +291,7 @@ export const resourceDefinitions: ResourceDef[] = [
     actions: {
       update: {
         method: "update",
-        description:
-          "Update a credit pack's name, description, credits, price, active status, or the plans that sell it.",
+        description: "Deprecated.",
         hasParams: true,
         params: [
           {
@@ -300,37 +299,6 @@ export const resourceDefinitions: ResourceDef[] = [
             description: "Id",
             required: true,
             sdkKey: "id",
-          },
-          { flag: "--name <name>", description: "Name", sdkKey: "name" },
-          {
-            flag: "--description <description>",
-            description: "Description",
-            sdkKey: "description",
-          },
-          {
-            flag: "--credits <number>",
-            description: "Credits",
-            parse: parseNumber,
-            sdkKey: "credits",
-          },
-          {
-            flag: "--price <number>",
-            description: "Price",
-            parse: parseNumber,
-            sdkKey: "price",
-          },
-          {
-            flag: "--is-active <boolean>",
-            description: "Is active",
-            parse: parseBool,
-            sdkKey: "isActive",
-          },
-          {
-            flag: "--plan-ids <json>",
-            description:
-              "Plans that sell the credit pack, replacing the current ones.",
-            parse: parseJson,
-            sdkKey: "planIds",
           },
           {
             flag: "--idempotency-key <key>",
@@ -343,7 +311,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       delete: {
         method: "delete",
-        description: "Soft-delete a credit pack.",
+        description: "Deprecated.",
         hasParams: true,
         params: [
           {
@@ -356,52 +324,15 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       list: {
         method: "list",
-        description: "List all active credit packs.",
+        description: "Deprecated.",
         hasParams: false,
         params: [],
       },
       create: {
         method: "create",
-        description: "Create a new credit pack.",
-        hasParams: true,
+        description: "Deprecated.",
+        hasParams: false,
         params: [
-          {
-            flag: "--name <name>",
-            description: "Name",
-            required: true,
-            sdkKey: "name",
-          },
-          {
-            flag: "--description <description>",
-            description: "Description",
-            sdkKey: "description",
-          },
-          {
-            flag: "--credits <number>",
-            description: "Credits",
-            required: true,
-            parse: parseNumber,
-            sdkKey: "credits",
-          },
-          {
-            flag: "--price <number>",
-            description: "Price",
-            required: true,
-            parse: parseNumber,
-            sdkKey: "price",
-          },
-          {
-            flag: "--is-active <boolean>",
-            description: "Is active",
-            parse: parseBool,
-            sdkKey: "isActive",
-          },
-          {
-            flag: "--plan-ids <json>",
-            description: "Plans that sell the credit pack.",
-            parse: parseJson,
-            sdkKey: "planIds",
-          },
           {
             flag: "--idempotency-key <key>",
             description:
@@ -3074,7 +3005,7 @@ export const resourceDefinitions: ResourceDef[] = [
       "compare-versions": {
         method: "compareVersions",
         description:
-          "List what changes from one version of a plan to another: prices, trials, features, rules, add-ons, credit packs and countries.",
+          "List what changes from one version of a plan to another: prices, trials, features, rules, add-ons and countries.",
         hasParams: true,
         params: [
           {
@@ -4018,7 +3949,7 @@ export const resourceDefinitions: ResourceDef[] = [
       "purchase-credits": {
         method: "purchaseCredits",
         description:
-          "Purchase a fixed credit pack or choose a whole credit quantity at the subscription plan's price per credit and minimum.",
+          "Purchase a whole credit quantity at the subscription plan's price per credit and minimum.",
         hasParams: true,
         params: [
           {
@@ -4029,7 +3960,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--credit-pack-id <credit-pack-id>",
-            description: "Required unless `quantity` is sent.",
+            description: "Deprecated.",
             sdkKey: "creditPackId",
           },
           {

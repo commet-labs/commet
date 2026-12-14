@@ -1,13 +1,13 @@
 ---
 title: Refunds and Retries
-description: Understand how refunds and renewal retries affect transactions, invoices, and product access.
+description: What a full or partial refund and a renewal retry change in transactions, invoices, and product access.
 ---
 
 A refund and a retry create different payment outcomes. Neither should be inferred from a browser redirect.
 
 ## Refund
 
-A full refund is requested against a successful transaction. Commet returns the provider-neutral refund with its actual status and emits `payment.refunded` when confirmed.
+A refund is requested against a successful transaction, for what remains of it or for a partial `amount` in the currency's smallest unit. Commet returns the provider-neutral refund with its actual status and emits `payment.refunded` when confirmed.
 
 Commet leaves the subscription, access, and future renewals unchanged. If the customer should stop receiving the plan, cancel the subscription separately. Handle `payment.refunded` idempotently for any additional refund policy in your own product.
 

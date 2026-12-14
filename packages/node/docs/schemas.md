@@ -249,20 +249,6 @@ Generated from Commet API version `2026-08-27`.
 - `object` (`"credit_grant"`, required)
 - `livemode` (`boolean`, required)
 
-### CreditPack
-
-- `id` (`string`, required)
-- `name` (`string`, required)
-- `description` (`string | null`, required)
-- `credits` (`number`, required)
-- `price` (`number`, required)
-- `planIds` (`Array<string>`, required) — Plans that sell the credit pack.
-- `isActive` (`boolean`, required)
-- `createdAt` (`string`, required)
-- `updatedAt` (`string`, required)
-- `object` (`"credit_pack"`, required)
-- `livemode` (`boolean`, required)
-
 ### CreditPackListItem
 
 - `id` (`string`, required)

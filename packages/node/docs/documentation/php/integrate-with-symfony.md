@@ -102,7 +102,7 @@ npx skills add commet-labs/skills --skill commet
        }
 
        return $this->json([
-           'status' => $subscription->status->value,
+           'status' => $subscription->status,
        ]);
    }
 

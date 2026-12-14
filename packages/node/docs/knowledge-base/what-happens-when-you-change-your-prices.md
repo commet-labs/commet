@@ -5,7 +5,7 @@ description: New customers pay a new price at once; existing subscribers keep th
 
 When you change a price, Commet publishes a new [version](/docs/plan-versions) of the plan. **New customers pay the new price immediately.** **Existing subscribers keep the prices of their version**, also at renewal, whether you raise or lower them, until you move them to the new version.
 
-The rule is the same for every price of the plan: base and variant prices, overage, seats, quota, and the add-ons and credit packs it sells. The exception is a [Market](/docs/regional-prices#create-a-market) price, which is not versioned.
+The rule is the same for every price of the plan: base and variant prices, overage, seats, quota, the add-ons it sells, and the price per credit. The exception is a [Market](/docs/regional-prices#create-a-market) price, which is not versioned.
 
 ## Base and Variant Prices
 

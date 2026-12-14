@@ -3,7 +3,7 @@ title: Custom Domains
 description: Serve checkout, payment links and the Customer Portal from branded subdomains you control.
 ---
 
-Custom domains replace `commet.co` in hosted checkout, payment link and Customer Portal links. Configure them under **Settings → Custom Domains**.
+Custom domains replace `commet.co` in hosted checkout, payment link and Customer Portal links. Configure them in your live organization under **Settings → Domains**. Custom domains are not available in sandbox.
 
 Commet supports separate domains for each surface:
 

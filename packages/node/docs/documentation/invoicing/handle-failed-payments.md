@@ -63,12 +63,14 @@ Send your own email, SMS, or in-app message when you need product-specific copy.
 
 ## Check subscription status
 
+`subscriptions.getActive` returns only an `active` or `trialing` subscription, so list the customer's subscriptions by status to find a `past_due` one:
+
 ### TypeScript
 
 ```typescript
-const subscription = await commet.subscriptions.getActive({ customerId: 'user_123' })
+const { data } = await commet.subscriptions.list({ customerId: 'user_123', status: 'past_due' })
 
-if (subscription?.status === 'past_due') {
+if (data.length > 0) {
   showRecoveryPrompt()
 }
 ```
@@ -76,20 +78,27 @@ if (subscription?.status === 'past_due') {
 ### Python
 
 ```python
-subscription = commet.subscriptions.get_active(customer_id='user_123')
+from commet import SubscriptionStatus
 
-if subscription is not None and subscription.status == 'past_due':
+result = commet.subscriptions.list(customer_id='user_123', status=SubscriptionStatus.PAST_DUE)
+
+if result.data:
     show_recovery_prompt()
 ```
 
 ### Go
 
 ```go
-subscription, err := client.Subscriptions.GetActive(ctx, &commet.GetActiveSubscriptionParams{CustomerID: "user_123"})
+customerID := "user_123"
+status := commet.SubscriptionStatusPastDue
+result, err := client.Subscriptions.List(ctx, &commet.ListSubscriptionsParams{
+    CustomerID: &customerID,
+    Status:     &status,
+})
 if err != nil {
     log.Fatal(err)
 }
-if subscription != nil && subscription.Status == "past_due" {
+if len(result.Data) > 0 {
     showRecoveryPrompt()
 }
 ```
@@ -97,9 +106,14 @@ if subscription != nil && subscription.Status == "past_due" {
 ### Java
 
 ```java
-var subscription = commet.subscriptions().getActive(GetActiveSubscriptionParams.builder("user_123").build());
+var result = commet.subscriptions().list(
+    ListSubscriptionsParams.builder()
+        .customerId("user_123")
+        .status(SubscriptionStatus.PAST_DUE)
+        .build()
+);
 
-if (subscription != null && subscription.status() == SubscriptionStatus.PAST_DUE) {
+if (!result.data().isEmpty()) {
     showRecoveryPrompt();
 }
 ```
@@ -107,9 +121,11 @@ if (subscription != null && subscription.status() == SubscriptionStatus.PAST_DUE
 ### PHP
 
 ```php
-$result = $commet->subscriptions->getActive('user_123');
+use Commet\Enums\SubscriptionStatus;
 
-if ($result !== null && $result->status->value === 'past_due') {
+$result = $commet->subscriptions->list(customerId: 'user_123', status: SubscriptionStatus::PastDue);
+
+if (count($result->data) > 0) {
     showRecoveryPrompt();
 }
 ```
@@ -117,7 +133,7 @@ if ($result !== null && $result->status->value === 'past_due') {
 ### cURL
 
 ```bash
-curl "https://commet.co/api/v1/subscriptions/active?customerId=user_123" \
+curl "https://commet.co/api/v1/subscriptions?customerId=user_123&status=past_due" \
   -H "x-api-key: $COMMET_API_KEY"
 ```
 
@@ -166,10 +182,12 @@ boolean hasAccess = subscription != null &&
 ### PHP
 
 ```php
+use Commet\Enums\SubscriptionStatus;
+
 $result = $commet->subscriptions->getActive('user_123');
 
 $hasAccess = $result !== null &&
-    in_array($result->status->value, ['active', 'trialing'], true);
+    in_array($result->status, [SubscriptionStatus::Active, SubscriptionStatus::Trialing], true);
 ```
 
 ### cURL
@@ -188,12 +206,15 @@ The SDK exposes three server-side recovery primitives. For `past_due` subscripti
 `reactivate` charges the subscription's saved payment method. It works on both `past_due` and `canceled` subscriptions, with different effects:
 
 - `past_due`: retries the same outstanding renewal invoice. The billing anchor stays fixed. On success the subscription returns to `active` and `payment.recovered` fires.
-- `canceled`: generates a fresh invoice, resets the billing period anchor to now, and charges the saved card. On success the subscription returns to `active` and `subscription.reactivated` fires. When the fresh invoice totals zero, for example under an Offer with a fixed price of 0, it is marked paid without a charge, the subscription returns to `active` at once, and `subscription.reactivated` fires with `invoiceTotal: 0`; a saved payment method is still required. Requires the plan to still be available in the subscription's currency, otherwise it returns `PLAN_UNAVAILABLE` (422).
+- `canceled`: generates a fresh invoice, resets the billing period anchor to now, and charges the saved card. On success the subscription returns to `active` and `subscription.reactivated` fires. When the fresh invoice totals zero, for example under an Offer with a fixed price of 0, it is marked paid without a charge, the subscription returns to `active` at once, and `subscription.reactivated` fires with `invoiceTotal: 0`; a saved payment method is still required. If the plan is no longer available it returns `422 plan_unavailable`; if the plan's latest version doesn't sell the subscription's currency, it returns `422 missing_regional_price`.
 
 ```typescript
 const result = await commet.subscriptions.reactivate({ id: 'sub_123' })
 
-// result.retryInitiated === true
+// result.status === 'succeeded' → the charge settled
+// result.status === 'processing' → settlement is pending; wait for payment.recovered
+//   (past_due) or subscription.reactivated (canceled) before restoring access
+// result.invoiceId → the invoice that was charged
 ```
 
 On a declined charge or no saved card, the response returns a `recoveryUrl` in the error details — a hosted page where the customer adds a new card and pays. This matters for subscriptions canceled by dunning: they reached `canceled` precisely because the saved card kept failing.
@@ -258,8 +279,9 @@ redirect(portal.portal_url)
 ### Go
 
 ```go
-portal, err := client.Portal.GetURL(ctx, &commet.GetPortalURLParams{
-    CustomerID: "user_123",
+customerID := "user_123"
+portal, err := client.Portal.GetURL(ctx, &commet.RequestPortalAccessParams{
+    CustomerID: &customerID,
 })
 
 // redirect(portal.PortalURL)
@@ -284,7 +306,7 @@ redirect($portal->portalUrl);
 ### cURL
 
 ```bash
-curl -X POST https://commet.co/api/v1/portal/request-access \
+curl -X POST https://commet.co/api/v1/portal/sessions \
   -H "x-api-key: $COMMET_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"customerId": "user_123"}'

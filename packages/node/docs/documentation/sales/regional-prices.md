@@ -35,13 +35,17 @@ In the dashboard, the plan's **Regional prices** tab sets prices country by coun
 
 1. Choose **Add a country** and the currency it pays in, USD included.
 2. Set each price **By hand**, or follow the USD base at an exchange rate.
-3. Set the country's prices for the add-ons and credit packs the plan sells, the same way.
+3. Set the country's prices for the add-ons the plan sells, the same way.
 
 Publishing the draft publishes every country together in one plan version. A country missing a price blocks publishing. Through the API, the `countries` block of `PATCH /plans/{id}/drafts/{draftId}` sets the same terms.
 
 A subscriber pays the prices of its own country in its version; a buyer from a country the version doesn't list pays the USD base price. A move to another version keeps a subscription's currency, and a version that doesn't sell it can't receive the subscription unless the move charges it in USD from its next renewal (see [Move subscribers](/docs/plan-versions#move-subscribers)). The same applies when a canceled subscription is reactivated on the latest version of what was bought: if that version doesn't sell its currency, reactivation returns `422 missing_regional_price`.
 
 ## Create a Market
+
+> **Note**
+>
+> Markets and Market prices are available on the Enterprise plan. Other organizations receive `403` from the Markets API, and prices with `marketPrices` are rejected. Use [prices by country](#set-prices-by-country) instead.
 
 A Market is a top-level Sales resource. It does not require a plan or price.
 

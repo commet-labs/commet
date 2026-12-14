@@ -13,7 +13,7 @@ Organizations using their own payment connection can start accepting payments im
 
 ## How it works
 
-Click **Verify Account** in the finance section to start the one-time KYC process — a multi-step form in the Commet dashboard: business info → personal info → identity document → bank account. Commet submits it to the payment provider for review, then wait for approval — usually a few days.
+Open **Payouts** in the sidebar of your live organization. Until your account is verified, it opens the one-time KYC process — a multi-step form in the Commet dashboard: business info → personal info → identity document → bank account. Commet submits it to the payment provider for review, then wait for approval — usually a few days.
 
 Your country is set in the first step and locks once the verification is submitted to the provider. Contact support to correct it after that.
 

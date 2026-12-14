@@ -62,7 +62,7 @@ Plan-change previews and the Customer Portal quote the new plan with the discoun
 
 ## What gets discounted
 
-Current subscription Offer channels apply to the plan base price. Overage, add-on, credit-pack, and seat-overage charges remain at their normal prices.
+Current subscription Offer channels apply to the plan base price. Overage, add-on, credit purchase, and seat-overage charges remain at their normal prices.
 
 ```
 Plan base:  $100.00

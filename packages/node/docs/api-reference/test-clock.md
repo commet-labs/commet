@@ -10,8 +10,6 @@ API version: `2026-08-27`
 
 Deprecated. POST /test-clock now advances time and processes every due billing deadline in one durable run.
 
-Deprecated.
-
 ### Request options
 
 - `idempotencyKey` (`string`, optional) — Unique key used to safely retry this write for 24 hours without applying it twice.

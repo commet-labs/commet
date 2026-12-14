@@ -53,12 +53,14 @@ redirect(payment.url)
 ### Go
 
 ```go
+customerID := "user_123"
+successURL := "https://yourapp.com/thanks"
 payment, err := client.Payments.Create(ctx, &commet.CreatePaymentParams{
     Amount:      25000,
     Currency:    "usd",
     Description: "Annual report",
-    CustomerID:  "user_123",
-    SuccessURL:  "https://yourapp.com/thanks",
+    CustomerID:  &customerID,
+    SuccessURL:  &successURL,
 })
 
 // redirect(payment.URL)
@@ -67,10 +69,7 @@ payment, err := client.Payments.Create(ctx, &commet.CreatePaymentParams{
 ### Java
 
 ```java
-CreatePaymentParams params = CreatePaymentParams.builder()
-    .amount(25000)
-    .currency("usd")
-    .description("Annual report")
+CreatePaymentParams params = CreatePaymentParams.builder(25000, "usd", "Annual report")
     .customerId("user_123")
     .successUrl("https://yourapp.com/thanks")
     .build();
@@ -172,11 +171,7 @@ result, err := client.Payments.Charge(ctx, &commet.ChargePaymentParams{
 ### Java
 
 ```java
-ChargePaymentParams params = ChargePaymentParams.builder()
-    .customerId("user_123")
-    .amount(25000)
-    .currency("usd")
-    .description("Annual report")
+ChargePaymentParams params = ChargePaymentParams.builder("user_123", 25000, "usd", "Annual report")
     .build();
 var payment = commet.payments().charge(params);
 ```

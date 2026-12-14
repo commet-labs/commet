@@ -5,7 +5,7 @@ description: Distribute a Promotional Offer to eligible card BINs and revalidate
 
 Card Promotions connect an existing Promotional Offer to one or more card BINs. The Offer owns the discount and duration; the Card Promotion controls who can receive it.
 
-This feature appears only for organizations with Card Promotions enabled.
+Card Promotions are available on the Enterprise plan. Other organizations don't see them in the dashboard, and the API answers `403` to a `cardPromotionId`.
 
 ## Configure the promotion
 

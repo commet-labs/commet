@@ -12,11 +12,13 @@ Your customers receive invoices automatically based on what happens in their sub
 | Recurring         | Every billing cycle — includes plan base, extra usage, and extra seats                        |
 | Overage           | Between billing cycles (quarterly, semiannual, and yearly plans only) if they had extra usage |
 | Plan change       | When they upgrade or switch plans mid-cycle                                                   |
-| Credit purchase   | When they buy a credit pack                                                                   |
+| Credit purchase   | When they buy credits                                                                         |
 | Balance top-up    | When they add funds to their balance                                                          |
 | Add-on activation | When they activate an add-on mid-cycle (prorated)                                             |
 | One-time payment  | When they pay a payment link or a standalone charge                                           |
 | Reactivation      | When a canceled subscription is reactivated                                                   |
+| Resume            | When a subscription paused at period end resumes                                              |
+| Prepayment        | When they pay more periods in advance                                                         |
 | Adjustment        | When you manually issue a correction or one-off charge                                        |
 
 ## Recurring
@@ -71,11 +73,13 @@ Customer upgrades from Starter ($29/mo) to Pro ($99/mo) on day 15:
 
 ## Other Invoices
 
-- **Credit purchase** — when your customer buys a credit pack through the portal or checkout.
+- **Credit purchase** — when your customer buys credits through the portal or checkout.
 - **Balance top-up** — when your customer adds funds to their balance.
 - **Add-on activation** — when your customer activates an add-on mid-cycle; the first charge is prorated.
 - **One-time payment** — when your customer pays a payment link or a standalone charge, outside any subscription.
 - **Reactivation** — when a canceled subscription is reactivated; a fresh invoice at the price of the latest [plan version](/docs/plan-versions#reactivate-a-canceled-subscription) of what was bought, starting a new billing period.
+- **Resume** — when a subscription paused at period end resumes; it charges the new period. A declined resume keeps the subscription paused while Commet retries.
+- **Prepayment** — when your customer [pays several periods in advance](/docs/pay-in-advance) for an existing subscription.
 - **Adjustment** — when you manually create a correction, refund, or one-off charge from the dashboard.
 
 ## Invoice Line Types
@@ -86,9 +90,10 @@ Every invoice is built from these line types:
 - `feature_overage`: Extra metered usage above the included amount.
 - `feature_seats`: Extra seat charges — advance and true-up.
 - `feature_quota`: Extra quota charges — advance and true-up.
-- `discount`: Introductory offer discount.
+- `discount`: Offer discount: introductory, direct Offer, or card promotion.
 - `promo_code_discount`: Promo code discount.
-- `credit`: Credit applied to the invoice.
+- `credit`: Proration credit on a plan change, or customer credit applied to the invoice.
 - `balance_overage`: Balance spent past zero, when the plan allows it.
 - `addon_base`: Add-on charge at renewal.
 - `one_time`: Standalone one-time payment.
+- `prepaid_period`: A billing period paid in advance.

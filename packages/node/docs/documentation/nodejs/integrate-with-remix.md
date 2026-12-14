@@ -43,7 +43,7 @@ npx skills add commet-labs/skills --skill commet
 3. ### Subscribe
    `customers.create` is idempotent — if a customer with the same `id` already exists, it returns the existing record.
    ```typescript title="app/routes/billing.subscribe.ts"
-   import { json, redirect, type ActionFunctionArgs } from '@remix-run/node'
+   import { redirect, type ActionFunctionArgs } from '@remix-run/node'
    import { commet } from '~/lib/commet.server'
 
    export async function action({ request }: ActionFunctionArgs) {
@@ -63,13 +63,13 @@ npx skills add commet-labs/skills --skill commet
        return redirect(checkoutUrl)
      }
 
-     return json({ subscribed: true })
+     return Response.json({ subscribed: true })
    }
    ```
 
 4. ### Check Access
    ```typescript title="app/routes/billing.status.ts"
-   import { json, type LoaderFunctionArgs } from '@remix-run/node'
+   import type { LoaderFunctionArgs } from '@remix-run/node'
    import { commet } from '~/lib/commet.server'
 
    export async function loader({ request }: LoaderFunctionArgs) {
@@ -79,7 +79,7 @@ npx skills add commet-labs/skills --skill commet
      const subscription = await commet.subscriptions.getActive({ customerId })
 
      if (!subscription) {
-       return json({ error: 'no_active_subscription' }, { status: 404 })
+       return Response.json({ error: 'no_active_subscription' }, { status: 404 })
      }
 
      const feature = await commet.featureAccess.get({
@@ -87,7 +87,7 @@ npx skills add commet-labs/skills --skill commet
        customerId,
      })
 
-     return json({
+     return Response.json({
        status: subscription.status,
        allowed: feature.allowed,
      })
@@ -96,7 +96,7 @@ npx skills add commet-labs/skills --skill commet
 
 5. ### Track Usage
    ```typescript title="app/routes/billing.usage.ts"
-   import { json, type ActionFunctionArgs } from '@remix-run/node'
+   import type { ActionFunctionArgs } from '@remix-run/node'
    import { commet } from '~/lib/commet.server'
 
    export async function action({ request }: ActionFunctionArgs) {
@@ -108,7 +108,7 @@ npx skills add commet-labs/skills --skill commet
        value: 1,
      })
 
-     return json({ tracked: true })
+     return Response.json({ tracked: true })
    }
    ```
    Usage is aggregated and billed at end of period.

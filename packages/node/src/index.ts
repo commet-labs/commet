@@ -13,7 +13,6 @@ export type {
   ListApiKeysParams,
 } from "./resources/api-keys";
 export type {
-  CreateCreditPackParams,
   DeleteCreditPackParams,
   UpdateCreditPackParams,
 } from "./resources/credit-packs";
@@ -254,7 +253,6 @@ export type {
   CreatedSubscription,
   CreatedWebhook,
   CreditGrant,
-  CreditPack,
   CreditPackListItem,
   Customer,
   CustomerBatch,

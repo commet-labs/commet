@@ -17,9 +17,7 @@ const commet = new Commet({ apiKey: "ck_xxx" });
 const usageEvent = await commet.usage.track({
   featureCode: "api_calls",
   customerId: "user_123",
-  model: "example",
-  inputTokens: 1,
-  outputTokens: 1,
+  value: 1,
 });
 ```
 
@@ -33,9 +31,7 @@ commet = Commet("ck_xxx")
 usage_event = commet.usage.track(
     feature_code="api_calls",
     customer_id="user_123",
-    model="example",
-    input_tokens=1,
-    output_tokens=1,
+    value=1,
 )
 ```
 
@@ -51,9 +47,7 @@ ctx := context.Background()
 usageEvent, err := client.Usage.Track(ctx, &commet.TrackUsageParams{
 	FeatureCode: "api_calls",
 	CustomerID: "user_123",
-	Model: func(value string) *string { return &value }("example"),
-	InputTokens: func(value int) *int { return &value }(1),
-	OutputTokens: func(value int) *int { return &value }(1),
+	Value: func(value float64) *float64 { return &value }(1),
 })
 if err != nil {
 	log.Fatal(err)
@@ -69,7 +63,7 @@ import co.commet.params.TrackUsageParams;
 var commet = Commet.builder().apiKey("ck_xxx").build();
 
 var usageEvent = commet.usage().track(
-    TrackUsageParams.builder("api_calls", "user_123").model("example").inputTokens(1L).outputTokens(1L).build()
+    TrackUsageParams.builder("api_calls", "user_123").value(1.0).build()
 );
 ```
 
@@ -83,9 +77,7 @@ $commet = new Commet('ck_xxx');
 $usageEvent = $commet->usage->track(
     featureCode: 'api_calls',
     customerId: 'user_123',
-    model: 'example',
-    inputTokens: 1,
-    outputTokens: 1,
+    value: 1,
 );
 ```
 
@@ -295,4 +287,4 @@ Usage Check reports the same case before you consume:
 }
 ```
 
-Only plan credits count toward the limit. Accepted events return the updated limit in `consumption.planCreditLimit`. Show `remaining` and `resetsAt` to the customer, or let them [buy credits](/docs/credit-packs#buy-a-chosen-quantity-of-credits), which the limit never caps.
+Only plan credits count toward the limit. Accepted events return the updated limit in `consumption.planCreditLimit`. Show `remaining` and `resetsAt` to the customer, or let them [buy credits](/docs/buy-credits), which the limit never caps.

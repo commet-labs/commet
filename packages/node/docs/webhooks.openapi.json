@@ -1271,7 +1271,7 @@
                         "type": "string"
                       },
                       "cancelReason": {
-                        "description": "The reason for cancellation, if provided. Set to \"dunning_exhausted\" when all payment retries fail, and to \"trial_ended_without_payment_method\" when a trial without a payment method ends with no card and no default plan. Historical refund-triggered cancellations may have \"refund\".",
+                        "description": "The reason for cancellation, if provided. Set to \"dunning_exhausted\" when all payment retries fail, to \"trial_ended_without_payment_method\" when a trial without a payment method ends with no card and no default plan, and to \"customer_deleted\" when deleting the customer cancels it. Historical refund-triggered cancellations may have \"refund\".",
                         "type": [
                           "string",
                           "null"
@@ -3388,7 +3388,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "subPaymentMethod": {
                         "anyOf": [
@@ -3682,7 +3682,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "subPaymentMethod": {
                         "anyOf": [
@@ -3870,7 +3870,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "subPaymentMethod": {
                         "anyOf": [
@@ -4888,7 +4888,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "subPaymentMethod": {
                         "anyOf": [
@@ -5152,7 +5152,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "subPaymentMethod": {
                         "anyOf": [
@@ -6027,7 +6027,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "card": {
                         "anyOf": [
@@ -6151,7 +6151,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "card": {
                         "anyOf": [
@@ -6268,7 +6268,7 @@
                             "type": "null"
                           }
                         ],
-                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo or mercado_pago. Null when unknown."
+                        "description": "The payment method: card, apple_pay, google_pay, link, smartpix, oxxo, mercado_pago or nequi. Null when unknown."
                       },
                       "card": {
                         "anyOf": [
@@ -6334,8 +6334,11 @@
         "x-mint": {
           "href": "/webhooks/payment-method-detached",
           "metadata": {
+            "title": "payment_method.detached",
+            "description": "A saved payment method was removed from a customer.",
             "playground": "none"
-          }
+          },
+          "content": "## When this fires\n\nWhen a saved payment method is removed from a customer: the customer unlinked it at the payment provider, for example by revoking a Mercado Pago authorization (`reason: \"unlinked_at_provider\"`), or removed it through the customer portal (`reason: \"removed_by_customer\"`).\n\nRemoving a method never changes the customer's subscriptions. A renewal that finds no usable method follows the usual failed-payment recovery.\n\nThe `card` object carries display metadata only (brand, last 4 digits and expiration), and is `null` when the method is not a card or its details cannot be retrieved.\n\nUse it to stop showing the removed method in your own billing UI or to ask the customer for a new one before the next renewal."
         }
       }
     },
@@ -8749,7 +8752,7 @@
     "credits.purchased": {
       "post": {
         "summary": "credits.purchased",
-        "description": "Fired when a customer buys a credit pack or a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.",
+        "description": "Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.",
         "tags": [
           "Webhooks"
         ],
@@ -8804,7 +8807,7 @@
                       },
                       "creditPackName": {
                         "type": "string",
-                        "description": "The purchased credit pack's name, or Credit purchase for a chosen quantity of credits."
+                        "description": "Deprecated: always Credit purchase. Only a credit pack paid before credit packs were removed and confirmed after carries the pack's name."
                       },
                       "credits": {
                         "type": "number",
@@ -8844,7 +8847,7 @@
                   "customerId": "user_123",
                   "invoiceId": "inv_t1u2v3",
                   "invoiceNumber": "INV-0051",
-                  "creditPackName": "Booster 500",
+                  "creditPackName": "Credit purchase",
                   "credits": 500
                 }
               }
@@ -8860,10 +8863,10 @@
           "href": "/webhooks/credits-purchased",
           "metadata": {
             "title": "credits.purchased",
-            "description": "A credit pack or a chosen quantity of credits was purchased.",
+            "description": "A chosen quantity of credits was purchased.",
             "playground": "none"
           },
-          "content": "## When this fires\n\nWhen a customer buys a credit pack or a chosen quantity of credits through the API, an automatic top-up, or the customer portal, and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets.\n\nPlan-included credits granted at each period reset fire `credits.granted` instead.\n\nUse it to confirm top-up purchases in your own UI or analytics."
+          "content": "## When this fires\n\nWhen a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal, and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets.\n\nPlan-included credits granted at each period reset fire `credits.granted` instead.\n\nUse it to confirm top-up purchases in your own UI or analytics."
         }
       }
     },
@@ -8978,7 +8981,7 @@
             "description": "Remaining credits dropped below 10% of the period grant.",
             "playground": "none"
           },
-          "content": "## When this fires\n\nThe async usage processor watches every credit deduction. When a batch of usage moves the remaining credits (plan plus purchased) from above to at-or-below 10% of the credits granted at the last period reset, this event fires once. It does not re-fire while the balance stays low, and the next period reset re-arms it.\n\nIf a single burst of usage jumps straight past zero, only `credits.depleted` fires.\n\nUse it to prompt the customer to buy a credit pack before they hit zero."
+          "content": "## When this fires\n\nThe async usage processor watches every credit deduction. When a batch of usage moves the remaining credits (plan plus purchased) from above to at-or-below 10% of the credits granted at the last period reset, this event fires once. It does not re-fire while the balance stays low, and the next period reset re-arms it.\n\nIf a single burst of usage jumps straight past zero, only `credits.depleted` fires.\n\nUse it to prompt the customer to buy more credits before they hit zero."
         }
       }
     },
@@ -9081,7 +9084,7 @@
             "description": "A subscription ran out of credits.",
             "playground": "none"
           },
-          "content": "## When this fires\n\nThe async usage processor fires this once when a deduction moves the credit balance from positive to zero. From this point, usage requests that need more credits than remain are rejected with `insufficient_credits`.\n\n`customer.state_changed` fires alongside it with trigger `credits_depleted`, carrying the customer's full current entitlement state.\n\nUse it to block gated features in your app and drive the customer to a credit pack purchase."
+          "content": "## When this fires\n\nThe async usage processor fires this once when a deduction moves the credit balance from positive to zero. From this point, usage requests that need more credits than remain are rejected with `insufficient_credits`.\n\n`customer.state_changed` fires alongside it with trigger `credits_depleted`, carrying the customer's full current entitlement state.\n\nUse it to block gated features in your app and drive the customer to buy more credits."
         }
       }
     },
@@ -9295,8 +9298,11 @@
         "x-mint": {
           "href": "/webhooks/balance-granted",
           "metadata": {
+            "title": "balance.granted",
+            "description": "Non-purchase balance was granted to a subscription.",
             "playground": "none"
-          }
+          },
+          "content": "## When this fires\n\nThe plan balance is granted at the start of every billing period (`reason: \"period_reset\"`), and a manual adjustment from the dashboard or the API grants purchased balance (`reason: \"manual_adjustment\"`). Balance top-ups fire `balance.topped_up` instead.\n\n`amount` is in rate scale (10000 = $1.00 of the subscription currency), the same scale `balance.low` and `balance.depleted` use.\n\nUse it to reset in-app spend meters at the start of a period or to confirm a support-driven balance grant reached the customer."
         }
       }
     },
@@ -9417,7 +9423,7 @@
             "description": "A prepaid balance top-up was completed.",
             "playground": "none"
           },
-          "content": "## When this fires\n\nWhen a customer on a balance plan tops up their prepaid balance through the customer portal and the payment succeeds.\n\n`amount` is the topped-up value in rate scale (10000 = $1.00 of the subscription currency) — the same scale `balance.low` and `balance.depleted` use.\n\nUse it to confirm the top-up in your own UI and to clear any low-balance warnings you raised on `balance.low`."
+          "content": "## When this fires\n\nWhen a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends.\n\n`amount` is the topped-up value in rate scale (10000 = $1.00 of the subscription currency) — the same scale `balance.low` and `balance.depleted` use.\n\nUse it to confirm the top-up in your own UI and to clear any low-balance warnings you raised on `balance.low`."
         }
       }
     },
@@ -9746,8 +9752,11 @@
         "x-mint": {
           "href": "/webhooks/balance-expired",
           "metadata": {
+            "title": "balance.expired",
+            "description": "Unused plan balance was discarded at the period reset.",
             "playground": "none"
-          }
+          },
+          "content": "## When this fires\n\nAt the period reset, when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, the reset keeps it, up to the plan's `maxPlanBalance` when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance never expires and is not affected.\n\n`expiredAmount` is the discarded plan balance in rate scale (10000 = $1.00 of the subscription currency).\n\nUse it for end-of-period usage summaries."
         }
       }
     },
@@ -11167,7 +11176,8 @@
           "google_pay",
           "smartpix",
           "apple_pay",
-          "link"
+          "link",
+          "nequi"
         ]
       },
       "SubPaymentMethod": {

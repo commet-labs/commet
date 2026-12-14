@@ -692,7 +692,7 @@ Soft-delete a plan.
 
 `GET /plans/{id}/versions/{versionId}/changes` · operation `compare-plan-versions`
 
-List what changes from one version of a plan to another: prices, trials, features, rules, add-ons, credit packs and countries.
+List what changes from one version of a plan to another: prices, trials, features, rules, add-ons and countries.
 
 ### Parameters
 

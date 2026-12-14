@@ -67,7 +67,7 @@ $transactionsListResult = $commet->transactions->list();
 
 One invoice can have multiple transactions when a renewal is retried. The original failed transaction remains immutable; a retry creates a new attempt.
 
-`provider` names the processor. `paymentMethod` names the method used for that attempt (`card`, `google_pay`, `mercado_pago`, `oxxo`, or `smartpix`), or is `null` when unknown. It stays tied to the transaction if the customer changes their saved method later.
+`provider` names the processor. `paymentMethod` names the method used for that attempt (`card`, `apple_pay`, `google_pay`, `link`, `mercado_pago`, `oxxo`, or `smartpix`), or is `null` when unknown. It stays tied to the transaction if the customer changes their saved method later.
 
 `subPaymentMethod` describes how a Mercado Pago charge was funded when dLocal reports it: `credit_card`, `debit_card`, `prepaid_card`, `bank_transfer`, or `account_money`. It is `null` when unavailable or unknown. The dashboard also shows the card brand and last four digits when dLocal provides them for that charge.
 
@@ -132,7 +132,7 @@ $commet = new Commet('ck_xxx');
 $refund = $commet->transactions->refund(id: 'transaction_xxx');
 ```
 
-The operation requests a full refund and returns its actual provider-neutral status. Do not grant the refund in your product before the result is confirmed. Handle [`payment.refunded`](/docs/webhooks/payment-refunded) idempotently for downstream access or balance changes.
+Send `amount`, in the payment currency's smallest unit and tax included, to refund part of the payment, or omit it to refund what remains. The response is the refund with its actual provider-neutral status: `pending`, `requires_action`, `succeeded`, `failed` or `canceled`. Do not grant the refund in your product before the result is confirmed. Handle [`payment.refunded`](/docs/webhooks/payment-refunded) idempotently for downstream access or balance changes.
 
 The subscription and its renewal schedule stay as they were, even when the payment is fully refunded. To end the subscription, [cancel it separately](/docs/manage-subscriptions).
 

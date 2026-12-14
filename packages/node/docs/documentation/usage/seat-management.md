@@ -1,9 +1,9 @@
 ---
 title: Seat Management
-description: Add, remove or set seats with the Commet SDK, with included seats billed at the start of the period and extra seats prorated.
+description: Add, remove or set seats with the Commet SDK; seats above the included amount are billed in advance and seats added mid-period are prorated.
 ---
 
-Seats are per-user licenses that let you charge based on team size. Commet tracks seat changes and bills them automatically — included seats at the start of the period, additional seats prorated.
+Seats are per-user licenses that let you charge based on team size. Commet tracks seat changes and bills them automatically: included seats are free, seats above the included amount are billed in advance at the start of each period, and seats added mid-period are prorated from the day they're added.
 
 ## Seat components
 
@@ -52,7 +52,7 @@ client.Seats.Add(ctx, &commet.AddSeatsParams{
 ### Java
 
 ```java
-commet.seats().add("editor", 5, "user_123", null);
+commet.seats().add(AddSeatsParams.builder("user_123", "editor", 5).build());
 ```
 
 ### PHP
@@ -113,7 +113,7 @@ client.Seats.Remove(ctx, &commet.RemoveSeatsParams{
 ### Java
 
 ```java
-commet.seats().remove("editor", 2, "user_123", null);
+commet.seats().remove(RemoveSeatsParams.builder("user_123", "editor", 2).build());
 ```
 
 ### PHP
@@ -129,7 +129,7 @@ $commet->seats->remove(
 ### cURL
 
 ```bash
-curl -X DELETE https://commet.co/api/v1/seats \
+curl -X POST https://commet.co/api/v1/seats/remove \
   -H "x-api-key: $COMMET_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -178,7 +178,7 @@ client.Seats.Set(ctx, &commet.SetSeatsParams{
 ### Java
 
 ```java
-commet.seats().set("editor", 10, "user_123", null);
+commet.seats().set(SetSeatsParams.builder("user_123", "editor", 10).build());
 ```
 
 ### PHP
@@ -238,7 +238,9 @@ client.Seats.SetAll(ctx, &commet.BulkSetSeatsParams{
 ### Java
 
 ```java
-commet.seats().setAll(Map.of("editor", 5, "viewer", 20, "admin", 2), "user_123", null);
+commet.seats().setAll(
+    BulkSetSeatsParams.builder("user_123", Map.of("editor", 5L, "viewer", 20L, "admin", 2L)).build()
+);
 ```
 
 ### PHP
@@ -294,7 +296,7 @@ balance, err := client.Seats.GetBalance(ctx, &commet.GetSeatBalanceParams{
 ### Java
 
 ```java
-var balance = commet.seats().getBalance("editor", "user_123");
+var balance = commet.seats().getBalance(GetSeatBalanceParams.builder("user_123", "editor").build());
 ```
 
 ### PHP
@@ -325,7 +327,14 @@ Returns balances for every feature code on the customer's active subscription.
 const balances = await commet.seats.getAllBalances({
   customerId: 'user_123',
 })
-// { editor: { included: 5, used: 3, ... }, viewer: { ... } }
+// {
+//   balances: {
+//     editor: { current: 3, asOf: '2026-09-07T12:00:00.000Z' },
+//     viewer: { current: 8, asOf: '2026-09-07T12:00:00.000Z' },
+//   },
+//   object: 'seat_balance_collection',
+//   livemode: false,
+// }
 ```
 
 ### Python
@@ -347,7 +356,7 @@ balances, err := client.Seats.GetAllBalances(ctx, &commet.GetAllSeatBalancesPara
 ### Java
 
 ```java
-var balances = commet.seats().getAllBalances("user_123");
+var balances = commet.seats().getAllBalances(GetAllSeatBalancesParams.builder("user_123").build());
 ```
 
 ### PHP

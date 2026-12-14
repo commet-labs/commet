@@ -3,7 +3,7 @@ title: Plan Versions
 description: "Edit a plan without changing what existing subscribers pay: publish a new version or an experiment, then move subscribers when you choose."
 ---
 
-Every subscription is pinned to one version of its plan. A version holds the complete terms: prices, trials, features, credit and balance rules, add-ons, credit packs, and country prices. The plan points at its current version, which every new buyer gets.
+Every subscription is pinned to one version of its plan. A version holds the complete terms: prices, trials, features, credit and balance rules, add-ons, and country prices. The plan points at its current version, which every new buyer gets.
 
 Editing a plan publishes a new version and moves nobody. Existing subscribers keep the prices, features, and rules of their version, at renewal too, until you move them.
 
@@ -15,7 +15,7 @@ Editing a plan publishes a new version and moves nobody. Existing subscribers ke
 | The Introductory Offer of each price                                                 | Visibility                                             |
 | Features, included amounts, overage prices, and limits                               | [Market](/docs/regional-prices#create-a-market) prices |
 | Credit and balance rules: carry-over, spending limits, credit purchases, and top-ups |                                                        |
-| The add-ons and credit packs the plan sells, with their prices                       |                                                        |
+| The add-ons the plan sells, with their prices                                        |                                                        |
 | Countries with their currency and prices                                             |                                                        |
 
 **Edit details** changes the name, description, and visibility at once, for everyone. Market prices apply to every version: an edit to a Market price reaches the subscribers who pay it at their next renewal.
@@ -28,14 +28,14 @@ Open a plan from **Plans**. The version menu opens the current version, drafts, 
 
 | Tab                 | What it shows                                                                                                                           |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Plan**            | The prices, features, rules, add-ons, and credit packs of the version you opened                                                        |
+| **Plan**            | The prices, features, rules, and add-ons of the version you opened                                                                      |
 | **Regional prices** | The version's countries, with their currency and prices                                                                                 |
 | **Subscribers**     | The plan's subscribers with their version and any move pending, with its date, plus **Needs a change**                                  |
 | **Versions**        | The published versions with what changed in each, and the plan's drafts                                                                 |
 | **Experiments**     | Each experiment with its status, the version it sells, and its subscribers                                                              |
 | **Moves**           | Every move with how many subscribers moved, are on track, need a change, or were left out. A move not yet finished can be canceled here |
 
-1. Edit any version. The first change starts a draft from it. A draft is saved as you edit, and nobody sees it until you publish it. A removed price, feature, add-on, or credit pack stays in place, struck through, with **Undo**. Disabling a feature appears in the changes as **Disabled**; only removing it appears as removed.
+1. Edit any version. The first change starts a draft from it. A draft is saved as you edit, and nobody sees it until you publish it. A removed price, feature, or add-on stays in place, struck through, with **Undo**. Disabling a feature appears in the changes as **Disabled**; only removing it appears as removed.
 2. The plan header shows the draft's number of changes. Open it to review **Changes in this draft** and undo any of them, or choose **Discard draft**.
 3. Choose **Review and publish** in the header, then publish it as:
    - **The current version**, which new buyers get.
@@ -89,7 +89,7 @@ curl -X POST https://commet.co/api/v1/plans/pln_xxx/drafts/plr_draft/publish \
 | `move`      | `keep` (default), `period_end`, or `now`, for subscribers of earlier versions. An experiment takes no `move` |
 | `changes`   | Per-subscriber changes that make each one fit. See [Resolve conflicts](#resolve-conflicts)                   |
 
-Features and the add-ons and credit packs a plan sells are not part of an API draft: their own endpoints publish a new version at once. Introductory Offers are set in a dashboard draft.
+Features and the add-ons a plan sells are not part of an API draft: their own endpoints publish a new version at once. Introductory Offers are set in a dashboard draft.
 
 `POST /plans/{id}/versions` publishes a new current version without a draft. It changes only money terms: prices, included credits or balance, per-currency amounts, and the carry-over cap.
 
@@ -211,7 +211,7 @@ Making an experiment current through the API moves nobody else. The dashboard al
 
 ## Sell a specific version
 
-Send `planVersionId` on `POST /subscriptions` to create the subscription on any published version, current or not, including an experiment's versions. Checkout charges that version's price, and activation grants its credits, add-ons, and credit packs. Sending `planVersionId` with an experiment code returns `400`.
+Send `planVersionId` on `POST /subscriptions` to create the subscription on any published version, current or not, including an experiment's versions. Checkout charges that version's price, and activation grants its credits and add-ons. Sending `planVersionId` with an experiment code returns `400`.
 
 ## Unpaid checkouts
 
@@ -237,9 +237,9 @@ Reactivating a canceled subscription returns it on the latest version of what wa
 
 Add-ons that version doesn't sell are deactivated. A version that doesn't sell the subscription's currency returns `422 missing_regional_price`. Reactivating a `past_due` subscription keeps its version.
 
-## Add-ons, credit packs, and countries
+## Add-ons, credits, and countries
 
-Each version lists the add-ons and credit packs it sells, with their prices. Creating or editing an add-on or credit pack publishes a new version of each plan that sells it. A subscriber buys only what its version sells: an add-on or pack added in a newer version returns `409 addon_unavailable` or `409 credit_pack_unavailable` until you move the subscriber. See [Add-ons](/docs/add-ons#add-ons-and-plan-versions) and [Credit Packs](/docs/credit-packs#credit-packs-and-plan-versions).
+Each version lists the add-ons it sells, with their prices. Creating or editing an add-on publishes a new version of each plan that sells it. A subscriber buys only what its version sells: an add-on added in a newer version returns `409 addon_unavailable` until you move the subscriber. See [Add-ons](/docs/add-ons#add-ons-and-plan-versions). Each version also sets its price per credit; see [Buy Credits](/docs/buy-credits).
 
 Each version also sets countries with their own currency and prices. See [Set prices by country](/docs/regional-prices#set-prices-by-country).
 

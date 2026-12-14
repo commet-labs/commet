@@ -66,8 +66,6 @@ Send the invoice to the customer via email.
 
 Deprecated. No longer changes the invoice. An invoice is paid when its charge settles: to collect a past-due subscription, reactivate it or send the customer a recovery link.
 
-Deprecated.
-
 ### Parameters
 
 - `id` (`string`, required)

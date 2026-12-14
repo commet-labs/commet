@@ -36,7 +36,7 @@ Your application [reports usage](/docs/track-usage) to Commet. For AI products, 
 
 [Accept a one-time payment](/docs/accept-one-time-payments) without creating a plan or subscription. This is useful for a standalone purchase or service alongside your recurring product.
 
-For subscribers, offer [add-ons](/docs/add-ons) to extend a plan, [credit packs](/docs/credit-packs) for more consumption, or [balance top-ups](/docs/balance-and-top-ups). These give customers a way to buy more without changing their entire subscription.
+For subscribers, offer [add-ons](/docs/add-ons) to extend a plan, [more credits](/docs/buy-credits) for more consumption, or [balance top-ups](/docs/balance-and-top-ups). These give customers a way to buy more without changing their entire subscription.
 
 ### A billing experience customers can manage themselves
 
@@ -56,17 +56,17 @@ The guides cover [payment routing](/docs/payment-orchestration), [transactions a
 
 Start in the dashboard to configure your product, then connect your application with an [API key](/docs/create-api-key). Choose a guide for your stack:
 
-| Stack                         | Integration guides                                                                                                                                                                                                    |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **JavaScript and TypeScript** | [Next.js](/docs/integrate-with-nextjs), [Nuxt](/docs/integrate-with-nuxt), [SvelteKit](/docs/integrate-with-sveltekit), [Express](/docs/integrate-with-express), or the [Node.js SDK reference](/docs/sdk-reference). |
-| **Python**                    | [Python](/docs/integrate-with-python), [FastAPI](/docs/integrate-with-fastapi), [Django](/docs/integrate-with-django), and [Flask](/docs/integrate-with-flask).                                                       |
-| **Go, Java, and PHP**         | [Go](/docs/integrate-with-go), [Java](/docs/integrate-with-java), [PHP](/docs/integrate-with-php), and [Laravel](/docs/integrate-with-laravel).                                                                       |
+| Stack                         | Integration guides                                                                                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **JavaScript and TypeScript** | [Next.js](/docs/integrate-with-nextjs), [Nuxt](/docs/integrate-with-nuxt), [SvelteKit](/docs/integrate-with-sveltekit), [Astro](/docs/integrate-with-astro), [Remix](/docs/integrate-with-remix), [Express](/docs/integrate-with-express), [Hono](/docs/integrate-with-hono), [Bun](/docs/integrate-with-bun), or the [Node.js SDK reference](/docs/sdk-reference). |
+| **Python**                    | [Python](/docs/integrate-with-python), [FastAPI](/docs/integrate-with-fastapi), [Django](/docs/integrate-with-django), and [Flask](/docs/integrate-with-flask).                                                                                                                                                                                                     |
+| **Go, Java, and PHP**         | [Go](/docs/integrate-with-go), [Encore](/docs/integrate-with-encore), [Java](/docs/integrate-with-java), [PHP](/docs/integrate-with-php), [Laravel](/docs/integrate-with-laravel), and [Symfony](/docs/integrate-with-symfony).                                                                                                                                     |
 
 Using Better Auth? The [Commet plugin](/docs/better-auth) connects customer creation and billing to your authentication flow. For complete applications you can adapt, explore the [examples](/docs/examples).
 
 ### Tools for developers and agents
 
-The [CLI](/docs/cli) lets you manage Commet from your terminal and work with billing configuration as code. The [REST API reference](/docs/api-reference/overview) documents the endpoints available to your own tools and integrations.
+The [CLI](/docs/cli) lets you manage Commet from your terminal and work with billing configuration as code. The [REST API reference](/docs/api-reference/customers/create-customer) documents the endpoints available to your own tools and integrations.
 
 For an AI coding assistant, install the [Commet skill](/docs/commet-skill) for integration guidance. Connect the [MCP server](/docs/mcp-server) when the assistant also needs to read documentation and work with resources in your organization. The skill provides guidance; MCP provides access to tools.
 
