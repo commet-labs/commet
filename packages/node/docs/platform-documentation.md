@@ -32,7 +32,7 @@ This documentation snapshot is serialized from the source of commet.co/docs and 
 - [documentation/plans/configure-features.md](./documentation/plans/configure-features.md)
 - [documentation/plans/consumption-models.md](./documentation/plans/consumption-models.md)
 - [documentation/plans/balance-and-top-ups.md](./documentation/plans/balance-and-top-ups.md)
-- [documentation/plans/credit-packs.md](./documentation/plans/credit-packs.md)
+- [documentation/plans/buy-credits.md](./documentation/plans/buy-credits.md)
 - [documentation/plans/plan-groups.md](./documentation/plans/plan-groups.md)
 - [documentation/plans/one-time-payments.md](./documentation/plans/one-time-payments.md)
 - [documentation/sales/offers.md](./documentation/sales/offers.md)

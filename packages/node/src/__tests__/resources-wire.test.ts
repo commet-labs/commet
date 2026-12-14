@@ -110,76 +110,55 @@ describe("Seats — wire serialization", () => {
   });
 });
 
-describe("CreditPacks — wire serialization", () => {
-  it("create() omits unset optionals (no leaked isActive/description)", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({ id: "cp_1" }));
+describe("CreditPacks — deprecated endpoints", () => {
+  it("create() sends an empty body and surfaces 410 endpoint_deprecated", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse(
+        {
+          error: {
+            type: "not_found_error",
+            code: "endpoint_deprecated",
+            message:
+              "This endpoint is no longer available. Use the replacement documented for this API version.",
+          },
+        },
+        410,
+      ),
+    );
 
-    await client().creditPacks.create({
-      name: "Starter",
-      credits: 1000,
-      price: 999,
+    await expect(client().creditPacks.create()).rejects.toMatchObject({
+      statusCode: 410,
+      code: "endpoint_deprecated",
     });
 
-    const { url } = lastCall();
+    const { url, init } = lastCall();
     expect(url).toContain("/credit-packs");
-    expect(url).not.toContain("/manage");
-    const body = lastBody();
-    expect(body).toEqual({ name: "Starter", credits: 1000, price: 999 });
-    expect(body).not.toHaveProperty("description");
-    expect(body).not.toHaveProperty("isActive");
+    expect(init.method).toBe("POST");
+    expect(lastBody()).toEqual({});
   });
 
-  it("create() keeps an explicit isActive=false on the wire", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({ id: "cp_1" }));
+  it("update() puts the id in the path and sends an empty body", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse({ error: { code: "endpoint_deprecated" } }, 410),
+    );
 
-    await client().creditPacks.create({
-      name: "Starter",
-      credits: 1000,
-      price: 999,
-      isActive: false,
-    });
-
-    expect(lastBody().isActive).toBe(false);
-  });
-
-  it("update() strips the id path param from the body", async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(jsonResponse({ id: "cp_1" }));
-
-    await client().creditPacks.update({ id: "cp_1", price: 1999 });
+    await expect(
+      client().creditPacks.update({ id: "cp_1" }),
+    ).rejects.toMatchObject({ statusCode: 410 });
 
     const { url, init } = lastCall();
     expect(url).toContain("/credit-packs/cp_1");
     expect(init.method).toBe("PATCH");
-    const body = lastBody();
-    expect(body).not.toHaveProperty("id");
-    expect(body.price).toBe(1999);
+    expect(lastBody()).toEqual({});
   });
 
-  it("parses a credit-pack list with nullable description and money fields", async () => {
+  it("list() returns the always-empty list", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
-      jsonResponse({
-        object: "list",
-        data: [
-          {
-            id: "cp_1",
-            name: "Starter",
-            description: null,
-            credits: 1000,
-            price: 999,
-            currency: "usd",
-            object: "credit_pack",
-            livemode: true,
-          },
-        ],
-        hasMore: false,
-      }),
+      jsonResponse({ object: "list", data: [], hasMore: false }),
     );
 
     const result = await client().creditPacks.list();
-    const pack = result.data[0];
-    expect(pack.description).toBeNull();
-    expect(pack.credits).toBe(1000);
-    expect(pack.price).toBe(999);
+    expect(result.data).toEqual([]);
   });
 });
 

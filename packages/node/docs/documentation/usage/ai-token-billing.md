@@ -16,7 +16,7 @@ AI Token Billing lets you charge customers based on the actual AI model tokens t
 
 ### 1. Create a feature
 
-Go to **Features**, create a metered feature (e.g., name: "AI Chat", code: `ai_chat`).
+Go to **Features**, create a `usage` feature (e.g., name: "AI Chat", code: `ai_chat`).
 
 ### 2. Add to a balance plan with AI Model pricing
 
@@ -245,7 +245,7 @@ Works with any AI SDK provider: OpenAI, Anthropic, Google, and any model availab
 
 | Parameter          | Type     | Required | Description                                                         |
 | ------------------ | -------- | -------- | ------------------------------------------------------------------- |
-| `featureCode`      | `string` | Yes      | Event code of a metered feature                                     |
+| `featureCode`      | `string` | Yes      | Code of a `usage` feature                                           |
 | `customerId`       | `string` | Yes      | Commet customer ID (`cus_xxx`) or your external ID                  |
 | `model`            | `string` | Yes      | AI model identifier (e.g., `gpt-4o`, `anthropic/claude-sonnet-4.6`) |
 | `inputTokens`      | `number` | Yes      | Number of input (prompt) tokens                                     |

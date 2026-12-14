@@ -785,7 +785,7 @@ Fired when non-purchase credits are granted to a subscription: plan-included cre
 
 ## credits.purchased
 
-Fired when a customer buys a credit pack or a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.
+Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.
 
 ### Data
 
@@ -793,7 +793,7 @@ Fired when a customer buys a credit pack or a chosen quantity of credits through
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `invoiceId` (`string`, required) — The invoice issued for the purchase.
 - `invoiceNumber` (`string`, required) — The human-readable invoice number.
-- `creditPackName` (`string`, required) — The purchased credit pack's name, or Credit purchase for a chosen quantity of credits.
+- `creditPackName` (`string`, required) — Deprecated: always Credit purchase. Only a credit pack paid before credit packs were removed and confirmed after carries the pack's name.
 - `credits` (`number`, required) — The number of credits purchased.
 
 ## credits.low

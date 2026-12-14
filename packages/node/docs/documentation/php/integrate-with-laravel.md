@@ -97,7 +97,7 @@ npx skills add commet-labs/skills --skill commet
        }
 
        return response()->json([
-           'status' => $subscription->status->value,
+           'status' => $subscription->status,
        ]);
    }
 
@@ -198,7 +198,7 @@ npx skills add commet-labs/skills --skill commet
    ```
 
 8. ### Routes
-   ```php title="routes/api.php"
+   ```php title="routes/web.php"
    <?php
 
    use App\Http\Controllers\BillingController;

@@ -135,7 +135,7 @@ $commet->quota->remove(
 ### cURL
 
 ```bash
-curl -X DELETE https://commet.co/api/v1/usage/quota \
+curl -X POST https://commet.co/api/v1/usage/quota/remove \
   -H "x-api-key: $COMMET_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -273,11 +273,14 @@ curl "https://commet.co/api/v1/usage/quota?customerId=user_123&featureCode=tasks
   "remaining": 20,
   "billedQuantity": 0,
   "unlimited": false,
-  "overageEnabled": true
+  "overageEnabled": true,
+  "asOf": "2026-12-01T12:00:00.000Z",
+  "object": "usage_quota",
+  "livemode": false
 }
 ```
 
-`current` is the live balance, `included` is the plan's free amount, `remaining` is what's left before overage, and `billedQuantity` is the extra units billed this period. Pass either a Commet ID (`cus_xxx`) or your external ID as `customerId`. One active subscription per customer is required.
+`current` is the live balance, `included` is the plan's free amount, `remaining` is what's left before overage (`null` when `unlimited` is `true`), and `billedQuantity` is the extra units billed this period. Pass either a Commet ID (`cus_xxx`) or your external ID as `customerId`. One active subscription per customer is required.
 
 ## Get all allowances
 

@@ -14,7 +14,7 @@ Customers change plans through the [Customer Portal](/docs/customer-portal) or f
 | **Interval change (up)**   | Applied immediately                       | Monthly → Yearly          |
 | **Interval change (down)** | Takes effect at next renewal              | Yearly → Monthly          |
 
-Both plans must be in the same [Plan Group](/docs/plan-groups) for customers to change plans themselves through the portal. Free-to-paid changes open a checkout for the customer to pay. When the new price has a [trial without a payment method](/docs/trial-periods#start-a-trial-without-a-payment-method) and the customer never had that plan, the trial starts at once instead.
+Both plans must be in the same [Plan Group](/docs/plan-groups). This applies to the API, the dashboard and the Customer Portal: a change to a plan in another group, or between plans without a group, is rejected. Free-to-paid changes open a checkout for the customer to pay. When the new price has a [trial without a payment method](/docs/trial-periods#start-a-trial-without-a-payment-method) and the customer never had that plan, the trial starts at once instead.
 
 A change to another plan lands on that plan's current [version](/docs/plan-versions). The destination must sell the customer's currency in their country: otherwise the change and its preview return `422 missing_regional_price`, and the portal doesn't offer that plan. To move a customer to a newer version of the same plan, [change its version](/docs/manage-subscriptions#change-the-plan-version) instead.
 

@@ -46,7 +46,7 @@ The Customer Portal adapts when someone is on a free plan:
 
 ## Purchasing on a Free Plan
 
-Free plan customers can purchase add-ons, credit packs, and balance top-ups — the same one-off purchases available on paid plans. Since they didn't go through checkout, they don't have a card on file. The first purchase prompts them to enter a payment method, which is saved for future purchases.
+Free plan customers can purchase add-ons, credits, and balance top-ups — the same one-off purchases available on paid plans. Since they didn't go through checkout, they don't have a card on file. The first purchase prompts them to enter a payment method, which is saved for future purchases.
 
 > **Note**
 >
@@ -85,4 +85,4 @@ When the Pro price has a trial without a payment method and the customer never h
 
 ## Use a Free Plan as the Default Plan
 
-Mark a free plan as its [plan group's default plan](/docs/plan-groups#default-plan-and-signup-trial) to keep customers on it instead of canceling. A paid plan of the group that ends from the Customer Portal, a revoked payment authorization, exhausted payment retries, or a trial without a card moves to it.
+Mark a free plan as its [plan group's default plan](/docs/plan-groups#default-plan-and-signup-trial) to keep customers on it instead of canceling. A paid plan of the group that is canceled through the API, the dashboard or the Customer Portal, a revoked payment authorization, exhausted payment retries, or a trial without a card moves to it.

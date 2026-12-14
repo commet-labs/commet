@@ -83,8 +83,7 @@ http.Redirect(w, r, *subscription.CheckoutURL, http.StatusSeeOther)
 ### Java
 
 ```java
-CreateSubscriptionParams params = CreateSubscriptionParams.builder()
-    .customerId("user_123")
+CreateSubscriptionParams params = CreateSubscriptionParams.builder("user_123")
     .planCode("pro")
     .billingInterval("one_time")
     .build();

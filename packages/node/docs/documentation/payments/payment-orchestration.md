@@ -11,7 +11,7 @@ To manage provider connections and routing, open **Settings → Payments** in th
 
 To inspect a customer's saved method, open **Customers**, select the customer, and view the **Billing** section. Commet only displays non-sensitive details such as the card brand and last four digits. The full payment method stays with the provider that vaulted it.
 
-Customers can update their method through the [Customer Portal](/docs/customer-portal). The new method is collected through the connection used by that customer's subscription. Do not assume that changing an organization's country routing will move an existing method.
+Customers can update their method through the [Customer Portal](/docs/customer-portal). Commet collects the new method on the connection currently routed for the customer's billing-address country, or on the subscription's connection when the customer has no billing country. After you change routing, a portal update moves that customer to the newly routed connection; until then, renewals keep using the old one.
 
 ## Routing rules
 
@@ -19,7 +19,7 @@ In **Settings → Payments**, use **Payment routing** to assign countries to con
 
 Each connected account gets its own countries, including [several Stripe or dLocal accounts](/docs/payment-providers#connect-several-accounts-of-the-same-provider) in one organization. Label them with **Edit alias** to tell them apart.
 
-For a new checkout or other new activity, Commet resolves the customer's billing country as an ISO country code and looks up that country's route. For example, a customer whose billing address has `BR` uses the provider assigned to Brazil. The route is based on the billing address supplied to Commet, not on the customer's IP address.
+For a new checkout, Commet routes by the country the buyer opens the checkout from (their IP country) and looks up that country's route. For example, a buyer opening the checkout from Brazil uses the provider assigned to `BR`. A connection pinned with `provider` when you create the subscription overrides the route. Payment links and Customer Portal payment-method updates route by the customer's billing-address country instead.
 
 If a subscription already has a saved payment connection, recurring charges continue through that connection. This preserves the location of the vaulted payment method. When there is no saved connection, Commet uses the country route; when no country is available, it uses the organization's default provider.
 

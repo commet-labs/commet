@@ -14,6 +14,7 @@ npx skills add commet-labs/skills
 ## Install a single skill
 
 ```bash
+npx skills add commet-labs/skills --skill commet-setup
 npx skills add commet-labs/skills --skill commet
 npx skills add commet-labs/skills --skill ai-billing
 npx skills add commet-labs/skills --skill billing-behaviors
@@ -25,15 +26,16 @@ npx skills add commet-labs/skills --skill migrate-commet-v8-to-v9
 
 ## Available skills
 
-| Skill                     | Description                                                                               |
-| ------------------------- | ----------------------------------------------------------------------------------------- |
-| `commet`                  | Core SDK — @commet/node, @commet/next, @commet/ai-sdk, @commet/better-auth                |
-| `billing-behaviors`       | Business rules — proration, plan changes, subscription lifecycle                          |
-| `commet-cli`              | CLI — config-as-code: pull and push `commet.config.ts` with `commet pull` / `commet push` |
-| `commet-webhooks`         | Webhooks — event handling, signature verification, framework handlers                     |
-| `ai-billing`              | AI billing — tracked() middleware, balance model, cost calculation                        |
-| `migrate-commet-v7-to-v8` | Migration — upgrade SDK v7 and API `2026-07-11` integrations to v8 and `2026-07-24`       |
-| `migrate-commet-v8-to-v9` | Migration — upgrade v8 Offers and Markets to SDK v9 and API `2026-07-31`                  |
+| Skill                     | Description                                                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `commet-setup`            | First-time setup — sandbox credentials with or without an account, pricing you approve, first sandbox checkout |
+| `commet`                  | Version-matched SDK integration across Node, Python, Go, Java, and PHP                                         |
+| `billing-behaviors`       | Business behavior — proration, plan changes, plan versions, subscription lifecycle                             |
+| `commet-cli`              | CLI workflows — diagnostics, setup, sync, forwarding, and resources                                            |
+| `commet-webhooks`         | Webhook workflow — contract discovery, verification, idempotency, and handling                                 |
+| `ai-billing`              | AI usage billing — measurement, configuration, idempotency, and verification                                   |
+| `migrate-commet-v7-to-v8` | Repository-aware migration from SDK v7 to the direct-response v8 contract                                      |
+| `migrate-commet-v8-to-v9` | Repository-aware migration to independent Offers and top-level Markets                                         |
 
 ## Standalone skills
 
@@ -51,7 +53,7 @@ Claude Code, Cursor, Codex, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, and 
 
 ## Learn More
 
-- [**commet-labs/skills on skills.sh**](https://skills.sh/commet-labs/skills) — All 7 skills in one package.
+- [**commet-labs/skills on skills.sh**](https://skills.sh/commet-labs/skills) — All 8 skills in one package.
 - [**billing-best-practices**](https://skills.sh/commet-labs/billing-best-practices) — SaaS billing patterns and best practices.
 - [**pricing-models**](https://skills.sh/commet-labs/pricing-models) — Choose the right pricing model for your SaaS.
 - [**subscription-patterns**](https://skills.sh/commet-labs/subscription-patterns) — Subscription lifecycle, trials, proration, dunning.

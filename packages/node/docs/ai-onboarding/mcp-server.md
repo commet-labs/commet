@@ -192,16 +192,19 @@ Each generated tool groups its input the same way:
 
 Generated tools always execute the latest API version published by Commet. They do not read or change an older API version pinned for the organization's SDKs.
 
+The payout tools (`api_add_payout_bank_account`, `api_request_payout`, and `api_complete_payout_verification`) appear only in sessions connected to a live organization.
+
 Tools that change a plan's prices, features or credit and balance rules publish a new current version of the plan. New buyers get it; existing subscriptions stay on their version until you move them with `api_change_subscription_version` or `api_create_plan_move`.
 
 The following Commet-specific tools remain available:
 
-| Tool                       | Description                                            |
-| -------------------------- | ------------------------------------------------------ |
-| `get_current_organization` | Get the organization used by API tools                 |
-| `search_docs`              | Search the live Commet documentation by semantic query |
+| Tool                       | Description                                                                                                                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `get_current_organization` | Get the organization used by API tools                                                                                                                                                                                                          |
+| `search_docs`              | Search the live Commet documentation by semantic query                                                                                                                                                                                          |
+| `submit_feedback`          | Report to the Commet team something in Commet that does not work. The agent calls it on its own when a tool fails, answers something it was not asked for, contradicts the documentation, or lacks a capability. It returns only a confirmation |
 
-`https://commet.co/mcp/v2` serves the same MCP server and keeps working. An OAuth sign-in is valid only at the address where it was made: if you switch a client between the two addresses, sign in again.
+`https://commet.co/mcp/v2` is deprecated. If a client still uses it, change it to `https://commet.co/mcp` and sign in again: an OAuth sign-in is valid only at the address where it was made.
 
 > **Warning**
 >

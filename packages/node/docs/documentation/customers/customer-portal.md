@@ -10,8 +10,8 @@ Self-service page where customers manage their subscription, view usage, change 
 - View current subscription and billing cycle
 - See usage across all features
 - Upgrade or downgrade to group plans that sell their currency (requires a [Plan Group](/docs/plan-groups)), and keep the current plan when a change is scheduled (**Keep current plan**)
-- Purchase the [Credit Packs](/docs/credit-packs) and [Add-ons](/docs/add-ons) their [plan version](/docs/plan-versions) sells, a chosen quantity of credits, and balance top-ups
-- Turn on and edit [auto top-up](/docs/credit-packs#top-up-credits-automatically) for credits
+- Purchase the [Add-ons](/docs/add-ons) their [plan version](/docs/plan-versions) sells, a chosen quantity of [credits](/docs/buy-credits), and balance top-ups
+- Turn on and edit [auto top-up](/docs/buy-credits#top-up-credits-automatically) for credits
 - Add a card during a [trial without a payment method](/docs/trial-periods#start-a-trial-without-a-payment-method) (**Add card**)
 - Manage saved payment methods and billing details
 - View invoice history
@@ -61,8 +61,9 @@ redirect(portal.portal_url)
 ### Go
 
 ```go
-portal, err := client.Portal.GetURL(ctx, &commet.GetPortalURLParams{
-    CustomerID: "user_123",
+customerID := "user_123"
+portal, err := client.Portal.GetURL(ctx, &commet.RequestPortalAccessParams{
+    CustomerID: &customerID,
 })
 
 // redirect(portal.PortalURL)
@@ -87,7 +88,7 @@ redirect($portal->portalUrl);
 ### cURL
 
 ```bash
-curl -X POST https://commet.co/api/v1/portal/request-access \
+curl -X POST https://commet.co/api/v1/portal/sessions \
   -H "x-api-key: $COMMET_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"customerId": "user_123"}'

@@ -79,8 +79,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`feature_in_use`](./feature_in_use.md) — The feature cannot be deleted while a plan or add-on uses it.
 - [`model_not_found`](./model_not_found.md) — The requested AI model does not exist in the current model catalog.
 - [`pricing_mode_mismatch`](./pricing_mode_mismatch.md) — The submitted usage shape does not match the feature's configured pricing mode.
-- [`credit_pack_not_found`](./credit_pack_not_found.md) — The requested credit pack does not exist in this organization.
-- [`credit_pack_unavailable`](./credit_pack_unavailable.md) — The subscription's plan version does not sell the credit pack.
+- [`credit_pack_not_found`](./credit_pack_not_found.md) — Credit packs no longer exist, so a purchase with a credit pack finds none.
 - [`plan_group_not_found`](./plan_group_not_found.md) — The requested plan group does not exist in this organization.
 - [`offer_not_found`](./offer_not_found.md) — The requested offer does not exist or is not compatible with the selected operation.
 - [`offer_not_applicable`](./offer_not_applicable.md) — The selected offer does not satisfy the eligibility or lifecycle conditions for this operation.

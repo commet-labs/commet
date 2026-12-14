@@ -15,12 +15,12 @@ npx skills add commet-labs/skills --skill commet
    <dependency>
        <groupId>co.commet</groupId>
        <artifactId>commet-java</artifactId>
-       <version>8.0.0</version>
+       <version>9.14.0</version>
    </dependency>
    ```
    ### Gradle
    ```kotlin title="build.gradle.kts"
-   implementation("co.commet:commet-java:9.0.0")
+   implementation("co.commet:commet-java:9.14.0")
    ```
 
 2. ### Configure
@@ -64,6 +64,10 @@ npx skills add commet-labs/skills --skill commet
 4. ### Check Access
    ```java
    import co.commet.models.FeatureAccess;
+   import co.commet.models.FeatureAccessVariant1;
+   import co.commet.models.FeatureAccessVariant2;
+   import co.commet.models.FeatureAccessVariant3;
+   import co.commet.models.FeatureAccessVariant4;
    import co.commet.models.Subscription;
    import co.commet.models.SubscriptionStatus;
    import co.commet.params.GetActiveSubscriptionParams;
@@ -76,7 +80,11 @@ npx skills add commet-labs/skills --skill commet
 
    FeatureAccess access = commet.featureAccess()
            .get("custom_branding", GetFeatureAccessParams.builder("user_123").build());
-   boolean allowed = access.allowed();
+   // FeatureAccess is one variant per feature type; every variant has allowed().
+   boolean allowed = access instanceof FeatureAccessVariant1 bool ? bool.allowed()
+           : access instanceof FeatureAccessVariant2 usage ? usage.allowed()
+           : access instanceof FeatureAccessVariant3 seats ? seats.allowed()
+           : access instanceof FeatureAccessVariant4 quota && quota.allowed();
    ```
 
 5. ### Track Usage

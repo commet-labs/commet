@@ -135,10 +135,10 @@ features = commet.feature_access.list(customer_id='user_123')
 sso, _ := client.FeatureAccess.Get(ctx, "sso", &commet.GetFeatureAccessParams{
   CustomerID: "user_123",
 })
-// sso.Allowed == true, *sso.Type == "boolean"
+// sso.Value is a commet.FeatureAccessVariant1 with Allowed == true
 
 // Track metered add-on usage
-value := 50
+value := 50.0
 client.Usage.Track(ctx, &commet.TrackUsageParams{
   CustomerID: "user_123",
   FeatureCode: "sms_messages",
@@ -157,7 +157,7 @@ features, _ := client.FeatureAccess.List(ctx, &commet.ListFeatureAccessParams{
 // Check boolean add-on
 var sso = commet.featureAccess()
     .get("sso", GetFeatureAccessParams.builder("user_123").build());
-// sso.allowed() == true
+// sso is a FeatureAccessVariant1 with allowed() == true
 
 // Track metered add-on usage
 commet.usage().track(

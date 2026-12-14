@@ -137,8 +137,23 @@ npx skills add commet-labs/skills --skill commet
    	}
 
    	return &FeatureResponse{
-   		Allowed: result.Allowed,
+   		Allowed: featureAllowed(result),
    	}, nil
+   }
+
+   // FeatureAccess wraps one variant per feature type; every variant has Allowed.
+   func featureAllowed(access *commet.FeatureAccess) bool {
+   	switch variant := access.Value.(type) {
+   	case commet.FeatureAccessVariant1:
+   		return variant.Allowed
+   	case commet.FeatureAccessVariant2:
+   		return variant.Allowed
+   	case commet.FeatureAccessVariant3:
+   		return variant.Allowed
+   	case commet.FeatureAccessVariant4:
+   		return variant.Allowed
+   	}
+   	return false
    }
    ```
 

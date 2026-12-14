@@ -215,23 +215,6 @@ export interface CreditGrant {
   livemode: boolean;
 }
 
-export interface CreditPack {
-  id: string;
-  name: string;
-  description: string | null;
-  credits: number;
-  price: number;
-  /** Plans that sell the credit pack. */
-  planIds: Array<string>;
-  isActive: boolean;
-  /** @format date-time */
-  createdAt: string;
-  /** @format date-time */
-  updatedAt: string;
-  object: "credit_pack";
-  livemode: boolean;
-}
-
 export interface CreditPackListItem {
   id: string;
   name: string;
@@ -1061,12 +1044,10 @@ export interface Plan {
       /** True when set by hand; false when it follows the add-on's USD price at the exchange rate. */
       manual: boolean;
     }>;
-    /** Every credit pack the version sells, priced for the country. */
+    /** Deprecated: always empty. Credit packs no longer exist; customers buy credits by quantity at the plan's price per credit. */
     creditPacks: Array<{
       creditPackId: string;
-      /** What buyers from the country pay for the pack, in the currency's minor unit. */
       price: number;
-      /** True when set by hand; false when it follows the pack's USD price at the exchange rate. */
       manual: boolean;
     }>;
   }>;

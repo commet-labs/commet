@@ -17,8 +17,8 @@ npx skills add commet-labs/pricing-models
 
 - **Decision framework**: Three-question flowchart to pick the right model for any product.
 - **Metered billing**: Pay-per-use with included amounts and overage pricing.
-- **Credits model**: Prepaid blocks that stop when exhausted — ideal for generation-based products.
-- **Balance model**: Dollar-denominated prepaid spend — ideal for AI token billing.
+- **Credits model**: Prepaid units that stop or bill overage when exhausted, with optional roll-over, spending limits, and auto top-up — ideal for generation-based products.
+- **Balance model**: Prepaid spend in the subscription's currency, with the same roll-over, limit, and top-up options — ideal for AI token billing.
 - **Seat-based pricing**: Per-user billing with hybrid advance and true-up charging.
 - **Hybrid patterns**: Combining models — base plan + metered, seats + usage, addons.
 

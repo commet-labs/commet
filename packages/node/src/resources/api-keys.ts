@@ -34,8 +34,6 @@ export interface CreateApiKeyParams {
     /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
     addon?: Array<"read" | "write">;
     /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
-    credit_pack?: Array<"read" | "write">;
-    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
     offer?: Array<"read" | "write">;
     /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
     promo_code?: Array<"read" | "write">;
@@ -53,6 +51,8 @@ export interface CreateApiKeyParams {
     organization?: Array<"read" | "write">;
     /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
     api_key?: Array<"read" | "write">;
+    /** Empty for no access, `read` to read, or `read` and `write`, in either order, to read and write. `write` requires `read`. */
+    credit_pack?: Array<"read" | "write">;
   };
 }
 

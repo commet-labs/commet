@@ -9,7 +9,9 @@ The Balance consumption model gives a subscription a monetary allowance. Billabl
 
 In **Plans**, choose **Balance**, set the amount included at each reset, and add billable features. Use [AI Token Billing](/docs/ai-token-billing) when model token cost and margin determine the charge.
 
-Plan balance resets monthly for monthly, quarterly, semiannual, yearly, free, and one-time plans. Weekly plans reset every seven days. Purchased top-ups do not survive the next reset.
+Plan balance resets monthly for monthly, quarterly, semiannual, yearly, free, and one-time plans. Weekly plans reset every seven days. A reset only touches the plan balance: purchased top-ups go to a separate purchased balance, which is spent after the plan balance and kept until the subscription ends.
+
+By default, unused plan balance expires at each reset. Like a [credits plan](/docs/consumption-models#roll-over-unused-plan-credits), a balance plan can roll it over up to a cap with `unusedPlanBalance`, cap spending per day or week with `planBalanceLimit`, make the plan balance unlimited with `unlimitedPlanBalance`, or bill usage past the balance as overage with `blockOnExhaustion: false`. Automatic top-ups are set per subscription with `subscriptions.updateAutoTopUp`.
 
 ## Adjust balance without charging
 
@@ -163,8 +165,37 @@ A top-up creates its invoice and charges the payment method attached to the subs
 
 Without a saved payment method, the request returns `402`. Send `successUrl` to receive a `status` of `requires_checkout` and a `checkoutUrl` instead: the customer pays the top-up there and saves the payment method in one step, and the balance is added when the payment is confirmed. Don't send the top-up again after the customer returns.
 
+### Volume prices
+
+Volume prices charge less for larger top-ups, while the balance still receives the whole amount. In the plan's **Balance rules**, open **Top-ups**, choose **Add volume price**, and set **From amount** and its **Price per $1**. A top-up that reaches a volume price is charged its amount at that price; with several, at the highest one it reaches. Below the first one, a top-up charges what it adds.
+
+With volume prices from $100 at $0.95 per $1 and from $500 at $0.90:
+
+| Top-up | Charged before tax | Balance added |
+| ------ | ------------------ | ------------- |
+| $50    | $50.00             | $50.00        |
+| $100   | $95.00             | $100.00       |
+| $500   | $450.00            | $500.00       |
+
+The same price applies to every way of topping up: the API, the Customer Portal, the checkout from `successUrl`, and automatic top-ups. The invoice charges the discounted amount; the purchased balance and [`balance.topped_up`](/docs/webhooks/balance-topped-up) carry the whole amount added. Each volume price starts above the minimum top-up and above the one before it, costs less than $1 per $1 and less than the one before it, and a plan holds up to 10. Other currencies convert the starting amount with the plan's exchange rate, like the minimum top-up.
+
+Volume prices are terms of the plan version, so they change through a [draft](/docs/plan-versions#edit-through-the-api). Through the API, send them as `rules.topUpTiers`: `fromAmount` in USD cents and `unitPrice` as what each $1 costs on a scale where 10000 = $1.00. The list replaces the current one, `[]` removes it, and turning top-ups off removes it too:
+
+```typescript
+await commet.plans.updateDraft({
+  id: 'pln_xxx',
+  draftId: 'plr_draft',
+  rules: {
+    topUpTiers: [
+      { fromAmount: 10000, unitPrice: 9500 },
+      { fromAmount: 50000, unitPrice: 9000 },
+    ],
+  },
+})
+```
+
 ## Enforce before spending
 
 Check usage before work that should not run with insufficient balance, then track only completed work. Use a stable idempotency key so a retry does not deduct twice.
 
-Use **Credits** instead when customers should buy product-specific units that persist across resets.
+Use **Credits** instead when customers should buy product-specific units rather than a monetary amount.

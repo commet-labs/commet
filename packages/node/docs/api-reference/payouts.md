@@ -55,8 +55,6 @@ Withdraw available balance to the organization's verified payout account. `amoun
 
 Deprecated. Complete business and identity verification in the Commet dashboard. This endpoint no longer accepts or processes KYC data.
 
-Deprecated.
-
 ### Request options
 
 - `idempotencyKey` (`string`, optional) — Unique key used to safely retry this write for 24 hours without applying it twice.

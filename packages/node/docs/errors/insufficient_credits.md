@@ -9,7 +9,7 @@ The subscription does not have enough credits for the usage event.
 
 ## What to do
 
-Add credits, activate a credit pack, or reduce the requested usage according to the response details.
+Add credits, buy credits, or reduce the requested usage according to the response details.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

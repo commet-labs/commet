@@ -7,7 +7,7 @@ An organization is an isolated billing environment. Its customers, catalog, API 
 
 ## Sandbox and live
 
-Every live organization has a paired sandbox for development. Switch organizations from the dashboard header and confirm the environment before creating catalog data or API keys. IDs created in sandbox are not valid in live.
+Every live organization has at least one sandbox for development; create more under **Settings → Sandboxes**. Switch organizations from the dashboard header and confirm the environment before creating catalog data or API keys. IDs created in sandbox are not valid in live.
 
 ## Identity and URLs
 
@@ -21,7 +21,7 @@ Set the email language and the internal notification recipient separately. The n
 
 ## Archive an organization
 
-Only an owner can archive an organization. Archiving a live organization also archives every sandbox under it, removes access, releases its slug, and removes its custom and email domains. Billing records are retained for compliance, but you cannot access them afterward and the action is irreversible.
+Archive an organization from **Settings → Organization** in the live organization. Archiving a live organization also archives every sandbox under it, removes access, releases its slug, and removes its custom and email domains. Billing records are retained for compliance, but you cannot access them afterward and the action is irreversible.
 
 Export required records and disconnect workloads first. Do not archive an organization to clear test data; use a sandbox instead.
 

@@ -91,7 +91,7 @@ try {
     print_r($e->validationErrors);
     // [ 'email' => ['Invalid email format'] ]
 } catch (ApiException $e) {
-    echo $e->getStatusCode() . ' ' . $e->getMessage();
+    echo $e->statusCode . ' ' . $e->getMessage();
 }
 ```
 
@@ -113,10 +113,10 @@ Keep the `x-request-id` response header when logging or reporting an error. Comm
 
 Each API key, and each person connected through OAuth, has two limits over a sliding 10-second window. Every request counts toward exactly one of them, so a burst of usage checks never uses up the room your other calls need.
 
-| Limit                         | Routes                                                                                                                                                                                                                                                                                                   |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1,000 requests per 10 seconds | `POST /v1/usage/events`, `POST /v1/usage/check`, `GET /v1/feature-access`, `GET /v1/feature-access/{code}`, `GET /v1/features/{code}`, `GET /v1/active-addons`, `GET /v1/addons/active`, `GET /v1/seats/balance`, `GET /v1/seats/balances`, `GET /v1/subscriptions/active`, `GET /v1/subscriptions/{id}` |
-| 300 requests per 10 seconds   | Every other route                                                                                                                                                                                                                                                                                        |
+| Limit                         | Routes                                                                                                                                                                                                                                                                          |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1,000 requests per 10 seconds | `POST /v1/usage/events`, `POST /v1/usage/check`, `GET /v1/feature-access`, `GET /v1/feature-access/{code}`, `GET /v1/features/{code}`, `GET /v1/active-addons`, `GET /v1/seats/balance`, `GET /v1/seats/balances`, `GET /v1/subscriptions/active`, `GET /v1/subscriptions/{id}` |
+| 300 requests per 10 seconds   | Every other route                                                                                                                                                                                                                                                               |
 
 Every authenticated response carries `RateLimit-Limit`, the limit of the route you called, and `RateLimit-Remaining`. Above the limit the API answers `429` with the code [`rate_limited`](/docs/api-reference/errors/rate_limited.md), plus `RateLimit-Reset` and `Retry-After` in seconds.
 
@@ -173,6 +173,28 @@ $commet = new Commet(
 );
 ```
 
+## When Commet Does Not Answer
+
+Access checks keep answering through an outage, so a Commet incident doesn't block your customers.
+
+- **Commet can't reach its database.** Usage checks, feature access (one feature or the list), the active subscription, and a subscription by ID repeat the last answer Commet gave to the same request (same customer, feature, and quantity), even a denial, for up to 15 days. A request Commet hasn't answered before gets [`503 service_unavailable`](/docs/api-reference/errors/service_unavailable), and so does every other request. The SDK retries it.
+- **The SDK can't get an answer.** When `usage.check` or `featureAccess.get` still fails after the retries with a 5xx, a timeout, or a network error, the SDK returns a fallback answer instead of throwing: `allowed: true`, `fallback: true`, and the feature code you sent (plus the quantity, for `usage.check`). A 4xx still throws.
+
+The fallback answer carries no plan or usage fields, so check for it before reading them:
+
+```typescript
+const access = await commet.featureAccess.get({
+  code: 'api_calls',
+  customerId: 'user_123',
+})
+
+if ('fallback' in access) {
+  // Commet did not answer, and access.allowed is true
+}
+```
+
+The other SDKs return `UsageCheckFallback` and `FeatureAccessFallback`. In Go, read them with `AsUsageCheckFallback()` and `AsFeatureAccessFallback()`.
+
 ## Non-Blocking Usage
 
 Don't let tracking errors break your app:
@@ -221,9 +243,7 @@ go func() {
 CompletableFuture.runAsync(() -> {
     try {
         commet.usage().track(
-            TrackUsageParams.builder("api_calls", "user_123")
-                .customerId("user_123")
-                .build()
+            TrackUsageParams.builder("api_calls", "user_123").build()
         );
     } catch (Exception e) {
         log.error("track failed", e);

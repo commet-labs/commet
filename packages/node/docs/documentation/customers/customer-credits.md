@@ -44,4 +44,4 @@ const revocation = await commet.customers.revokeCredit(
 
 Revocation removes only the unallocated remainder. It does not rewrite invoices that already consumed part of the grant.
 
-For product allowances, use [Credits and Credit Packs](/docs/credit-packs). For access without billing, use [Plan Grants](/docs/plan-grants).
+For product allowances, use [plan and purchased credits](/docs/buy-credits). For access without billing, use [Plan Grants](/docs/plan-grants).

@@ -44,7 +44,7 @@
       "documentation/plans/configure-features.md",
       "documentation/plans/consumption-models.md",
       "documentation/plans/balance-and-top-ups.md",
-      "documentation/plans/credit-packs.md",
+      "documentation/plans/buy-credits.md",
       "documentation/plans/plan-groups.md",
       "documentation/plans/one-time-payments.md",
       "documentation/sales/offers.md",
@@ -117,7 +117,7 @@
   },
   "errorReferences": {
     "index": "errors/index.md",
-    "count": 101,
+    "count": 100,
     "entries": [
       {
         "code": "validation_error",
@@ -574,12 +574,6 @@
         "type": "not_found_error",
         "documentation": "errors/credit_pack_not_found.md",
         "canonicalUrl": "/docs/api-reference/2026-08-27/errors/credit_pack_not_found.md"
-      },
-      {
-        "code": "credit_pack_unavailable",
-        "type": "conflict_error",
-        "documentation": "errors/credit_pack_unavailable.md",
-        "canonicalUrl": "/docs/api-reference/2026-08-27/errors/credit_pack_unavailable.md"
       },
       {
         "code": "plan_group_not_found",

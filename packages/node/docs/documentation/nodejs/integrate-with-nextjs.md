@@ -64,7 +64,7 @@ npx skills add commet-labs/skills --skill commet
      }
    }
    ```
-   The customer is redirected to checkout to complete payment. When `checkoutUrl` is `null` no payment is needed and the subscription is already active.
+   The customer is redirected to checkout to complete payment. When `checkoutUrl` is `null` no checkout is needed: the subscription is already `active` (free plan) or `trialing` (a trial that requires no payment method). Read `subscription.status` to tell which.
 
 4. ### Check Access
    ```typescript title="app/actions/billing.ts"

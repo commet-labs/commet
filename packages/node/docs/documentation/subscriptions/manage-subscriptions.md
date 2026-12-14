@@ -99,17 +99,25 @@ $createdSubscription = $commet->subscriptions->create(
 
 For a paid plan, redirect the customer to `checkoutUrl`. Free plans and [trials without a payment method](/docs/trial-periods#start-a-trial-without-a-payment-method) start without checkout and return `checkoutUrl: null`; `hasPaymentMethod` tells whether Commet can charge the subscription on its own.
 
-The normal path needs only `customerId` and either `planCode` or `planId`. Optional selection fields are:
+The normal path needs only `customerId` and either `planCode` or `planId`. Optional fields are:
 
-| Field                            | When to send it                                                                              |
-| -------------------------------- | -------------------------------------------------------------------------------------------- |
-| `billingInterval`                | The customer selected a non-default interval                                                 |
-| `priceId`                        | The customer selected a concrete price variant                                               |
-| `offerId`                        | Your application selected an Offer directly; it overrides automatic introductory selection   |
-| `promoCode`                      | The customer entered a Promo Code                                                            |
-| `initialSeats`                   | You know the initial seat quantities at creation                                             |
-| `skipTrial` or `customTrialDays` | You intentionally override the price's [trial](/docs/trial-periods)                          |
-| `planVersionId`                  | You sell a specific published [plan version](/docs/plan-versions) instead of the current one |
+| Field                                   | When to send it                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `billingInterval`                       | The customer selected a non-default interval                                                                                   |
+| `priceId`                               | The customer selected a concrete price variant                                                                                 |
+| `offerId`                               | Your application selected an Offer directly; it overrides automatic introductory selection                                     |
+| `promoCode`                             | The customer entered a Promo Code                                                                                              |
+| `initialSeats`                          | You know the initial seat quantities at creation                                                                               |
+| `skipTrial` or `customTrialDays`        | You intentionally override the price's [trial](/docs/trial-periods)                                                            |
+| `planVersionId`                         | You sell a specific published [plan version](/docs/plan-versions) instead of the current one                                   |
+| `successUrl`                            | You want checkout to return the customer to a page of your application                                                         |
+| `cardPromotionId`                       | You preselect a [Card Promotion](/docs/card-promotions); it can't be combined with `offerId`, `promoCode` or `customTrialDays` |
+| `prepaidPeriods` or `cancelAtPeriodEnd` | The first payment covers several periods, or the subscription must not renew. See [Pay in Advance](/docs/pay-in-advance)       |
+| `provider`                              | You force a payment processor or an exact payment connection for the initial checkout, overriding country routing              |
+| `paymentMethodTypes`                    | You restrict the methods the initial checkout offers; it never enables a method the connection lacks and never changes routing |
+| `name`                                  | You want a display name on the subscription                                                                                    |
+
+`provider` and `paymentMethodTypes` are not available on free plans or with a trial that requires no payment method.
 
 Omitting `priceId` preserves default price and Market resolution. Omitting `offerId` preserves automatic Introductory Offer selection.
 
@@ -409,7 +417,7 @@ $subscription = $commet->subscriptions->cancel(id: 'sub_xxx');
 
 A normal paid active subscription schedules cancellation at period end unless `immediate: true` is sent. Free, pending-payment, and past-due relationships cancel immediately. Cancellation does not erase the stored subscription balance.
 
-The API cancels even when the plan group has a [default plan](/docs/plan-groups#default-plan-and-signup-trial). A paid plan canceled from the Customer Portal moves to that default plan at period end instead.
+When the plan group has a [default plan](/docs/plan-groups#default-plan-and-signup-trial), canceling a paid subscription moves it to that plan instead of ending it: right away when the cancellation is immediate, otherwise at the end of the period or trial as a scheduled plan change that `uncancel` reverts. The move fires `subscription.plan_change_scheduled` and `subscription.plan_changed` with your `reason` as `cancelReason`, never `subscription.canceled`. Canceling the default plan itself ends the subscription. The API, the dashboard and the Customer Portal all behave this way; API versions before `2026-07-24` cancel outright.
 
 Canceling a paused subscription is immediate and discards its preserved time. Pending usage, overage, or seat adjustments may still produce a final invoice. To cancel while a future pause is scheduled, revoke that pause first.
 

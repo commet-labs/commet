@@ -1,6 +1,6 @@
 ---
 title: Manage Invoices
-description: Review invoices, create adjustments, update outstanding status, send email, and generate PDF links.
+description: Review invoices, create adjustments, collect outstanding renewals, send email, and generate PDF links.
 ---
 
 Use **Invoices** as the accounting view of what a customer owes or paid. Use **Transactions** to inspect each payment attempt that tried to settle an invoice.
@@ -143,7 +143,9 @@ $invoice = $commet->invoices->createAdjustment(
 
 Use a positive amount for an extra charge and a negative amount for a credit. An adjustment invoice is a one-off accounting document; it does not change the plan or future renewals.
 
-## Mark an outstanding invoice
+## Collect an outstanding invoice
+
+You can't mark an invoice `paid` or `void` by hand. The invoice status endpoint (`PATCH /v1/invoices/{id}/status`, `invoices.updateStatus` in the SDKs) is deprecated and answers `410 endpoint_deprecated` without changing the invoice. An invoice is paid when its charge settles. To collect the outstanding renewal of a `past_due` subscription, reactivate the subscription or send the customer a recovery link:
 
 **TypeScript**
 
@@ -152,10 +154,11 @@ import { Commet } from "@commet/node";
 
 const commet = new Commet({ apiKey: "ck_xxx" });
 
-const invoice = await commet.invoices.updateStatus({
-  id: "inv_xxx",
-  status: "paid",
-});
+// Retry the charge on the saved payment method
+const reactivation = await commet.subscriptions.reactivate({ id: "sub_xxx" });
+
+// Or send the customer a hosted link to pay it
+const recoveryLink = await commet.subscriptions.createRecoveryLink({ id: "sub_xxx" });
 ```
 
 **Python**
@@ -165,10 +168,11 @@ from commet import Commet
 
 commet = Commet("ck_xxx")
 
-invoice = commet.invoices.update_status(
-    "inv_xxx",
-    status="paid",
-)
+# Retry the charge on the saved payment method
+reactivation = commet.subscriptions.reactivate("sub_xxx")
+
+# Or send the customer a hosted link to pay it
+recovery_link = commet.subscriptions.create_recovery_link("sub_xxx")
 ```
 
 **Go**
@@ -180,9 +184,14 @@ if err != nil {
 }
 ctx := context.Background()
 
-invoice, err := client.Invoices.UpdateStatus(ctx, "inv_xxx", &commet.UpdateInvoiceStatusParams{
-	Status: "paid",
-})
+// Retry the charge on the saved payment method
+reactivation, err := client.Subscriptions.Reactivate(ctx, "sub_xxx", nil)
+if err != nil {
+	log.Fatal(err)
+}
+
+// Or send the customer a hosted link to pay it
+recoveryLink, err := client.Subscriptions.CreateRecoveryLink(ctx, "sub_xxx", nil)
 if err != nil {
 	log.Fatal(err)
 }
@@ -192,13 +201,21 @@ if err != nil {
 
 ```java
 import co.commet.Commet;
-import co.commet.params.UpdateInvoiceStatusParams;
+import co.commet.params.CreateSubscriptionRecoveryLinkParams;
+import co.commet.params.ReactivateSubscriptionParams;
 
 var commet = Commet.builder().apiKey("ck_xxx").build();
 
-var invoice = commet.invoices().updateStatus(
-    "inv_xxx",
-    UpdateInvoiceStatusParams.builder("paid").build()
+// Retry the charge on the saved payment method
+var reactivation = commet.subscriptions().reactivate(
+    "sub_xxx",
+    ReactivateSubscriptionParams.builder().build()
+);
+
+// Or send the customer a hosted link to pay it
+var recoveryLink = commet.subscriptions().createRecoveryLink(
+    "sub_xxx",
+    CreateSubscriptionRecoveryLinkParams.builder().build()
 );
 ```
 
@@ -209,13 +226,14 @@ use Commet\Commet;
 
 $commet = new Commet('ck_xxx');
 
-$invoice = $commet->invoices->updateStatus(
-    id: 'inv_xxx',
-    status: 'paid',
-);
+// Retry the charge on the saved payment method
+$reactivation = $commet->subscriptions->reactivate(id: 'sub_xxx');
+
+// Or send the customer a hosted link to pay it
+$recoveryLink = $commet->subscriptions->createRecoveryLink(id: 'sub_xxx');
 ```
 
-Only outstanding invoices can be marked `paid` or `void`. This records an external settlement or a deliberate write-off; it does not create a provider transaction. A credit purchase, top-up or add-on invoice still awaiting payment confirmation can't be marked `paid` by hand: it is paid when the payment provider confirms the payment. Marking it `void` cancels the purchase; if the payment is confirmed later, it is refunded.
+`reactivate` charges the saved payment method; `createRecoveryLink` returns a hosted page where the customer pays with any method. Both settle the same outstanding invoice. See [Handle failed payments](/docs/handle-failed-payments#recover-a-subscription-programmatically) for the responses and errors.
 
 ## Send or download
 
