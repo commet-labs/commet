@@ -8695,13 +8695,21 @@
                       "reason": {
                         "type": "string",
                         "description": "Why the credits were granted: period_reset or manual_adjustment."
+                      },
+                      "expiresAt": {
+                        "description": "When manually adjusted credits expire, in ISO 8601: the plan's purchaseExpiry months after the adjustment, on the last day of the month when that month is shorter. Null for plan credits, which follow the plan's reset, and when the plan sets no purchaseExpiry.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
                       "subscriptionId",
                       "customerId",
                       "credits",
-                      "reason"
+                      "reason",
+                      "expiresAt"
                     ],
                     "additionalProperties": false
                   }
@@ -8727,7 +8735,8 @@
                   "subscriptionId": "sub_1a2b3c4d",
                   "customerId": "user_123",
                   "credits": 500,
-                  "reason": "period_reset"
+                  "reason": "period_reset",
+                  "expiresAt": null
                 }
               }
             }
@@ -8752,7 +8761,7 @@
     "credits.purchased": {
       "post": {
         "summary": "credits.purchased",
-        "description": "Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.",
+        "description": "Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits survive period resets, unlike plan credits, and expire only when the plan sets a purchaseExpiry. Plan-included credit grants fire credits.granted instead.",
         "tags": [
           "Webhooks"
         ],
@@ -8812,6 +8821,13 @@
                       "credits": {
                         "type": "number",
                         "description": "The number of credits purchased."
+                      },
+                      "expiresAt": {
+                        "description": "When the purchased credits expire, in ISO 8601: the plan's purchaseExpiry months after the purchase, on the last day of the month when that month is shorter. Credits that paid an overage debt are not dated. Null when the plan sets no purchaseExpiry, so they never expire.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -8820,7 +8836,8 @@
                       "invoiceId",
                       "invoiceNumber",
                       "creditPackName",
-                      "credits"
+                      "credits",
+                      "expiresAt"
                     ],
                     "additionalProperties": false
                   }
@@ -8848,7 +8865,8 @@
                   "invoiceId": "inv_t1u2v3",
                   "invoiceNumber": "INV-0051",
                   "creditPackName": "Credit purchase",
-                  "credits": 500
+                  "credits": 500,
+                  "expiresAt": "2028-12-15T14:30:00.000Z"
                 }
               }
             }
@@ -9091,7 +9109,7 @@
     "credits.expired": {
       "post": {
         "summary": "credits.expired",
-        "description": "Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits never expire and are not affected.",
+        "description": "Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits are not affected: they expire only on their own date, with credits.purchase_expired.",
         "tags": [
           "Webhooks"
         ],
@@ -9191,6 +9209,106 @@
         }
       }
     },
+    "credits.purchase_expired": {
+      "post": {
+        "summary": "credits.purchase_expired",
+        "description": "Fired when purchased credits reach their expiry date on a plan with a purchaseExpiry: the credits left from each purchase or manual adjustment due that day are removed. Credits are spent from the purchase that expires soonest, so only what was not spent expires. Crossing a threshold also fires credits.low or credits.depleted, and an automatic top-up below its threshold buys credits.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "event": {
+                    "type": "string",
+                    "const": "credits.purchase_expired"
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "live",
+                      "sandbox"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "subscriptionId": {
+                        "type": "string",
+                        "description": "The subscription ID."
+                      },
+                      "customerId": {
+                        "type": "string",
+                        "description": "The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId."
+                      },
+                      "expiredCredits": {
+                        "type": "number",
+                        "description": "The purchased credits that expired."
+                      }
+                    },
+                    "required": [
+                      "subscriptionId",
+                      "customerId",
+                      "expiredCredits"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "event",
+                  "timestamp",
+                  "organizationId",
+                  "mode",
+                  "apiVersion",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "event": "credits.purchase_expired",
+                "timestamp": "2026-06-23T14:30:00.000Z",
+                "organizationId": "8f14e45f-ceea-4e7a-9c3d-1c2b3a4d5e6f",
+                "mode": "live",
+                "apiVersion": "2026-08-27",
+                "data": {
+                  "subscriptionId": "sub_1a2b3c4d",
+                  "customerId": "user_123",
+                  "expiredCredits": 300
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status code to acknowledge receipt of the event."
+          }
+        },
+        "x-mint": {
+          "href": "/webhooks/credits-purchase-expired",
+          "metadata": {
+            "playground": "none"
+          }
+        }
+      }
+    },
     "balance.granted": {
       "post": {
         "summary": "balance.granted",
@@ -9250,6 +9368,13 @@
                       "reason": {
                         "type": "string",
                         "description": "Why the balance was granted: period_reset or manual_adjustment."
+                      },
+                      "expiresAt": {
+                        "description": "When a manual adjustment expires, in ISO 8601: the plan's purchaseExpiry months after the adjustment, on the last day of the month when that month is shorter. Null for the plan balance, which follows the plan's reset, and when the plan sets no purchaseExpiry.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -9257,7 +9382,8 @@
                       "customerId",
                       "amount",
                       "currency",
-                      "reason"
+                      "reason",
+                      "expiresAt"
                     ],
                     "additionalProperties": false
                   }
@@ -9284,7 +9410,8 @@
                   "customerId": "user_123",
                   "amount": 100000,
                   "currency": "usd",
-                  "reason": "period_reset"
+                  "reason": "period_reset",
+                  "expiresAt": null
                 }
               }
             }
@@ -9309,7 +9436,7 @@
     "balance.topped_up": {
       "post": {
         "summary": "balance.topped_up",
-        "description": "Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends.",
+        "description": "Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends, or until its expiry date when the plan sets a purchaseExpiry.",
         "tags": [
           "Webhooks"
         ],
@@ -9369,6 +9496,13 @@
                       "currency": {
                         "type": "string",
                         "description": "The subscription currency."
+                      },
+                      "expiresAt": {
+                        "description": "When the loaded balance expires, in ISO 8601: the plan's purchaseExpiry months after the top-up, on the last day of the month when that month is shorter. The part that paid an overage debt is not dated. Null when the plan sets no purchaseExpiry, so it never expires.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
                       }
                     },
                     "required": [
@@ -9377,7 +9511,8 @@
                       "invoiceId",
                       "invoiceNumber",
                       "amount",
-                      "currency"
+                      "currency",
+                      "expiresAt"
                     ],
                     "additionalProperties": false
                   }
@@ -9405,7 +9540,8 @@
                   "invoiceId": "inv_t1u2v3",
                   "invoiceNumber": "INV-0051",
                   "amount": 500000,
-                  "currency": "usd"
+                  "currency": "usd",
+                  "expiresAt": "2027-12-15T14:30:00.000Z"
                 }
               }
             }
@@ -9654,7 +9790,7 @@
     "balance.expired": {
       "post": {
         "summary": "balance.expired",
-        "description": "Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance never expires and is not affected.",
+        "description": "Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance is not affected: it expires only on its own date, with balance.purchase_expired.",
         "tags": [
           "Webhooks"
         ],
@@ -9757,6 +9893,112 @@
             "playground": "none"
           },
           "content": "## When this fires\n\nAt the period reset, when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, the reset keeps it, up to the plan's `maxPlanBalance` when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance never expires and is not affected.\n\n`expiredAmount` is the discarded plan balance in rate scale (10000 = $1.00 of the subscription currency).\n\nUse it for end-of-period usage summaries."
+        }
+      }
+    },
+    "balance.purchase_expired": {
+      "post": {
+        "summary": "balance.purchase_expired",
+        "description": "Fired when loaded balance reaches its expiry date on a plan with a purchaseExpiry: what is left of each top-up or manual adjustment due that day is removed. Loaded balance is spent from the top-up that expires soonest, so only what was not spent expires. Crossing a threshold also fires balance.low or balance.depleted, and an automatic top-up below its threshold loads balance.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "event": {
+                    "type": "string",
+                    "const": "balance.purchase_expired"
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "live",
+                      "sandbox"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "subscriptionId": {
+                        "type": "string",
+                        "description": "The subscription ID."
+                      },
+                      "customerId": {
+                        "type": "string",
+                        "description": "The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId."
+                      },
+                      "expiredAmount": {
+                        "type": "number",
+                        "description": "The loaded balance that expired, in rate scale (10000 = 1.00 of the subscription currency)."
+                      },
+                      "currency": {
+                        "type": "string",
+                        "description": "The subscription currency."
+                      }
+                    },
+                    "required": [
+                      "subscriptionId",
+                      "customerId",
+                      "expiredAmount",
+                      "currency"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "event",
+                  "timestamp",
+                  "organizationId",
+                  "mode",
+                  "apiVersion",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "event": "balance.purchase_expired",
+                "timestamp": "2026-06-23T14:30:00.000Z",
+                "organizationId": "8f14e45f-ceea-4e7a-9c3d-1c2b3a4d5e6f",
+                "mode": "live",
+                "apiVersion": "2026-08-27",
+                "data": {
+                  "subscriptionId": "sub_1a2b3c4d",
+                  "customerId": "user_123",
+                  "expiredAmount": 150000,
+                  "currency": "usd"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status code to acknowledge receipt of the event."
+          }
+        },
+        "x-mint": {
+          "href": "/webhooks/balance-purchase-expired",
+          "metadata": {
+            "playground": "none"
+          }
         }
       }
     },

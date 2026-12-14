@@ -144,6 +144,13 @@ export interface UpdatePlanDraftParams {
     planBalanceLimitInterval?: "day" | "week" | null;
     blockOnExhaustion?: boolean;
     purchasesEnabled?: boolean;
+    /** Credits and balance plans. How long after each purchase, top-up or positive manual adjustment the purchased credits or loaded balance expire; null makes them never expire. Subscribers keep their version's term until moved, and existing purchases keep their dates. */
+    purchaseExpiry?: {
+      /** How many intervals after each purchase it expires, from 1 to 120 months. */
+      count: number;
+      /** The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day. */
+      interval: "month";
+    } | null;
     creditPurchaseUnitPrice?: number | null;
     creditPurchaseMinimum?: number | null;
     topUpMinimum?: number | null;
@@ -593,6 +600,13 @@ export interface UpdatePlanParams {
     /** The window length: `day` is 24 hours and `week` is 7 days, starting at the time of day of the subscription's billing anchor. */
     interval: "day" | "week";
   } | null;
+  /** Credits and balance plans. How long after each purchase, top-up or positive manual adjustment the purchased credits or loaded balance expire; null makes new purchases never expire. Changing it publishes a new version of the plan; each subscription stays on its version until moved, and existing purchases keep their dates. */
+  purchaseExpiry?: {
+    /** How many intervals after each purchase it expires, from 1 to 120 months. */
+    count: number;
+    /** The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day. */
+    interval: "month";
+  } | null;
   /** Credits and balance plans only. false lets usage continue past the plan and purchased amounts and bills the missing amount as overage at the next renewal; a credits plan bills it at the price per credit and needs one. Trials and free plans always stop, so free plans accept only true. Changing it publishes a new version of the plan; each subscription stays on its version until moved. */
   blockOnExhaustion?: boolean;
   /** Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan in a plan group; replaces the group's previous default plan. false unmarks it. */
@@ -702,6 +716,13 @@ export interface CreatePlanParams {
     amount: number;
     /** The window length: `day` is 24 hours and `week` is 7 days, starting at the time of day of the subscription's billing anchor. */
     interval: "day" | "week";
+  } | null;
+  /** Credits and balance plans. How long after each purchase, top-up or positive manual adjustment the purchased credits or loaded balance expire; omitted or null means they never expire. */
+  purchaseExpiry?: {
+    /** How many intervals after each purchase it expires, from 1 to 120 months. */
+    count: number;
+    /** The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day. */
+    interval: "month";
   } | null;
   planGroupId?: string;
   /** Make this plan the default plan of its plan group: customers created with that planGroupId start on it, and a paid plan of the group that ends (a cancellation from the API, dashboard or customer portal, a lost dispute, exhausted dunning or a card-less trial end) moves to it instead of canceling. Requires a free plan with a planGroupId; replaces the group's previous default plan. */

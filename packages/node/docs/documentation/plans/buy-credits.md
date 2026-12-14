@@ -3,7 +3,7 @@ title: Buy Credits
 description: Let customers buy any quantity of credits at the plan's price per credit, from the Customer Portal or the API, and top up credits automatically.
 ---
 
-Customers buy more credits when they run out of included plan credits, at the price per credit of their plan version. Only available for plans using the **Credits** [consumption model](/docs/consumption-models). Bought credits never expire and are spent after the plan credits.
+Customers buy more credits when they run out of included plan credits, at the price per credit of their plan version. Only available for plans using the **Credits** [consumption model](/docs/consumption-models). Bought credits are spent after the plan credits and never expire, unless the plan [sets an expiry](#expire-purchased-credits).
 
 ## Set the price per credit
 
@@ -109,6 +109,27 @@ While a credit purchase is still processing, auto top-up does not buy again. A t
 Auto top-up pauses after 3 consecutive failed top-ups, or after one whose charge couldn't be refunded. It resumes when the payment method changes, a credit purchase is paid, or you save it enabled again.
 
 Customers turn it on and edit it in the [Customer Portal](/docs/customer-portal) under **Auto top-up**. In the dashboard, it appears on the subscription detail.
+
+## Expire purchased credits
+
+By default, purchased credits never expire. To make them expire, open the plan's **Credit rules**, edit **Purchased credits**, turn on **Expire purchased credits** and set **Months after each purchase**, a whole number from 1 to 120. Like other plan terms, it goes into a draft until you [publish it](/docs/plan-versions#edit-in-the-dashboard). Through the API, send `rules.purchaseExpiry` in a draft; `null` removes it:
+
+```typescript
+await commet.plans.updateDraft({
+  id: 'pln_xxx',
+  draftId: 'plr_draft',
+  rules: {
+    purchaseExpiry: { count: 24, interval: 'month' },
+  },
+})
+```
+
+- Each purchase, automatic top-up and positive manual adjustment expires on its own date: the day its credits were added, plus the term. On a 1-month term, credits added on January 31 expire on the last day of February.
+- The term comes from the plan version the subscription followed when the purchase was made. Changing the term, or moving the subscription to another version or plan, keeps the dates already set; later purchases take the term of the version the subscription follows.
+- Usage spends plan credits first, then dated purchased credits from the soonest to expire, then purchased credits without a date. A negative manual adjustment takes only purchased credits, in the same order.
+- On its date, whatever is left of the purchase expires and [`credits.purchase_expired`](/docs/webhooks/credits-purchase-expired) fires with `expiredCredits`. When the expiry leaves the subscription low or out of credits, `credits.low` or `credits.depleted` and `customer.state_changed` fire, and [auto top-up](#top-up-credits-automatically) buys at once, as after usage.
+- [`credits.purchased`](/docs/webhooks/credits-purchased) and `credits.granted` carry the credits' `expiresAt`, and the subscription's `credits.nextExpiration` returns the credits that expire next with their date. The [Customer Portal](/docs/customer-portal) shows the term and the next expiry under the purchased credits.
+- In sandbox, advancing the [Test Clock](/docs/testing-sandbox#test-clock) past a date expires the purchase as in live.
 
 ## Credit packs
 

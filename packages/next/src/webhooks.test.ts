@@ -227,6 +227,10 @@ const webhookHandlerCases = [
     handlerName: "onCreditsExpired",
   },
   {
+    event: "credits.purchase_expired",
+    handlerName: "onCreditsPurchaseExpired",
+  },
+  {
     event: "balance.topped_up",
     handlerName: "onBalanceToppedUp",
   },
@@ -245,6 +249,10 @@ const webhookHandlerCases = [
   {
     event: "balance.expired",
     handlerName: "onBalanceExpired",
+  },
+  {
+    event: "balance.purchase_expired",
+    handlerName: "onBalancePurchaseExpired",
   },
   {
     event: "quota.threshold_reached",
@@ -421,9 +429,9 @@ describe("Webhooks", () => {
 
   describe("event routing", () => {
     it("should cover every typed webhook event and named handler", () => {
-      expect(webhookHandlerCases).toHaveLength(71);
+      expect(webhookHandlerCases).toHaveLength(73);
       expect(new Set(webhookHandlerCases.map(({ event }) => event)).size).toBe(
-        71,
+        73,
       );
       expect(webhookEventCoverage).toBe(true);
       expect(webhookHandlerCoverage).toBe(true);

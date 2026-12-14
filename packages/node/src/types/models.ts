@@ -919,7 +919,7 @@ export interface Plan {
   isFree: boolean;
   /** Credits and balance plans: true stops usage when the plan and purchased amounts run out; false lets usage continue and bills the missing amount as overage at the next renewal (credits at the price per credit). Trials and free plans always stop. */
   blockOnExhaustion: boolean | null;
-  /** Credits plans only; null for other consumption models. What happens to unused plan credits at each reset. Purchased credits never expire and never count toward maxPlanCredits. */
+  /** Credits plans only; null for other consumption models. What happens to unused plan credits at each reset. Purchased credits never count toward maxPlanCredits and expire only under purchaseExpiry. */
   unusedPlanCredits:
     | {
         type: "expire";
@@ -939,7 +939,7 @@ export interface Plan {
     /** The window length: `day` is 24 hours and `week` is 7 days, starting at the time of day of the subscription's billing anchor. */
     interval: "day" | "week";
   } | null;
-  /** Balance plans only; null for other consumption models. What happens to unused plan balance at each reset. Purchased balance never expires and never counts toward maxPlanBalance. */
+  /** Balance plans only; null for other consumption models. What happens to unused plan balance at each reset. Purchased balance never counts toward maxPlanBalance and expires only under purchaseExpiry. */
   unusedPlanBalance:
     | {
         type: "expire";
@@ -958,6 +958,13 @@ export interface Plan {
     amount: number;
     /** The window length: `day` is 24 hours and `week` is 7 days, starting at the time of day of the subscription's billing anchor. */
     interval: "day" | "week";
+  } | null;
+  /** Credits and balance plans. How long after each purchase the purchased credits or loaded balance expire; null means they never expire. */
+  purchaseExpiry: {
+    /** How many intervals after each purchase it expires, from 1 to 120 months. */
+    count: number;
+    /** The interval: `month`. A purchase made on a day the expiry month does not have expires on that month's last day. */
+    interval: "month";
   } | null;
   sortOrder: number;
   planGroupId: string | null;
@@ -2152,8 +2159,18 @@ export interface Subscription {
     /** Plan credits left. Kept for compatibility; equal to `plan`. Omitted when `unlimited` is true. */
     remaining?: number;
     included: number;
-    /** Purchased credits: purchases and manual adjustments. Spent after plan credits and kept until the subscription ends. */
+    /** Purchased credits: purchases and manual adjustments. Spent after plan credits, soonest-expiring first, and kept until the subscription ends or, when the plan sets a purchaseExpiry, until each purchase's own expiry date. */
     purchased: number;
+    /** The purchased credits that expire next and their date. null when no purchased credits have an expiry date. */
+    nextExpiration: {
+      /** What expires on that date: purchased credits, or balance in minor units of the subscription currency. */
+      amount: number;
+      /**
+       * When it expires: each purchase expires its plan's purchaseExpiry after it was credited.
+       * @format date-time
+       */
+      expiresAt: string;
+    } | null;
     /** Plan credits left this period. Spent first and replaced or rolled over at each reset; negative while overage is owed. Omitted when `unlimited` is true. */
     plan?: number;
     /** Credits available: `plan` plus `purchased`. Omitted when `unlimited` is true. */
@@ -2168,8 +2185,18 @@ export interface Subscription {
     currency: string;
     /** Plan balance left this period, in minor units. Spent first and replaced or rolled over at each reset; negative while overage is owed. Omitted when `unlimited` is true. */
     plan?: number;
-    /** Purchased balance in minor units: top-ups and manual adjustments. Spent after the plan balance and kept until the subscription ends. */
+    /** Purchased balance in minor units: top-ups and manual adjustments. Spent after the plan balance, soonest-expiring first, and kept until the subscription ends or, when the plan sets a purchaseExpiry, until each top-up's own expiry date. */
     purchased: number;
+    /** The purchased balance that expires next, in minor units, and its date. null when no purchased balance has an expiry date. */
+    nextExpiration: {
+      /** What expires on that date: purchased credits, or balance in minor units of the subscription currency. */
+      amount: number;
+      /**
+       * When it expires: each purchase expires its plan's purchaseExpiry after it was credited.
+       * @format date-time
+       */
+      expiresAt: string;
+    } | null;
     /** Balance available in minor units: `plan` plus `purchased`. Omitted when `unlimited` is true. */
     total?: number;
   } | null;

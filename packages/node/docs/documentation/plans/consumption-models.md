@@ -35,7 +35,7 @@ Customers receive credits with their subscription. Feature usage consumes credit
 
 > **Note**
 >
-> Plan credits expire at each reset unless the plan rolls them over. Purchased credits **never expire**.
+> Plan credits expire at each reset unless the plan rolls them over. Purchased credits never expire, unless the plan [sets an expiry](/docs/buy-credits#expire-purchased-credits) for them.
 
 ### Roll over unused plan credits
 
@@ -125,13 +125,13 @@ Set a margin percentage instead of a fixed price. Commet looks up the model's to
 
 ## Comparison
 
-| Aspect               | Metered                                                                                                         | Credits                                     | Balance                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
-| **When exceeded**    | Overage at period end                                                                                           | Blocked or buy credits                      | Overage at period end                         |
-| **Reset behavior**   | Usage resets to 0 each period                                                                                   | Plan credits reset or roll over each period | Plan balance resets or rolls over each period |
-| **Purchased extras** | N/A                                                                                                             | Credits persist forever                     | Top-ups are kept until the subscription ends  |
-| **Reset frequency**  | Weekly plans reset every 7 days. Monthly, quarterly, semiannual, yearly, one-time, and free plans reset monthly | Same                                        | Same                                          |
-| **Customer portal**  | View usage                                                                                                      | Buy credits, set auto top-up                | Add balance (top-up)                          |
+| Aspect               | Metered                                                                                                         | Credits                                                 | Balance                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **When exceeded**    | Overage at period end                                                                                           | Blocked or buy credits                                  | Overage at period end                                                              |
+| **Reset behavior**   | Usage resets to 0 each period                                                                                   | Plan credits reset or roll over each period             | Plan balance resets or rolls over each period                                      |
+| **Purchased extras** | N/A                                                                                                             | Credits persist, or expire N months after each purchase | Top-ups are kept until the subscription ends, or expire N months after each top-up |
+| **Reset frequency**  | Weekly plans reset every 7 days. Monthly, quarterly, semiannual, yearly, one-time, and free plans reset monthly | Same                                                    | Same                                                                               |
+| **Customer portal**  | View usage                                                                                                      | Buy credits, set auto top-up                            | Add balance (top-up)                                                               |
 
 ## Overage restrictions by plan type
 

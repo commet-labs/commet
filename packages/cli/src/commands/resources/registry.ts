@@ -2968,6 +2968,12 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "planBalanceLimit",
           },
           {
+            flag: "--purchase-expiry <json>",
+            description: "Credits and balance plans.",
+            parse: parseJson,
+            sdkKey: "purchaseExpiry",
+          },
+          {
             flag: "--block-on-exhaustion <boolean>",
             description: "Credits and balance plans only.",
             parse: parseBool,
@@ -3244,6 +3250,12 @@ export const resourceDefinitions: ResourceDef[] = [
             description: "Balance plans only.",
             parse: parseJson,
             sdkKey: "planBalanceLimit",
+          },
+          {
+            flag: "--purchase-expiry <json>",
+            description: "Credits and balance plans.",
+            parse: parseJson,
+            sdkKey: "purchaseExpiry",
           },
           {
             flag: "--plan-group-id <plan-group-id>",
