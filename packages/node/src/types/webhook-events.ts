@@ -66,11 +66,13 @@ export type WebhookEvent =
   | "credits.low"
   | "credits.depleted"
   | "credits.expired"
+  | "credits.purchase_expired"
   | "balance.granted"
   | "balance.topped_up"
   | "balance.low"
   | "balance.depleted"
   | "balance.expired"
+  | "balance.purchase_expired"
   | "quota.threshold_reached"
   | "quota.exceeded"
   | "seats.updated"
@@ -1538,9 +1540,11 @@ export interface CreditsGrantedData {
   credits: number;
   /** Why the credits were granted: period_reset or manual_adjustment. */
   reason: string;
+  /** When manually adjusted credits expire, in ISO 8601: the plan's purchaseExpiry months after the adjustment, on the last day of the month when that month is shorter. Null for plan credits, which follow the plan's reset, and when the plan sets no purchaseExpiry. */
+  expiresAt: string | null;
 }
 
-/** Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead. */
+/** Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits survive period resets, unlike plan credits, and expire only when the plan sets a purchaseExpiry. Plan-included credit grants fire credits.granted instead. */
 export interface CreditsPurchasedData {
   /** The subscription ID. */
   subscriptionId: string;
@@ -1554,6 +1558,8 @@ export interface CreditsPurchasedData {
   creditPackName: string;
   /** The number of credits purchased. */
   credits: number;
+  /** When the purchased credits expire, in ISO 8601: the plan's purchaseExpiry months after the purchase, on the last day of the month when that month is shorter. Credits that paid an overage debt are not dated. Null when the plan sets no purchaseExpiry, so they never expire. */
+  expiresAt: string | null;
 }
 
 /** Fired when a subscription's available credits (plan plus purchased) cross below 10% of their last refill: a period reset, a purchase or a manual adjustment. Emitted once per crossing, the same rule as balance.low. */
@@ -1580,13 +1586,23 @@ export interface CreditsDepletedData {
   remainingCredits: number;
 }
 
-/** Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits never expire and are not affected. */
+/** Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits are not affected: they expire only on their own date, with credits.purchase_expired. */
 export interface CreditsExpiredData {
   /** The subscription ID. */
   subscriptionId: string;
   /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
   customerId: string;
   /** The plan credits that were discarded. */
+  expiredCredits: number;
+}
+
+/** Fired when purchased credits reach their expiry date on a plan with a purchaseExpiry: the credits left from each purchase or manual adjustment due that day are removed. Credits are spent from the purchase that expires soonest, so only what was not spent expires. Crossing a threshold also fires credits.low or credits.depleted, and an automatic top-up below its threshold buys credits. */
+export interface CreditsPurchaseExpiredData {
+  /** The subscription ID. */
+  subscriptionId: string;
+  /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
+  customerId: string;
+  /** The purchased credits that expired. */
   expiredCredits: number;
 }
 
@@ -1602,9 +1618,11 @@ export interface BalanceGrantedData {
   currency: string;
   /** Why the balance was granted: period_reset or manual_adjustment. */
   reason: string;
+  /** When a manual adjustment expires, in ISO 8601: the plan's purchaseExpiry months after the adjustment, on the last day of the month when that month is shorter. Null for the plan balance, which follows the plan's reset, and when the plan sets no purchaseExpiry. */
+  expiresAt: string | null;
 }
 
-/** Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends. */
+/** Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends, or until its expiry date when the plan sets a purchaseExpiry. */
 export interface BalanceToppedUpData {
   /** The subscription ID. */
   subscriptionId: string;
@@ -1618,6 +1636,8 @@ export interface BalanceToppedUpData {
   amount: number;
   /** The subscription currency. */
   currency: string;
+  /** When the loaded balance expires, in ISO 8601: the plan's purchaseExpiry months after the top-up, on the last day of the month when that month is shorter. The part that paid an overage debt is not dated. Null when the plan sets no purchaseExpiry, so it never expires. */
+  expiresAt: string | null;
 }
 
 /** Fired when a subscription's prepaid balance crosses below 10% of its last refill (period reset, top-up, or manual adjustment). Emitted once per crossing. */
@@ -1646,13 +1666,25 @@ export interface BalanceDepletedData {
   currency: string;
 }
 
-/** Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance never expires and is not affected. */
+/** Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance is not affected: it expires only on its own date, with balance.purchase_expired. */
 export interface BalanceExpiredData {
   /** The subscription ID. */
   subscriptionId: string;
   /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
   customerId: string;
   /** The plan balance that was discarded, in rate scale (10000 = 1.00 of the subscription currency). */
+  expiredAmount: number;
+  /** The subscription currency. */
+  currency: string;
+}
+
+/** Fired when loaded balance reaches its expiry date on a plan with a purchaseExpiry: what is left of each top-up or manual adjustment due that day is removed. Loaded balance is spent from the top-up that expires soonest, so only what was not spent expires. Crossing a threshold also fires balance.low or balance.depleted, and an automatic top-up below its threshold loads balance. */
+export interface BalancePurchaseExpiredData {
+  /** The subscription ID. */
+  subscriptionId: string;
+  /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
+  customerId: string;
+  /** The loaded balance that expired, in rate scale (10000 = 1.00 of the subscription currency). */
   expiredAmount: number;
   /** The subscription currency. */
   currency: string;
@@ -1940,11 +1972,13 @@ export type WebhookEventPayload =
   | WebhookEventEnvelope<"credits.low", CreditsLowData>
   | WebhookEventEnvelope<"credits.depleted", CreditsDepletedData>
   | WebhookEventEnvelope<"credits.expired", CreditsExpiredData>
+  | WebhookEventEnvelope<"credits.purchase_expired", CreditsPurchaseExpiredData>
   | WebhookEventEnvelope<"balance.granted", BalanceGrantedData>
   | WebhookEventEnvelope<"balance.topped_up", BalanceToppedUpData>
   | WebhookEventEnvelope<"balance.low", BalanceLowData>
   | WebhookEventEnvelope<"balance.depleted", BalanceDepletedData>
   | WebhookEventEnvelope<"balance.expired", BalanceExpiredData>
+  | WebhookEventEnvelope<"balance.purchase_expired", BalancePurchaseExpiredData>
   | WebhookEventEnvelope<"quota.threshold_reached", QuotaThresholdReachedData>
   | WebhookEventEnvelope<"quota.exceeded", QuotaExceededData>
   | WebhookEventEnvelope<"seats.updated", SeatsUpdatedData>
@@ -2013,11 +2047,13 @@ export interface WebhookEventDataMap {
   "credits.low": CreditsLowData;
   "credits.depleted": CreditsDepletedData;
   "credits.expired": CreditsExpiredData;
+  "credits.purchase_expired": CreditsPurchaseExpiredData;
   "balance.granted": BalanceGrantedData;
   "balance.topped_up": BalanceToppedUpData;
   "balance.low": BalanceLowData;
   "balance.depleted": BalanceDepletedData;
   "balance.expired": BalanceExpiredData;
+  "balance.purchase_expired": BalancePurchaseExpiredData;
   "quota.threshold_reached": QuotaThresholdReachedData;
   "quota.exceeded": QuotaExceededData;
   "seats.updated": SeatsUpdatedData;

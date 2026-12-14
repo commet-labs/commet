@@ -782,10 +782,11 @@ Fired when non-purchase credits are granted to a subscription: plan-included cre
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `credits` (`number`, required) — The number of credits granted.
 - `reason` (`string`, required) — Why the credits were granted: period_reset or manual_adjustment.
+- `expiresAt` (`string | null`, required) — When manually adjusted credits expire, in ISO 8601: the plan's purchaseExpiry months after the adjustment, on the last day of the month when that month is shorter. Null for plan credits, which follow the plan's reset, and when the plan sets no purchaseExpiry.
 
 ## credits.purchased
 
-Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits never expire — unlike plan credits, they survive period resets. Plan-included credit grants fire credits.granted instead.
+Fired when a customer buys a chosen quantity of credits through the API, an automatic top-up, or the customer portal and the payment succeeds. Purchased credits survive period resets, unlike plan credits, and expire only when the plan sets a purchaseExpiry. Plan-included credit grants fire credits.granted instead.
 
 ### Data
 
@@ -795,6 +796,7 @@ Fired when a customer buys a chosen quantity of credits through the API, an auto
 - `invoiceNumber` (`string`, required) — The human-readable invoice number.
 - `creditPackName` (`string`, required) — Deprecated: always Credit purchase. Only a credit pack paid before credit packs were removed and confirmed after carries the pack's name.
 - `credits` (`number`, required) — The number of credits purchased.
+- `expiresAt` (`string | null`, required) — When the purchased credits expire, in ISO 8601: the plan's purchaseExpiry months after the purchase, on the last day of the month when that month is shorter. Credits that paid an overage debt are not dated. Null when the plan sets no purchaseExpiry, so they never expire.
 
 ## credits.low
 
@@ -820,13 +822,23 @@ Fired each time a subscription's available credits cross to zero or below. Usage
 
 ## credits.expired
 
-Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits never expire and are not affected.
+Fired at a reset when unused plan credits are discarded. On a plan whose unused plan credits expire, every unused plan credit expires at each reset. On a plan that rolls them over, a reset keeps them, up to the plan's maxPlanCredits when it has one, and only the excess expires. A change to another credits plan applies the new plan's terms the same way, and an immediate change also discards the credits the previous plan gave for the period it cuts short. Purchased credits are not affected: they expire only on their own date, with credits.purchase_expired.
 
 ### Data
 
 - `subscriptionId` (`string`, required) — The subscription ID.
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `expiredCredits` (`number`, required) — The plan credits that were discarded.
+
+## credits.purchase_expired
+
+Fired when purchased credits reach their expiry date on a plan with a purchaseExpiry: the credits left from each purchase or manual adjustment due that day are removed. Credits are spent from the purchase that expires soonest, so only what was not spent expires. Crossing a threshold also fires credits.low or credits.depleted, and an automatic top-up below its threshold buys credits.
+
+### Data
+
+- `subscriptionId` (`string`, required) — The subscription ID.
+- `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
+- `expiredCredits` (`number`, required) — The purchased credits that expired.
 
 ## balance.granted
 
@@ -839,10 +851,11 @@ Fired when non-purchase balance is granted to a subscription: the plan balance a
 - `amount` (`number`, required) — The balance granted in rate scale (10000 = 1.00 of the subscription currency).
 - `currency` (`string`, required) — The subscription currency.
 - `reason` (`string`, required) — Why the balance was granted: period_reset or manual_adjustment.
+- `expiresAt` (`string | null`, required) — When a manual adjustment expires, in ISO 8601: the plan's purchaseExpiry months after the adjustment, on the last day of the month when that month is shorter. Null for the plan balance, which follows the plan's reset, and when the plan sets no purchaseExpiry.
 
 ## balance.topped_up
 
-Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends.
+Fired when a balance top-up succeeds: through the API, an automatic top-up or the customer portal. The amount goes to the purchased balance, which is spent after the plan balance and kept until the subscription ends, or until its expiry date when the plan sets a purchaseExpiry.
 
 ### Data
 
@@ -852,6 +865,7 @@ Fired when a balance top-up succeeds: through the API, an automatic top-up or th
 - `invoiceNumber` (`string`, required) — The human-readable invoice number.
 - `amount` (`number`, required) — The topped-up value in rate scale (10000 = $1.00 of the subscription currency).
 - `currency` (`string`, required) — The subscription currency.
+- `expiresAt` (`string | null`, required) — When the loaded balance expires, in ISO 8601: the plan's purchaseExpiry months after the top-up, on the last day of the month when that month is shorter. The part that paid an overage debt is not dated. Null when the plan sets no purchaseExpiry, so it never expires.
 
 ## balance.low
 
@@ -878,13 +892,24 @@ Fired when a subscription's prepaid balance crosses to zero or below. With block
 
 ## balance.expired
 
-Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance never expires and is not affected.
+Fired at a reset when unused plan balance is discarded. On a plan whose unused plan balance expires, all of it expires at each reset. On a plan that rolls it over, a reset keeps it, up to the plan's maxPlanBalance when it has one, and only the excess expires. An overage debt invoiced at the renewal counts as nothing left over. Purchased balance is not affected: it expires only on its own date, with balance.purchase_expired.
 
 ### Data
 
 - `subscriptionId` (`string`, required) — The subscription ID.
 - `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
 - `expiredAmount` (`number`, required) — The plan balance that was discarded, in rate scale (10000 = 1.00 of the subscription currency).
+- `currency` (`string`, required) — The subscription currency.
+
+## balance.purchase_expired
+
+Fired when loaded balance reaches its expiry date on a plan with a purchaseExpiry: what is left of each top-up or manual adjustment due that day is removed. Loaded balance is spent from the top-up that expires soonest, so only what was not spent expires. Crossing a threshold also fires balance.low or balance.depleted, and an automatic top-up below its threshold loads balance.
+
+### Data
+
+- `subscriptionId` (`string`, required) — The subscription ID.
+- `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
+- `expiredAmount` (`number`, required) — The loaded balance that expired, in rate scale (10000 = 1.00 of the subscription currency).
 - `currency` (`string`, required) — The subscription currency.
 
 ## quota.threshold_reached

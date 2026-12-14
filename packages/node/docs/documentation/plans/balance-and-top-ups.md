@@ -9,7 +9,7 @@ The Balance consumption model gives a subscription a monetary allowance. Billabl
 
 In **Plans**, choose **Balance**, set the amount included at each reset, and add billable features. Use [AI Token Billing](/docs/ai-token-billing) when model token cost and margin determine the charge.
 
-Plan balance resets monthly for monthly, quarterly, semiannual, yearly, free, and one-time plans. Weekly plans reset every seven days. A reset only touches the plan balance: purchased top-ups go to a separate purchased balance, which is spent after the plan balance and kept until the subscription ends.
+Plan balance resets monthly for monthly, quarterly, semiannual, yearly, free, and one-time plans. Weekly plans reset every seven days. A reset only touches the plan balance: purchased top-ups go to a separate purchased balance, which is spent after the plan balance and kept until the subscription ends, unless the plan [sets an expiry](#expire-purchased-balance).
 
 By default, unused plan balance expires at each reset. Like a [credits plan](/docs/consumption-models#roll-over-unused-plan-credits), a balance plan can roll it over up to a cap with `unusedPlanBalance`, cap spending per day or week with `planBalanceLimit`, make the plan balance unlimited with `unlimitedPlanBalance`, or bill usage past the balance as overage with `blockOnExhaustion: false`. Automatic top-ups are set per subscription with `subscriptions.updateAutoTopUp`.
 
@@ -193,6 +193,17 @@ await commet.plans.updateDraft({
   },
 })
 ```
+
+## Expire purchased balance
+
+By default, purchased balance never expires. To make it expire, open the plan's **Balance rules**, edit **Purchased balance**, turn on **Expire purchased balance** and set **Months after each top-up**, a whole number from 1 to 120. It goes into a draft until you [publish it](/docs/plan-versions#edit-in-the-dashboard). Through the API, send `rules.purchaseExpiry` in a draft, as `{ count: 12, interval: 'month' }`; `null` removes it.
+
+- Each top-up, automatic top-up and positive adjustment expires on its own date: the day its balance was added, plus the term, or the last day of the month when that month is shorter.
+- The term comes from the plan version the subscription followed when the top-up was made. Changing the term, or moving the subscription to another version or plan, keeps the dates already set.
+- The part of a top-up that pays overage the subscription owes does not expire. A customer who owes $5 and tops up $20 has $15 that expires.
+- Usage spends the plan balance first, then dated purchased balance from the soonest to expire, then purchased balance without a date. A negative adjustment takes only purchased balance, in the same order.
+- On its date, whatever is left of the top-up expires and [`balance.purchase_expired`](/docs/webhooks/balance-purchase-expired) fires with `expiredAmount` and `currency`. When the expiry leaves the subscription low or out of balance, `balance.low` or `balance.depleted` and `customer.state_changed` fire, and an automatic top-up buys at once, as after usage.
+- [`balance.topped_up`](/docs/webhooks/balance-topped-up) and `balance.granted` carry the balance's `expiresAt`, and the subscription's `balance.nextExpiration` returns the amount that expires next with its date. The [Customer Portal](/docs/customer-portal) shows the term and the next expiry under the purchased balance.
 
 ## Enforce before spending
 
