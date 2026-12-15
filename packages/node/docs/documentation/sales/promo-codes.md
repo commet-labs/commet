@@ -95,7 +95,7 @@ A rejected code returns `400 validation_error` with `param: "promoCode"` and the
 - `billing_interval_not_eligible`: the code, or its Offer, is limited to another billing interval.
 - `intro_offer_active`: an Introductory Offer applies.
 
-Checkout also rejects a positive total below the currency's minimum charge.
+Checkout also rejects a positive total below the minimum charge of the payment provider that charges it.
 
 ## Codes managed by an integration
 

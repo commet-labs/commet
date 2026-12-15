@@ -1,6 +1,6 @@
 # market_not_found
 
-The requested market does not exist in this organization.
+Markets are deprecated. Looking up a market always returns this error.
 
 - **Error type:** `not_found_error`
 - **`code`:** `market_not_found`
@@ -9,13 +9,13 @@ The requested market does not exist in this organization.
 
 ## What to do
 
-Verify the market ID and organization.
+Use the country prices of a plan version.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 
 ## Retry behavior
 
-Retry only with an existing market.
+Do not retry.
 
 ## Correlate the request
 

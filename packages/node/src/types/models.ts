@@ -1006,11 +1006,11 @@ export interface Plan {
     includedCredits: number | null;
     /** Automatic introductory offer for this price. Pass a Promotional Offer ID when creating a subscription to override it. */
     offerId: string | null;
-    /** Public base price ID for a market price variant, or null for a base price. */
+    /** Deprecated. Always null. */
     inheritsFromPriceId: string | null;
     /** Application metadata. Variant display names may use metadata.name. */
     metadata: Record<string, unknown>;
-    /** Country-market overrides. An empty array means currency pricing and then the global USD price remain the fallback. */
+    /** Deprecated. Always empty. */
     marketPrices: Array<{
       /** Public pricing market group ID. */
       marketGroupId: string;
@@ -1571,11 +1571,11 @@ export interface PlanPrice {
   includedCredits: number | null;
   /** Automatic introductory offer for this price. */
   offerId: string | null;
-  /** Public base price ID for a market price variant, or null for a base price. */
+  /** Deprecated. Always null. */
   inheritsFromPriceId: string | null;
   /** Application metadata. Variant display names may use metadata.name. */
   metadata: Record<string, unknown>;
-  /** Country-market overrides. Variants inherit their base price for every market not listed. */
+  /** Deprecated. Always empty. */
   marketPrices: Array<{
     /** Public pricing market group ID. */
     marketGroupId: string;

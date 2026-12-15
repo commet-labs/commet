@@ -57,7 +57,6 @@ export type {
   UpdateInvoiceStatusParams,
 } from "./resources/invoices";
 export type {
-  CreateMarketParams,
   DeleteMarketParams,
   GetMarketParams,
   UpdateMarketParams,

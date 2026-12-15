@@ -10,7 +10,7 @@ That placement adds two behaviors:
 - Commet selects the Offer automatically when no explicit override is supplied.
 - Commet checks introductory eligibility before applying it.
 
-Selectable price variants inherit the introductory placement from their base price. One-time prices can't have an Introductory Offer.
+One-time prices can't have an Introductory Offer.
 
 ## Compatible phases
 

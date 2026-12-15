@@ -9,7 +9,7 @@ Those layers change at different times. Commet separates catalog changes, subscr
 
 | Layer        | Source of truth                                                        | Typical question                                |
 | ------------ | ---------------------------------------------------------------------- | ----------------------------------------------- |
-| Catalog      | Plans, prices, features, Offers, and Markets                           | What can a new customer buy?                    |
+| Catalog      | Plans, prices, features, and Offers                                    | What can a new customer buy?                    |
 | Subscription | Selected plan, plan version, price, accepted Offer, period, and status | What did this customer accept?                  |
 | Consumption  | Usage, seats, quota, credits, or balance                               | What did the customer use?                      |
 | Invoice      | Line items, tax, credits, and amount due                               | What does the customer owe?                     |
@@ -23,7 +23,6 @@ Those layers change at different times. Commet separates catalog changes, subscr
 | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Change prices, features, included amounts, or credit and balance rules | Publishes a new [plan version](/docs/plan-versions). Existing subscribers keep their version, also at renewal, until you move them |
 | Move subscribers to a newer version                                    | At their next renewal, or now: features and limits change today and the price from the next renewal                                |
-| Change a Market price                                                  | Subscribers who pay it get the new value at their next renewal                                                                     |
 | Hide or soft-delete a plan                                             | Existing subscriptions keep it; new selection is blocked                                                                           |
 | Archive a price                                                        | New selection is blocked; subscriptions already bound to it continue                                                               |
 | Change a free plan's included balance/credits                          | Publishes a new version. Moved customers get it from their next monthly reset                                                      |
@@ -54,7 +53,6 @@ Those layers change at different times. Commet separates catalog changes, subscr
 
 - Interval direction determines timing first. When the interval is unchanged, the plan group's order defines upgrade and downgrade direction, not the amount. Paid-to-free changes are always scheduled.
 - Each subscription is pinned to one plan version. Renewal reads that version's prices, features, and rules, and only a move changes it.
-- Market prices are not versioned. Renewal reads the current value of the Market price a subscription pays.
 - Accepted Offer phases and published plan versions are immutable.
 - Recovery retries the same outstanding invoice instead of creating a new sale.
 

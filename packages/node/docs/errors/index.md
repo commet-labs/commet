@@ -37,7 +37,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`included_limit_reached`](./included_limit_reached.md) — The requested usage exceeds the plan's included usage limit.
 - [`plan_credit_limit_reached`](./plan_credit_limit_reached.md) — The usage event would spend more plan credits than the plan's credit limit allows in the current day or week, and purchased credits do not cover the rest.
 - [`plan_balance_limit_reached`](./plan_balance_limit_reached.md) — The usage event would spend more plan balance than the plan's balance limit allows in the current day or week, and purchased balance does not cover the rest.
-- [`missing_regional_price`](./missing_regional_price.md) — The plan, or the plan version a subscription is moving to, has no price for the subscription's currency or resolved market. A version move keeps the subscription's currency unless it asks to charge it in USD from its renewal; asking for another currency, or for USD when the version still sells what the subscription pays, is refused with this code, and what keeps a subscription in its currency has its own currency_held_by code.
+- [`missing_regional_price`](./missing_regional_price.md) — The plan, or the plan version a subscription is moving to, has no price for the subscription's currency or resolved country. A version move keeps the subscription's currency unless it asks to charge it in USD from its renewal; asking for another currency, or for USD when the version still sells what the subscription pays, is refused with this code, and what keeps a subscription in its currency has its own currency_held_by code.
 - [`currency_held_by_payment_method`](./currency_held_by_payment_method.md) — The subscription pays through a provider that cannot charge it in USD (dLocal: Mercado Pago, Pix, OXXO or a card), so a version move cannot charge it in USD.
 - [`currency_held_by_customer_credit`](./currency_held_by_customer_credit.md) — The customer holds credit in the currency the subscription pays, which applies only to invoices in that currency, so a version move cannot charge it in USD.
 - [`currency_held_by_balance_plan`](./currency_held_by_balance_plan.md) — The subscription is on a balance plan, and its balance is in the currency it pays, so a version move cannot charge it in USD.
@@ -93,10 +93,10 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`price_not_found`](./price_not_found.md) — The requested price does not exist on the selected plan or no price matches the operation.
 - [`price_in_use`](./price_in_use.md) — The price cannot be removed or changed while it is in use.
 - [`managed_by_integration`](./managed_by_integration.md) — The record is managed by an integration (its managedBy field), so its terms change only in that integration.
-- [`market_not_found`](./market_not_found.md) — The requested market does not exist in this organization.
-- [`market_in_use`](./market_in_use.md) — The market cannot be deleted while a price or subscription uses it.
-- [`market_group_not_found`](./market_group_not_found.md) — The requested market group does not exist in this organization.
-- [`market_group_in_use`](./market_group_in_use.md) — The market group cannot be deleted while a price or subscription uses it.
+- [`market_not_found`](./market_not_found.md) — Markets are deprecated. Looking up a market always returns this error.
+- [`market_in_use`](./market_in_use.md) — This error applied to a market referenced by prices or subscriptions before Markets were retired.
+- [`market_group_not_found`](./market_group_not_found.md) — Markets are deprecated. Looking up a market group always returns this error.
+- [`market_group_in_use`](./market_group_in_use.md) — This error applied to a market group referenced by prices or subscriptions before Markets were retired.
 - [`endpoint_not_available`](./endpoint_not_available.md) — This endpoint is not available in the resolved API version.
 - [`endpoint_deprecated`](./endpoint_deprecated.md) — The endpoint has been retired and returns HTTP 410 Gone.
 - [`organization_already_claimed`](./organization_already_claimed.md) — The organization has already completed its claim flow.

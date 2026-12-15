@@ -1096,7 +1096,7 @@ export const resourceDefinitions: ResourceDef[] = [
     actions: {
       get: {
         method: "get",
-        description: "Get one reusable market.",
+        description: "Deprecated.",
         hasParams: true,
         params: [
           {
@@ -1109,7 +1109,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       update: {
         method: "update",
-        description: "Replace the name, countries, and metadata of a market.",
+        description: "Deprecated.",
         hasParams: true,
         params: [
           {
@@ -1117,25 +1117,6 @@ export const resourceDefinitions: ResourceDef[] = [
             description: "Id",
             required: true,
             sdkKey: "id",
-          },
-          {
-            flag: "--name <name>",
-            description: "Name",
-            required: true,
-            sdkKey: "name",
-          },
-          {
-            flag: "--country-codes <json>",
-            description: "Country codes",
-            required: true,
-            parse: parseJson,
-            sdkKey: "countryCodes",
-          },
-          {
-            flag: "--metadata <json>",
-            description: "Metadata",
-            parse: parseJson,
-            sdkKey: "metadata",
           },
           {
             flag: "--idempotency-key <key>",
@@ -1148,7 +1129,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       delete: {
         method: "delete",
-        description: "Delete an unused market.",
+        description: "Deprecated.",
         hasParams: true,
         params: [
           {
@@ -1161,36 +1142,15 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       list: {
         method: "list",
-        description:
-          "List reusable country groups that resolve market-specific prices independently from currency.",
+        description: "Deprecated.",
         hasParams: false,
         params: [],
       },
       create: {
         method: "create",
-        description:
-          "Create a reusable market without attaching it to a plan or price.",
-        hasParams: true,
+        description: "Deprecated.",
+        hasParams: false,
         params: [
-          {
-            flag: "--name <name>",
-            description: "Name",
-            required: true,
-            sdkKey: "name",
-          },
-          {
-            flag: "--country-codes <json>",
-            description: "Country codes",
-            required: true,
-            parse: parseJson,
-            sdkKey: "countryCodes",
-          },
-          {
-            flag: "--metadata <json>",
-            description: "Metadata",
-            parse: parseJson,
-            sdkKey: "metadata",
-          },
           {
             flag: "--idempotency-key <key>",
             description:
@@ -2667,7 +2627,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       "update-price": {
         method: "updatePrice",
-        description: "Update a base price or market price variant.",
+        description: "Update a plan price.",
         hasParams: true,
         params: [
           {
@@ -2728,7 +2688,7 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--market-prices <json>",
-            description: "Market prices",
+            description: "Deprecated.",
             parse: parseJson,
             sdkKey: "marketPrices",
           },
@@ -2762,7 +2722,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       "add-price": {
         method: "addPrice",
-        description: "Add a base price or a selectable market price variant.",
+        description: "Add a price for a billing interval.",
         hasParams: true,
         params: [
           {
@@ -2822,14 +2782,13 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--market-prices <json>",
-            description: "Market price overrides.",
+            description: "Deprecated.",
             parse: parseJson,
             sdkKey: "marketPrices",
           },
           {
             flag: "--inherits-from-price-id <inherits-from-price-id>",
-            description:
-              "Makes the price a selectable market price variant of this base price.",
+            description: "Deprecated.",
             sdkKey: "inheritsFromPriceId",
           },
           {

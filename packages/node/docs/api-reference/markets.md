@@ -8,7 +8,7 @@ API version: `2026-08-27`
 
 `GET /markets/{id}` · operation `get-market`
 
-Get one reusable market.
+Deprecated. Markets are no longer available. Always returns 404.
 
 ### Parameters
 
@@ -24,14 +24,11 @@ Get one reusable market.
 
 `PATCH /markets/{id}` · operation `update-market`
 
-Replace the name, countries, and metadata of a market.
+Deprecated. Markets are no longer available. Always returns 410 without changing anything.
 
 ### Parameters
 
 - `id` (`string`, required)
-- `name` (`string`, required)
-- `countryCodes` (`Array<string>`, required)
-- `metadata` (`Record<string, unknown>`, optional)
 
 ### Request options
 
@@ -39,7 +36,7 @@ Replace the name, countries, and metadata of a market.
 
 ### Returns
 
-`Market`
+`void`
 
 ## delete
 
@@ -47,7 +44,7 @@ Replace the name, countries, and metadata of a market.
 
 `DELETE /markets/{id}` · operation `delete-market`
 
-Delete an unused market. Markets referenced by prices or subscriptions cannot be deleted.
+Deprecated. Markets are no longer available. Always returns 410 without changing anything.
 
 ### Parameters
 
@@ -55,7 +52,7 @@ Delete an unused market. Markets referenced by prices or subscriptions cannot be
 
 ### Returns
 
-`DeletedObject`
+`void`
 
 ## list
 
@@ -63,7 +60,7 @@ Delete an unused market. Markets referenced by prices or subscriptions cannot be
 
 `GET /markets` · operation `list-markets`
 
-List reusable country groups that resolve market-specific prices independently from currency.
+Deprecated. Markets are no longer available. Always returns an empty list.
 
 ### Returns
 
@@ -71,17 +68,11 @@ List reusable country groups that resolve market-specific prices independently f
 
 ## create
 
-`commet.markets.create(params, options?)`
+`commet.markets.create(options?)`
 
 `POST /markets` · operation `create-market`
 
-Create a reusable market without attaching it to a plan or price. Countries can belong to only one active market.
-
-### Parameters
-
-- `name` (`string`, required)
-- `countryCodes` (`Array<string>`, required)
-- `metadata` (`Record<string, unknown>`, optional)
+Deprecated. Markets are no longer available. Always returns 410 without changing anything.
 
 ### Request options
 
@@ -89,4 +80,4 @@ Create a reusable market without attaching it to a plan or price. Countries can 
 
 ### Returns
 
-`Market`
+`void`

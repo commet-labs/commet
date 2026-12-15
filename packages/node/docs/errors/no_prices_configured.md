@@ -9,7 +9,7 @@ The selected plan has no price available for the request.
 
 ## What to do
 
-Configure a plan price that matches the requested currency, market, and billing context.
+Configure a plan price that matches the requested currency, country, and billing context.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 
