@@ -432,6 +432,7 @@ export interface UpdatePlanPriceParams {
   includedCredits?: number | null;
   /** Metadata keys to merge into the existing price metadata. */
   metadata?: Record<string, unknown>;
+  /** Deprecated. Only an empty list is accepted. */
   marketPrices?: Array<{
     marketGroupId: string;
     currency:
@@ -487,7 +488,7 @@ export interface AddPlanPriceParams {
   includedBalance?: number | null;
   /** Only on a credits plan. Cannot be combined with `inheritsFromPriceId`. */
   includedCredits?: number | null;
-  /** Market price overrides. Optional on a base price, where currency pricing remains the fallback elsewhere. Required when `inheritsFromPriceId` is sent. */
+  /** Deprecated. Market prices are no longer accepted. Required when `inheritsFromPriceId` is sent. */
   marketPrices?: Array<{
     /** Public ID of a reusable pricing market group. */
     marketGroupId: string;
@@ -517,7 +518,7 @@ export interface AddPlanPriceParams {
     /** Market price in the currency's minor unit. */
     price: number;
   }>;
-  /** Makes the price a selectable market price variant of this base price. It inherits the base terms and must override at least one market already configured on the base price. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`. */
+  /** Deprecated. Price variants are no longer accepted. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`. */
   inheritsFromPriceId?: string;
 }
 
@@ -1050,7 +1051,7 @@ export class PlansResource {
     );
   }
 
-  /** Update a base price or market price variant. Removing a base market override is rejected while a variant depends on it. Offer terms are managed through Offers. */
+  /** Update a plan price. Offer terms are managed through Offers. */
   async updatePrice(
     params: UpdatePlanPriceParams,
     options?: RequestOptions,
@@ -1076,7 +1077,7 @@ export class PlansResource {
     );
   }
 
-  /** Add a base price or a selectable market price variant. Variants inherit their base price outside the markets they override. Configure introductory and promotional benefits through Offers. */
+  /** Add a price for a billing interval. Configure introductory and promotional benefits through Offers. */
   async addPrice(
     params: AddPlanPriceParams,
     options?: RequestOptions,

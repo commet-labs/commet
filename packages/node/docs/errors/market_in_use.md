@@ -1,6 +1,6 @@
 # market_in_use
 
-The market cannot be deleted while a price or subscription uses it.
+This error applied to a market referenced by prices or subscriptions before Markets were retired.
 
 - **Error type:** `conflict_error`
 - **`code`:** `market_in_use`
@@ -9,13 +9,13 @@ The market cannot be deleted while a price or subscription uses it.
 
 ## What to do
 
-Remove or migrate the market's dependent prices and subscriptions.
+Remove the market deletion request.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 
 ## Retry behavior
 
-Retry after the market is no longer referenced.
+Do not retry.
 
 ## Correlate the request
 

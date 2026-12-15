@@ -1,6 +1,6 @@
 # market_group_in_use
 
-The market group cannot be deleted while a price or subscription uses it.
+This error applied to a market group referenced by prices or subscriptions before Markets were retired.
 
 - **Error type:** `conflict_error`
 - **`code`:** `market_group_in_use`
@@ -9,13 +9,13 @@ The market group cannot be deleted while a price or subscription uses it.
 
 ## What to do
 
-Remove or migrate the market group's dependent prices and subscriptions.
+Remove the market group deletion request.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 
 ## Retry behavior
 
-Retry after the market group is no longer referenced.
+Do not retry.
 
 ## Correlate the request
 

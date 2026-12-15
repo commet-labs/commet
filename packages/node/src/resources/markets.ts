@@ -1,5 +1,5 @@
 import type { RequestOptions } from "../types/common";
-import type { DeletedObject, Market } from "../types/models";
+import type { Market } from "../types/models";
 import type { CommetHTTPClient } from "../utils/http";
 
 export interface GetMarketParams {
@@ -8,25 +8,19 @@ export interface GetMarketParams {
 
 export interface UpdateMarketParams {
   id: string;
-  name: string;
-  countryCodes: Array<string>;
-  metadata?: Record<string, unknown>;
 }
 
 export interface DeleteMarketParams {
   id: string;
 }
 
-export interface CreateMarketParams {
-  name: string;
-  countryCodes: Array<string>;
-  metadata?: Record<string, unknown>;
-}
-
 export class MarketsResource {
   constructor(private httpClient: CommetHTTPClient) {}
 
-  /** Get one reusable market. */
+  /**
+   * Deprecated. Markets are no longer available. Always returns 404.
+   * @deprecated
+   */
   async get(
     params: GetMarketParams,
     options?: RequestOptions,
@@ -35,25 +29,34 @@ export class MarketsResource {
     return this.httpClient.get(`/markets/${id}`, undefined, options);
   }
 
-  /** Replace the name, countries, and metadata of a market. */
+  /**
+   * Deprecated. Markets are no longer available. Always returns 410 without changing anything.
+   * @deprecated
+   */
   async update(
     params: UpdateMarketParams,
     options?: RequestOptions,
-  ): Promise<Market> {
-    const { id, ...rest } = params;
-    return this.httpClient.patch(`/markets/${id}`, rest, options);
+  ): Promise<void> {
+    const { id } = params;
+    return this.httpClient.patch(`/markets/${id}`, {}, options);
   }
 
-  /** Delete an unused market. Markets referenced by prices or subscriptions cannot be deleted. */
+  /**
+   * Deprecated. Markets are no longer available. Always returns 410 without changing anything.
+   * @deprecated
+   */
   async delete(
     params: DeleteMarketParams,
     options?: RequestOptions,
-  ): Promise<DeletedObject> {
+  ): Promise<void> {
     const { id } = params;
     return this.httpClient.delete(`/markets/${id}`, undefined, options);
   }
 
-  /** List reusable country groups that resolve market-specific prices independently from currency. */
+  /**
+   * Deprecated. Markets are no longer available. Always returns an empty list.
+   * @deprecated
+   */
   async list(): Promise<{
     object: "list";
     data: Array<Market>;
@@ -63,11 +66,11 @@ export class MarketsResource {
     return this.httpClient.get("/markets");
   }
 
-  /** Create a reusable market without attaching it to a plan or price. Countries can belong to only one active market. */
-  async create(
-    params: CreateMarketParams,
-    options?: RequestOptions,
-  ): Promise<Market> {
-    return this.httpClient.post("/markets", params, options);
+  /**
+   * Deprecated. Markets are no longer available. Always returns 410 without changing anything.
+   * @deprecated
+   */
+  async create(options?: RequestOptions): Promise<void> {
+    return this.httpClient.post("/markets", {}, options);
   }
 }

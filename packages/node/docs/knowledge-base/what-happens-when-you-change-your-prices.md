@@ -1,13 +1,13 @@
 ---
 title: Pricing Changes
-description: New customers pay a new price at once; existing subscribers keep the prices of their plan version until you move them, except Market prices.
+description: New customers pay a new price at once. Existing subscribers keep the prices of their plan version until you move them.
 ---
 
 When you change a price, Commet publishes a new [version](/docs/plan-versions) of the plan. **New customers pay the new price immediately.** **Existing subscribers keep the prices of their version**, also at renewal, whether you raise or lower them, until you move them to the new version.
 
-The rule is the same for every price of the plan: base and variant prices, overage, seats, quota, the add-ons it sells, and the price per credit. The exception is a [Market](/docs/regional-prices#create-a-market) price, which is not versioned.
+This applies to prices by billing interval, overages, seats, quotas, add-ons, and the price per credit.
 
-## Base and Variant Prices
+## Prices by billing interval
 
 The subscription keeps the selected price ID and reads its amount from the subscription's plan version.
 
@@ -47,10 +47,6 @@ You lower the extra seat price from $35/seat to $25/seat.
 A new customer → $25 per extra seat
 An existing customer → $35 per extra seat until you move them
 ```
-
-## Market Prices
-
-Market prices apply to every version. When you edit a Market price, new customers get it at once, and subscribers who pay it get it at their next renewal, whether you raise or lower it. A move to another version keeps a subscriber's Market price.
 
 ## Unpaid Checkouts and Reactivations
 

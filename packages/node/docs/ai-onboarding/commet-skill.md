@@ -35,7 +35,7 @@ npx skills add commet-labs/skills --skill migrate-commet-v8-to-v9
 | `commet-webhooks`         | Webhook workflow — contract discovery, verification, idempotency, and handling                                 |
 | `ai-billing`              | AI usage billing — measurement, configuration, idempotency, and verification                                   |
 | `migrate-commet-v7-to-v8` | Repository-aware migration from SDK v7 to the direct-response v8 contract                                      |
-| `migrate-commet-v8-to-v9` | Repository-aware migration to independent Offers and top-level Markets                                         |
+| `migrate-commet-v8-to-v9` | Repository-aware migration to independent Offers                                                               |
 
 ## Standalone skills
 

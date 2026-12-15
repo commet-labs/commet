@@ -9,16 +9,16 @@ Editing a plan publishes a new version and moves nobody. Existing subscribers ke
 
 ## What a version holds
 
-| Versioned                                                                            | Not versioned                                          |
-| ------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| Prices per billing interval, trial days, and the interval shown first                | Name and description                                   |
-| The Introductory Offer of each price                                                 | Visibility                                             |
-| Features, included amounts, overage prices, and limits                               | [Market](/docs/regional-prices#create-a-market) prices |
-| Credit and balance rules: carry-over, spending limits, credit purchases, and top-ups |                                                        |
-| The add-ons the plan sells, with their prices                                        |                                                        |
-| Countries with their currency and prices                                             |                                                        |
+| Versioned                                                                            | Not versioned        |
+| ------------------------------------------------------------------------------------ | -------------------- |
+| Prices per billing interval, trial days, and the interval shown first                | Name and description |
+| The Introductory Offer of each price                                                 | Visibility           |
+| Features, included amounts, overage prices, and limits                               |                      |
+| Credit and balance rules: carry-over, spending limits, credit purchases, and top-ups |                      |
+| The add-ons the plan sells, with their prices                                        |                      |
+| Countries with their currency and prices                                             |                      |
 
-**Edit details** changes the name, description, and visibility at once, for everyone. Market prices apply to every version: an edit to a Market price reaches the subscribers who pay it at their next renewal.
+**Edit details** changes the name, description, and visibility at once, for everyone.
 
 The plan's versions are numbered 1, 2, 3. An experiment's own versions carry its code, such as `price-test 2`.
 
@@ -126,7 +126,6 @@ A move never prorates or refunds. With `now`, a larger included amount first pay
 
 - **Currency, country, interval, and price.** A move keeps a subscription's currency unless you ask to charge it in USD. A version that doesn't sell its currency returns `422 missing_regional_price`, and one that doesn't sell the price it pays returns `404 price_not_found`.
 - **Charge in USD.** When the version doesn't sell the currency a subscriber pays in its country, or the USD price of its country, send `currency: "usd"` with the move: from its next renewal it pays the version's USD price for its country, or the USD base price. The currency changes only at a renewal, even for a move made now, and the usage of the period that closes is charged at the USD base rates of the version it leaves. Nothing is converted: when something keeps the subscription in its currency, the move is refused with a code that names it: `currency_held_by_payment_method` (it pays through dLocal), `currency_held_by_customer_credit`, `currency_held_by_balance_plan`, `currency_held_by_fixed_amount_discount`, `currency_held_by_prepaid_period` or `currency_held_by_scheduled_pause`. The same is checked again at the renewal; if it no longer fits, the move is canceled with that code as the `reason` of `subscription.version_change_canceled`.
-- **Market prices.** A subscription that pays a Market price keeps paying it.
 - **Free or paid.** A free version moves only to a free version, and a paid one only to a paid one (`400 validation_error`).
 
 ### Who can move

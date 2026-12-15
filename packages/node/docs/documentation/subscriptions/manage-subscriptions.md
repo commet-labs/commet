@@ -104,7 +104,7 @@ The normal path needs only `customerId` and either `planCode` or `planId`. Optio
 | Field                                   | When to send it                                                                                                                |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `billingInterval`                       | The customer selected a non-default interval                                                                                   |
-| `priceId`                               | The customer selected a concrete price variant                                                                                 |
+| `priceId`                               | The customer selected a specific plan price                                                                                    |
 | `offerId`                               | Your application selected an Offer directly; it overrides automatic introductory selection                                     |
 | `promoCode`                             | The customer entered a Promo Code                                                                                              |
 | `initialSeats`                          | You know the initial seat quantities at creation                                                                               |
@@ -119,7 +119,7 @@ The normal path needs only `customerId` and either `planCode` or `planId`. Optio
 
 `provider` and `paymentMethodTypes` are not available on free plans or with a trial that requires no payment method.
 
-Omitting `priceId` preserves default price and Market resolution. Omitting `offerId` preserves automatic Introductory Offer selection.
+If you omit `priceId`, Commet uses the default plan price. Omitting `offerId` preserves automatic Introductory Offer selection.
 
 To sell an [experiment](/docs/plan-versions#run-an-experiment), send `planCode` as `<plan code>:<experiment code>`, such as `pro:price-test`. An experiment code already chooses the version, so it can't be combined with `planVersionId`.
 
@@ -705,4 +705,4 @@ The same `reactivate` operation charges the saved payment method, reuses the sub
 
 The subscription returns on the latest version of what was bought: the plan's current version for a plan code, the experiment's latest version for an experiment code (the plan's current version once the experiment is no longer running), and the same version for `planVersionId`. Add-ons that version doesn't sell are deactivated. If it doesn't sell the subscription's currency, reactivation returns `422 missing_regional_price`.
 
-The selected price is not snapshotted. Future renewals use its price in the subscription's plan version, or the current value of the Market price it pays. Archiving that price prevents new selection but does not break the existing subscription.
+Renewals use the price in the subscription's plan version. Archiving that price prevents new selection but does not break the existing subscription.

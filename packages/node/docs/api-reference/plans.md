@@ -528,7 +528,7 @@ Remove all regional currency overrides for a plan price. The request is rejected
 
 `PATCH /plans/{id}/prices/{priceId}` · operation `update-plan-price`
 
-Update a base price or market price variant. Removing a base market override is rejected while a variant depends on it. Offer terms are managed through Offers.
+Update a plan price. Offer terms are managed through Offers.
 
 ### Parameters
 
@@ -541,7 +541,7 @@ Update a base price or market price variant. Removing a base market override is 
 - `includedBalance` (`number | null`, optional)
 - `includedCredits` (`number | null`, optional)
 - `metadata` (`Record<string, unknown>`, optional) — Metadata keys to merge into the existing price metadata.
-- `marketPrices` (`Array<{ marketGroupId: string; currency: "usd" | "ars" | "brl" | "clp" | "cop" | "pen" | "uyu" | "pyg" | "bob" | "mxn" | "cad" | "eur" | "gbp" | "jpy" | "cny" | "krw" | "hkd" | "sgd" | "twd" | "inr" | "thb"; price: number }>`, optional)
+- `marketPrices` (`Array<{ marketGroupId: string; currency: "usd" | "ars" | "brl" | "clp" | "cop" | "pen" | "uyu" | "pyg" | "bob" | "mxn" | "cad" | "eur" | "gbp" | "jpy" | "cny" | "krw" | "hkd" | "sgd" | "twd" | "inr" | "thb"; price: number }>`, optional) — Deprecated. Only an empty list is accepted.
 
 ### Request options
 
@@ -574,7 +574,7 @@ Archive a price for new subscriptions. This publishes a new version of the plan;
 
 `POST /plans/{id}/prices` · operation `add-plan-price`
 
-Add a base price or a selectable market price variant. Variants inherit their base price outside the markets they override. Configure introductory and promotional benefits through Offers.
+Add a price for a billing interval. Configure introductory and promotional benefits through Offers.
 
 ### Parameters
 
@@ -587,8 +587,8 @@ Add a base price or a selectable market price variant. Variants inherit their ba
 - `isDefault` (`boolean`, optional) — Cannot be combined with `inheritsFromPriceId`.
 - `includedBalance` (`number | null`, optional) — Only on a balance plan. Cannot be combined with `inheritsFromPriceId`.
 - `includedCredits` (`number | null`, optional) — Only on a credits plan. Cannot be combined with `inheritsFromPriceId`.
-- `marketPrices` (`Array<{ marketGroupId: string; currency: "usd" | "ars" | "brl" | "clp" | "cop" | "pen" | "uyu" | "pyg" | "bob" | "mxn" | "cad" | "eur" | "gbp" | "jpy" | "cny" | "krw" | "hkd" | "sgd" | "twd" | "inr" | "thb"; price: number }>`, optional) — Market price overrides. Optional on a base price, where currency pricing remains the fallback elsewhere. Required when `inheritsFromPriceId` is sent.
-- `inheritsFromPriceId` (`string`, optional) — Makes the price a selectable market price variant of this base price. It inherits the base terms and must override at least one market already configured on the base price. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`.
+- `marketPrices` (`Array<{ marketGroupId: string; currency: "usd" | "ars" | "brl" | "clp" | "cop" | "pen" | "uyu" | "pyg" | "bob" | "mxn" | "cad" | "eur" | "gbp" | "jpy" | "cny" | "krw" | "hkd" | "sgd" | "twd" | "inr" | "thb"; price: number }>`, optional) — Deprecated. Market prices are no longer accepted. Required when `inheritsFromPriceId` is sent.
+- `inheritsFromPriceId` (`string`, optional) — Deprecated. Price variants are no longer accepted. Required unless `price` is sent. Cannot be combined with `price`. Cannot be combined with `trialDays`. Cannot be combined with `trialRequiresPaymentMethod`. Cannot be combined with `isDefault`. Cannot be combined with `includedBalance`. Cannot be combined with `includedCredits`.
 
 ### Request options
 

@@ -22,7 +22,7 @@ await commet.plans.updatePrice({
 | `trialDays`                  | `integer` | Free days before the first charge. `0` to `730`; `0` removes the trial          |
 | `trialRequiresPaymentMethod` | `boolean` | Default `true`. `false` starts the trial without checkout. Requires `trialDays` |
 
-Price variants inherit the trial of their base price. One-time prices can't have a trial.
+One-time prices can't have a trial.
 
 A subscription keeps the trial days it accepted. Changing `trialDays` publishes a new plan version and affects only new subscriptions.
 

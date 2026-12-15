@@ -162,24 +162,30 @@ describe("CreditPacks — deprecated endpoints", () => {
   });
 });
 
-describe("Markets", () => {
-  it("create sends countries through the generated markets resource", async () => {
+describe("Markets — deprecated endpoints", () => {
+  it("create() sends an empty body and surfaces 410 endpoint_deprecated", async () => {
     vi.mocked(fetch).mockResolvedValueOnce(
-      jsonResponse({ id: "market_latam", object: "market" }),
+      jsonResponse({ error: { code: "endpoint_deprecated" } }, 410),
     );
 
-    await client().markets.create({
-      name: "LATAM",
-      countryCodes: ["AR", "BO", "PY"],
+    await expect(client().markets.create()).rejects.toMatchObject({
+      statusCode: 410,
+      code: "endpoint_deprecated",
     });
 
     const { url, init } = lastCall();
     expect(url).toContain("/markets");
     expect(init.method).toBe("POST");
-    expect(lastBody()).toEqual({
-      name: "LATAM",
-      countryCodes: ["AR", "BO", "PY"],
-    });
+    expect(lastBody()).toEqual({});
+  });
+
+  it("list() returns the always-empty list", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      jsonResponse({ object: "list", data: [], hasMore: false }),
+    );
+
+    const result = await client().markets.list();
+    expect(result.data).toEqual([]);
   });
 });
 

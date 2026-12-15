@@ -79,7 +79,7 @@ if (purchase.status === 'requires_checkout') {
 
 Nothing is charged until the customer pays. The credits are added and [`credits.purchased`](/docs/webhooks/credits-purchased) fires when the payment is confirmed, so don't send the purchase again after the customer returns. An unpaid checkout expires after 24 hours and leaves nothing owed. A subscription with a saved payment method is charged directly, and a declined charge returns `402` with or without `successUrl`.
 
-The effective minimum is the larger of the configured minimum and the smallest quantity that reaches the currency's minimum charge.
+The effective minimum is the larger of the configured minimum and the smallest quantity that reaches the minimum charge of the payment provider that charges the customer in that currency.
 
 ## Top up credits automatically
 

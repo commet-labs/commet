@@ -691,9 +691,9 @@ Variants:
 - `includedBalance` (`number | null`, required)
 - `includedCredits` (`number | null`, required)
 - `offerId` (`string | null`, required) — Automatic introductory offer for this price.
-- `inheritsFromPriceId` (`string | null`, required) — Public base price ID for a market price variant, or null for a base price.
+- `inheritsFromPriceId` (`string | null`, required) — Deprecated. Always null.
 - `metadata` (`Record<string, unknown>`, required) — Application metadata. Variant display names may use metadata.name.
-- `marketPrices` (`Array<{ marketGroupId: string; currency: string; price: number }>`, required) — Country-market overrides. Variants inherit their base price for every market not listed.
+- `marketPrices` (`Array<{ marketGroupId: string; currency: string; price: number }>`, required) — Deprecated. Always empty.
 - `createdAt` (`string`, required)
 - `updatedAt` (`string`, required)
 - `object` (`"plan_price"`, required)
