@@ -2952,7 +2952,134 @@
             "description": "Predictive event fired once, 3 days before a trial ends.",
             "playground": "none"
           },
-          "content": "## When this fires\n\nA recurring scan finds trials ending within the next 3 days and emits this event once per trial. The idempotency key is derived from the subscription and the trial end date, so re-running the scan never sends a duplicate.\n\nUse it to remind the customer that billing starts on `trialEndsAt` — the single most effective moment to prevent involuntary churn and surprise charges.\n\nIf the trial end date changes after this event fired (for example, the customer converts early), `trial.converted` or `trial.expired` reflects the final outcome."
+          "content": "## When this fires\n\nA recurring scan finds trials ending within the next 3 days and emits this event once per trial. The idempotency key is derived from the subscription and the trial end date, so re-running the scan never sends a duplicate.\n\nUse it to remind the customer that billing starts on `trialEndsAt` — the single most effective moment to prevent involuntary churn and surprise charges.\n\nIf the trial is [extended](/webhooks/trial-extended) to a different UTC day, the event can fire again 3 days before the new end. If the customer converts early, `trial.converted` or `trial.expired` reflects the final outcome."
+        }
+      }
+    },
+    "trial.extended": {
+      "post": {
+        "summary": "trial.extended",
+        "description": "Fired when a merchant extends a running trial. The extension costs nothing. At the new trialEndsAt, Commet charges the saved payment method or, without one, moves the customer to the default plan or cancels the subscription if there is no default plan. If the end moves to a different UTC day, trial.will_end can fire again 3 days before the new end.",
+        "tags": [
+          "Webhooks"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "event": {
+                    "type": "string",
+                    "const": "trial.extended"
+                  },
+                  "timestamp": {
+                    "type": "string"
+                  },
+                  "organizationId": {
+                    "type": "string"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "live",
+                      "sandbox"
+                    ]
+                  },
+                  "apiVersion": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "subscriptionId": {
+                        "type": "string",
+                        "description": "The subscription ID."
+                      },
+                      "customerId": {
+                        "type": "string",
+                        "description": "The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId."
+                      },
+                      "status": {
+                        "type": "string",
+                        "description": "Always \"trialing\" for this event."
+                      },
+                      "planId": {
+                        "type": "string",
+                        "description": "The plan ID."
+                      },
+                      "planName": {
+                        "type": "string",
+                        "description": "The plan name."
+                      },
+                      "previousTrialEndsAt": {
+                        "type": "string",
+                        "description": "ISO 8601 datetime when the trial was set to end before."
+                      },
+                      "trialEndsAt": {
+                        "type": "string",
+                        "description": "ISO 8601 datetime when the trial now ends."
+                      }
+                    },
+                    "required": [
+                      "subscriptionId",
+                      "customerId",
+                      "status",
+                      "planId",
+                      "planName",
+                      "previousTrialEndsAt",
+                      "trialEndsAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "id",
+                  "event",
+                  "timestamp",
+                  "organizationId",
+                  "mode",
+                  "apiVersion",
+                  "data"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "event": "trial.extended",
+                "timestamp": "2026-06-23T14:30:00.000Z",
+                "organizationId": "8f14e45f-ceea-4e7a-9c3d-1c2b3a4d5e6f",
+                "mode": "live",
+                "apiVersion": "2026-08-27",
+                "data": {
+                  "subscriptionId": "sub_1a2b3c4d",
+                  "customerId": "user_123",
+                  "status": "trialing",
+                  "planId": "pln_pro_monthly",
+                  "planName": "Pro",
+                  "previousTrialEndsAt": "2026-04-08T00:00:00.000Z",
+                  "trialEndsAt": "2026-05-08T00:00:00.000Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status code to acknowledge receipt of the event."
+          }
+        },
+        "x-mint": {
+          "href": "/webhooks/trial-extended",
+          "metadata": {
+            "title": "trial.extended",
+            "description": "Fired when a merchant extends a running trial.",
+            "playground": "none"
+          },
+          "content": "## When this fires\n\nA running trial was extended to a later end date, through the API or the dashboard. `previousTrialEndsAt` is the end it had and `trialEndsAt` the new one.\n\nThe extension costs nothing. At the new `trialEndsAt`, Commet charges the saved payment method or, without one, moves the subscription to the plan group's default plan, or cancels it when there is no default plan.\n\nIf the end moves to a different UTC day, `trial.will_end` can fire again 3 days before the new end."
         }
       }
     },
@@ -10837,103 +10964,6 @@
             "playground": "none"
           },
           "content": "## When this fires\n\nOnce per processed usage event, after the async processor persists it. This is the only **high-volume** webhook: it fires at your own ingest rate, so it is excluded from the family select-all in the dashboard and must be subscribed to explicitly.\n\nDelivery is asynchronous — events are batched through the usage pipeline, so expect seconds of delay relative to the original `POST /usage/events` call. The idempotency key is the usage event ID, so retries never duplicate.\n\nUse it to mirror usage into your own analytics store without polling."
-        }
-      }
-    },
-    "payout.available": {
-      "post": {
-        "summary": "payout.available",
-        "description": "Organization-level event about YOUR money as the merchant. Fired when payment funds the provider was holding become available to pay out to your bank.",
-        "tags": [
-          "Webhooks"
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "id": {
-                    "type": "string"
-                  },
-                  "event": {
-                    "type": "string",
-                    "const": "payout.available"
-                  },
-                  "timestamp": {
-                    "type": "string"
-                  },
-                  "organizationId": {
-                    "type": "string"
-                  },
-                  "mode": {
-                    "type": "string",
-                    "enum": [
-                      "live",
-                      "sandbox"
-                    ]
-                  },
-                  "apiVersion": {
-                    "type": "string"
-                  },
-                  "data": {
-                    "type": "object",
-                    "properties": {
-                      "availableAmount": {
-                        "type": "number",
-                        "description": "Your full available payout balance in cents (100 = $1.00) at the time of the event — not just the newly released funds."
-                      },
-                      "currency": {
-                        "type": "string",
-                        "description": "The payout balance currency. Always \"usd\"."
-                      }
-                    },
-                    "required": [
-                      "availableAmount",
-                      "currency"
-                    ],
-                    "additionalProperties": false
-                  }
-                },
-                "required": [
-                  "id",
-                  "event",
-                  "timestamp",
-                  "organizationId",
-                  "mode",
-                  "apiVersion",
-                  "data"
-                ],
-                "additionalProperties": false
-              },
-              "example": {
-                "event": "payout.available",
-                "timestamp": "2026-06-23T14:30:00.000Z",
-                "organizationId": "8f14e45f-ceea-4e7a-9c3d-1c2b3a4d5e6f",
-                "mode": "live",
-                "apiVersion": "2026-08-27",
-                "data": {
-                  "availableAmount": 125000,
-                  "currency": "usd"
-                }
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Return any 2xx status code to acknowledge receipt of the event."
-          }
-        },
-        "x-mint": {
-          "href": "/webhooks/payout-available",
-          "metadata": {
-            "title": "payout.available",
-            "description": "Funds became available to pay out to your bank.",
-            "playground": "none"
-          },
-          "content": "## When this fires\n\nThis is an organization-level event about YOUR money as the merchant, not about a customer. Payment funds start as pending while the provider holds them; a periodic check marks them available once the provider releases them, and this event fires when new funds become available.\n\n`availableAmount` is your full available payout balance in cents at that moment — not just the newly released funds.\n\nUse it to know when requesting a payout is worthwhile, or to drive your own treasury automation."
         }
       }
     },

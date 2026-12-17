@@ -1196,6 +1196,7 @@ export type PlanChange =
         taxAmount: number;
         netAmount: number;
         totalCharged: number;
+        /** Amount, in cents of the subscription's currency, that this change added to the customer's balance: credit for unused prepaid periods plus the credit left from the previous plan after paying the new one. 0 when nothing was added. */
         remainingCreditBalance: number;
       };
       invoiceId?: string;

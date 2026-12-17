@@ -311,7 +311,7 @@ Attach a feature to a plan with limits, overage, and credits configuration.
 - `includedAmount` (`number`, optional) — Must be 0 when `unlimited` is true.
 - `unlimited` (`boolean`, optional) — When true, `includedAmount` must be 0.
 - `overage` (`{ enabled?: boolean; unitPrice?: number }`, optional)
-- `creditsPerUnit` (`number | null`, optional) — Above 0 only on a credits plan.
+- `creditsPerUnit` (`number | null`, optional) — Above 0 only on a credits plan, where a usage feature needs 1 or more.
 - `pricingMode` (`"fixed" | "ai_model"`, optional)
 - `margin` (`number | null`, optional) — Required when `overage.enabled` is true, `pricingMode` is `ai_model` and the plan is metered or balance.
 
@@ -329,7 +329,7 @@ Attach a feature to a plan with limits, overage, and credits configuration.
 
 `POST /plans/{id}/moves/{moveId}/cancel` · operation `cancel-plan-move`
 
-Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved.
+Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved. A completed move has nobody left to move and cannot be canceled.
 
 ### Parameters
 
@@ -557,7 +557,7 @@ Update a plan price. Offer terms are managed through Offers.
 
 `DELETE /plans/{id}/prices/{priceId}` · operation `delete-plan-price`
 
-Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved.
+Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved. Returns 409 price_in_use if the new default price would no longer offer the group's signup trial without a payment method. Remove the signup trial from the plan group before retrying.
 
 ### Parameters
 

@@ -332,7 +332,7 @@ export interface AddPlanFeatureParams {
     /** Must be above 0 when `enabled` is true, `pricingMode` is `fixed` and the plan is metered or balance. */
     unitPrice?: number;
   };
-  /** Above 0 only on a credits plan. */
+  /** Above 0 only on a credits plan, where a usage feature needs 1 or more. */
   creditsPerUnit?: number | null;
   pricingMode?: "fixed" | "ai_model";
   /** Required when `overage.enabled` is true, `pricingMode` is `ai_model` and the plan is metered or balance. */
@@ -411,6 +411,7 @@ export interface UpsertRegionalPricesParams {
   overrides: Array<{
     currency: string;
     price: number;
+    /** The balance included each period in this currency, in the currency's minor unit. Required when the plan's price includes a balance. */
     includedBalance?: number;
   }>;
 }
@@ -919,7 +920,7 @@ export class PlansResource {
     return this.httpClient.post(`/plans/${id}/features`, rest, options);
   }
 
-  /** Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved. */
+  /** Cancel a move for every subscriber who has not moved yet. They stay on their version; those already moved stay moved. A completed move has nobody left to move and cannot be canceled. */
   async cancelMove(
     params: CancelPlanMoveParams,
     options?: RequestOptions,
@@ -1064,7 +1065,7 @@ export class PlansResource {
     );
   }
 
-  /** Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved. */
+  /** Archive a price for new subscriptions. This publishes a new version of the plan; existing subscriptions that selected the price keep paying it on their version until moved. Returns 409 price_in_use if the new default price would no longer offer the group's signup trial without a payment method. Remove the signup trial from the plan group before retrying. */
   async deletePrice(
     params: DeletePlanPriceParams,
     options?: RequestOptions,

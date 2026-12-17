@@ -25,12 +25,14 @@ export interface UpdateOfferParams {
     percentage?: number;
     /** Each currency at most once, including a USD value. Each amount off is greater than 0. Required when `type` is `amount_off`. Ignored when `type` is `percentage` or `fixed_price`. */
     amounts?: Array<{
+      /** One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. */
       currency: string;
       /** Amount in the currency's minor unit (for example, cents for USD). */
       amount: number;
     }>;
     /** Each currency at most once, including a USD value. Each price meets its currency's minimum charge, unless every price is 0 (a gifted phase). Required when `type` is `fixed_price`. Ignored when `type` is `percentage` or `amount_off`. */
     prices?: Array<{
+      /** One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. */
       currency: string;
       /** Amount in the currency's minor unit (for example, cents for USD). */
       amount: number;
@@ -82,12 +84,14 @@ export interface CreateOfferParams {
     percentage?: number;
     /** Each currency at most once, including a USD value. Each amount off is greater than 0. Required when `type` is `amount_off`. Ignored when `type` is `percentage` or `fixed_price`. */
     amounts?: Array<{
+      /** One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. */
       currency: string;
       /** Amount in the currency's minor unit (for example, cents for USD). */
       amount: number;
     }>;
     /** Each currency at most once, including a USD value. Each price meets its currency's minimum charge, unless every price is 0 (a gifted phase). Required when `type` is `fixed_price`. Ignored when `type` is `percentage` or `amount_off`. */
     prices?: Array<{
+      /** One of usd, ars, brl, clp, cop, pen, uyu, pyg, bob, mxn, cad, eur, gbp, jpy, cny, krw, hkd, sgd, twd, inr, thb, in any case. */
       currency: string;
       /** Amount in the currency's minor unit (for example, cents for USD). */
       amount: number;

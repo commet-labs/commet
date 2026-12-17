@@ -54,7 +54,7 @@ Removing the default plan makes later endings regular cancellations. Moves alrea
 ## Limitations
 
 - The default plan must be a free plan in the group.
-- A signup trial plan can't remove the trial without a payment method from its default price.
+- A signup trial plan can't remove the trial without a payment method from its default price. Archiving a price that would leave the new default price without that trial returns `409 price_in_use`.
 - A customer gets the signup trial once per plan.
 - `planGroupId` for a group with neither a default plan nor a signup trial returns `400`.
 - `planGroupId` for a group with a signup trial returns `403` while the organization can't charge yet.
