@@ -48,6 +48,8 @@ Add-ons can be activated on any subscription with a payment method:
 | **Trialing**  | Yes — with a saved payment method                 |
 | **Free plan** | Yes — first purchase prompts for a payment method |
 
+During a trial, a prorated activation below the currency's minimum charge is not charged: the add-on is active at once, and the first charge after the trial bills it in full.
+
 ## Add-ons and plan versions
 
 Each [plan version](/docs/plan-versions) lists the add-ons it sells, with their prices. Creating or editing an add-on publishes a new version of each plan that sells it:

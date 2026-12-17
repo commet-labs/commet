@@ -703,6 +703,8 @@ Automatic dunning retries are anchored to the original decline and follow the ca
 
 The same `reactivate` operation charges the saved payment method, reuses the subscription record, and starts a fresh period anchored to the reactivation date. You may pass an `offerId`; accepted phases are persisted as an immutable Offer Application. When the reactivation invoice totals zero, for example under an Offer with a fixed price of 0, it is marked paid without a charge and the subscription becomes active at once; a saved payment method is still required.
 
+A customer has at most one open subscription. When the customer already has another one, reactivating a canceled subscription returns `409 already_has_active_subscription` and nothing is charged. A first payment left pending on another subscription is canceled instead, as creating a subscription does.
+
 The subscription returns on the latest version of what was bought: the plan's current version for a plan code, the experiment's latest version for an experiment code (the plan's current version once the experiment is no longer running), and the same version for `planVersionId`. Add-ons that version doesn't sell are deactivated. If it doesn't sell the subscription's currency, reactivation returns `422 missing_regional_price`.
 
 Renewals use the price in the subscription's plan version. Archiving that price prevents new selection but does not break the existing subscription.

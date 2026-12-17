@@ -1,40 +1,41 @@
 ---
 title: Account Verification
-description: How to get verified for payouts — complete the KYC form in the Commet dashboard.
+description: Verify your Individual or Company account in the dashboard to enable Commet payouts, then add bank accounts and withdraw funds.
 ---
 
-Organizations using their own payment connection can start accepting payments immediately. Commet-managed payment processing remains unavailable until merchant review and identity verification are complete.
+Organizations using their own payment connection can start accepting payments right away. Commet-managed payment processing stays unavailable until merchant review and identity verification are complete.
 
 > **Note**
 >
-> **Live organizations only**
->
-> Payout verification is unavailable in sandbox. Switch to your live organization before submitting business, identity, document, or bank information.
+> Payout verification is unavailable in sandbox. Switch to your live organization before submitting business, identity, document, or bank details.
 
 ## How it works
 
-Open **Payouts** in the sidebar of your live organization. Until your account is verified, it opens the one-time KYC process — a multi-step form in the Commet dashboard: business info → personal info → identity document → bank account. Commet submits it to the payment provider for review, then wait for approval — usually a few days.
+Open **Payouts** in the sidebar of your live organization (available in [88 supported countries](/docs/supported-countries)). Until your account is approved, it opens the five-step verification flow:
 
-Your country is set in the first step and locks once the verification is submitted to the provider. Contact support to correct it after that.
+1. **Business:** pick your country, describe your business and products, enter a publicly reachable HTTPS website URL, and choose your expected revenue range and referral source. Your country locks once verification is submitted to the payment provider; contact support to change it afterward.
+2. **Identity:** switch between **Individual** and **Company** and enter the details required for your country (see below).
+3. **Document:** upload a clear photo or scan of the front of a government-issued ID (passport, driver's license, or national ID card; JPEG, PNG, or PDF, up to 10 MB).
+4. **Bank account:** add a local bank account in your organization's country and currency, and accept the Connected Account Agreement. Organizations outside the United States can add a US USD bank account later in [Payouts → Bank accounts](/docs/payouts#bank-accounts).
+5. **Submit:** send your information for merchant review and partner verification. If the provider flags specific fields or needs a clearer ID, **Submit** lets you fix those fields or upload a new document and retry directly.
 
-## What you'll need
+Review usually finishes within 24 hours, though some checks take longer. Your sandbox stays available in the meantime, and Commet notifies you once approved.
 
-- **Business information**: Company name, address, registration number
-- **Personal information**: For business owners and directors
-- **Identity document**: Government-issued ID for the account holder
-- **Bank account details**: Where you want payouts sent
+## Individual vs Company
+
+| Step             | Individual                                                                                                                                                                                     | Company                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Identity**     | Legal name, date of birth, phone number, residential address, and personal ID: last 4 digits of SSN (`ssnLast4`) in the United States, or full national ID (`idNumber`) in all other countries | Legal tax ID for your country, authorized representative's first and last name, and registered business address |
+| **Document**     | Front of passport, driver's license, or national ID card (JPEG, PNG, or PDF, max 10 MB)                                                                                                        | Same, for the authorized representative                                                                         |
+| **Bank account** | Local bank account in your country's currency (holder name, account number, plus routing number or account type when required by your country)                                                 | Same, for the company                                                                                           |
 
 ## Security
 
-Verification data is collected in the Commet dashboard and submitted to the payment provider for KYC review. Full bank account numbers are never returned by the API — only the last 4 digits.
-
-> **Note**
->
-> Approval can take several days. You'll be notified when your account is ready.
+Verification details are collected in the Commet dashboard and submitted to the payment provider for KYC review. The API never returns full bank account numbers, only `last4`.
 
 ## Manage payouts with the SDK
 
-After completing verification in the Commet dashboard, you can add destination bank accounts and withdraw your balance programmatically.
+After completing verification in the dashboard, you can add local destination bank accounts and withdraw your balance through the API.
 
 ### Verification API
 
@@ -42,9 +43,7 @@ After completing verification in the Commet dashboard, you can add destination b
 
 > **Warning**
 >
-> **Complete verification in the dashboard**
->
-> Do not send business, identity, document, or bank information to this endpoint. Use the one-time verification flow in your live organization's finance section.
+> Do not send business, identity, document, or bank information to this endpoint. Complete verification under **Payouts** in your live organization instead.
 
 ```json
 {
@@ -57,7 +56,9 @@ After completing verification in the Commet dashboard, you can add destination b
 
 ### Add a bank account
 
-Add an additional destination bank account to an existing payout account. Country and currency are resolved from your organization. The full account number is never returned — only `last4`.
+`POST /api/v1/payouts/bank-accounts` adds a **local bank account** to your organization's payout account. Country and currency come from your organization, and the response only returns `last4`.
+
+To add a US bank account in USD from outside the United States, use [Payouts → Bank accounts](/docs/payouts#bank-accounts) in the dashboard.
 
 ### TypeScript
 
@@ -133,7 +134,9 @@ curl -X POST https://commet.co/api/v1/payouts/bank-accounts \
 
 ### Request a payout
 
-Withdraw available balance to your verified payout account. `amount` is in cents (USD, minimum `1000` = $10). The payout is created in `pending` and settles to `paid` asynchronously as provider webhooks arrive.
+`POST /api/v1/payouts` withdraws from your available balance to your organization's **default payout destination**. To select a different active bank account (such as a US USD bank account added from outside the United States), request the withdrawal from **Payouts → Withdraw funds** in the dashboard.
+
+`amount` is in cents (USD, minimum `1000` = $10). The payout starts in `pending` and settles asynchronously (`in_transit` → `paid`, or `failed`/`canceled` returning the funds to your available balance). Requests return `403` in sandbox or while payouts are held during review.
 
 ### TypeScript
 

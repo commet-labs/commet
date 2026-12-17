@@ -163,6 +163,7 @@ export type {
   CreateSubscriptionParams,
   CreateSubscriptionRecoveryLinkParams,
   DeactivateAddonParams,
+  ExtendSubscriptionTrialParams,
   GetActiveSubscriptionParams,
   GetSubscriptionAutoTopUpParams,
   GetSubscriptionParams,

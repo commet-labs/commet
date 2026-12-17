@@ -117,7 +117,7 @@
   },
   "errorReferences": {
     "index": "errors/index.md",
-    "count": 100,
+    "count": 101,
     "entries": [
       {
         "code": "validation_error",
@@ -268,6 +268,12 @@
         "type": "conflict_error",
         "documentation": "errors/subscribers_do_not_fit.md",
         "canonicalUrl": "/docs/api-reference/2026-08-27/errors/subscribers_do_not_fit.md"
+      },
+      {
+        "code": "move_already_completed",
+        "type": "conflict_error",
+        "documentation": "errors/move_already_completed.md",
+        "canonicalUrl": "/docs/api-reference/2026-08-27/errors/move_already_completed.md"
       },
       {
         "code": "feature_not_in_plan",
@@ -1579,6 +1585,12 @@
           "path": "/subscriptions/{id}/credits"
         },
         {
+          "name": "extendTrial",
+          "operationId": "extend-subscription-trial",
+          "method": "POST",
+          "path": "/subscriptions/{id}/extend-trial"
+        },
+        {
           "name": "applyOffer",
           "operationId": "apply-subscription-offer",
           "method": "PUT",
@@ -1869,6 +1881,7 @@
     "trial.converted",
     "trial.expired",
     "trial.will_end",
+    "trial.extended",
     "trial.checkout_ready",
     "checkout.ready",
     "payment.received",
@@ -1915,7 +1928,6 @@
     "addon.activated",
     "addon.deactivated",
     "usage.recorded",
-    "payout.available",
     "payout.created",
     "payout.paid",
     "payout.failed"

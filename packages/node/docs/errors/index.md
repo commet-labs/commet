@@ -20,7 +20,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`subscription_not_found`](./subscription_not_found.md) — The requested subscription does not exist in this organization.
 - [`no_active_subscription`](./no_active_subscription.md) — The customer has no subscription that is active for this operation.
 - [`no_prices_configured`](./no_prices_configured.md) — The selected plan has no price available for the request.
-- [`already_has_active_subscription`](./already_has_active_subscription.md) — The customer already has a draft, trialing, active, or past-due subscription that blocks creating another subscription.
+- [`already_has_active_subscription`](./already_has_active_subscription.md) — The customer already has a draft, trialing, active, or past-due subscription that blocks creating or reactivating another subscription.
 - [`subscription_not_active`](./subscription_not_active.md) — The subscription status does not permit the requested operation.
 - [`subscription_has_open_dispute`](./subscription_has_open_dispute.md) — The subscription has an unresolved payment dispute that blocks the requested billing change.
 - [`subscription_required`](./subscription_required.md) — The requested operation requires a chargeable subscription.
@@ -29,6 +29,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`duplicate`](./duplicate.md) — The request conflicts with an existing resource, unique value, or previously recorded event.
 - [`already_scheduled`](./already_scheduled.md) — The requested subscription action is already scheduled.
 - [`subscribers_do_not_fit`](./subscribers_do_not_fit.md) — Some subscribers do not fit the destination version, so nothing changed and nobody moved. Publishing a draft, creating a move and archiving an experiment return this error.
+- [`move_already_completed`](./move_already_completed.md) — The move is completed, so nobody is left to move and it cannot be canceled. It stays completed.
 - [`feature_not_in_plan`](./feature_not_in_plan.md) — The requested feature is not included in the customer's plan or subscription.
 - [`feature_disabled`](./feature_disabled.md) — The requested feature is disabled for the customer's subscription.
 - [`insufficient_balance`](./insufficient_balance.md) — The operation cannot be charged against the available balance, or the required regional overage price is missing.

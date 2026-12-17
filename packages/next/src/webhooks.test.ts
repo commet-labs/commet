@@ -99,6 +99,10 @@ const webhookHandlerCases = [
     handlerName: "onTrialWillEnd",
   },
   {
+    event: "trial.extended",
+    handlerName: "onTrialExtended",
+  },
+  {
     event: "trial.checkout_ready",
     handlerName: "onTrialCheckoutReady",
   },
@@ -281,10 +285,6 @@ const webhookHandlerCases = [
   {
     event: "addon.deactivated",
     handlerName: "onAddonDeactivated",
-  },
-  {
-    event: "payout.available",
-    handlerName: "onPayoutAvailable",
   },
   {
     event: "payout.created",

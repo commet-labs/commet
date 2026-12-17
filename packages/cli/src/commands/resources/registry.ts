@@ -2328,7 +2328,8 @@ export const resourceDefinitions: ResourceDef[] = [
           },
           {
             flag: "--credits-per-unit <number|null>",
-            description: "Above 0 only on a credits plan.",
+            description:
+              "Above 0 only on a credits plan, where a usage feature needs 1 or more.",
             parse: parseNullableNumber,
             sdkKey: "creditsPerUnit",
           },
@@ -3944,6 +3945,32 @@ export const resourceDefinitions: ResourceDef[] = [
             flag: "--success-url <success-url>",
             description: "Where the customer returns after paying.",
             sdkKey: "successUrl",
+          },
+          {
+            flag: "--idempotency-key <key>",
+            description:
+              "Unique key used to safely retry this write for 24 hours without applying it twice.",
+            sdkKey: "idempotencyKey",
+            requestOption: true,
+          },
+        ],
+      },
+      "extend-trial": {
+        method: "extendTrial",
+        description: "Move the end of a running trial to a later date.",
+        hasParams: true,
+        params: [
+          {
+            flag: "--id <id>",
+            description: "Id",
+            required: true,
+            sdkKey: "id",
+          },
+          {
+            flag: "--trial-ends-at <trial-ends-at>",
+            description: "When the trial ends instead.",
+            required: true,
+            sdkKey: "trialEndsAt",
           },
           {
             flag: "--idempotency-key <key>",

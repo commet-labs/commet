@@ -1,6 +1,6 @@
 # already_has_active_subscription
 
-The customer already has a draft, trialing, active, or past-due subscription that blocks creating another subscription.
+The customer already has a draft, trialing, active, or past-due subscription that blocks creating or reactivating another subscription.
 
 - **Error type:** `conflict_error`
 - **`code`:** `already_has_active_subscription`
@@ -15,7 +15,7 @@ The response `message`, `param`, and `details` fields describe the condition obs
 
 ## Retry behavior
 
-Do not retry the same subscription creation request.
+Do not retry the same subscription creation or reactivation request.
 
 ## Correlate the request
 

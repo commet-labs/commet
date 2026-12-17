@@ -85,6 +85,27 @@ await commet.subscriptions.create({
 })
 ```
 
+## Extend a trial
+
+Move the end of a running trial to a later date. Nothing is charged until the new date: the first charge, or the move to the plan group's default plan when no payment method is saved, happens at the new `trialEndsAt`.
+
+In the dashboard, open the subscription and choose **Extend trial**. Pick the **New trial end** on the calendar or with a shortcut under **Extend by**, then choose **Extend trial**.
+
+```typescript
+const subscription = await commet.subscriptions.extendTrial({
+  id: 'sub_xxx',
+  trialEndsAt: '2027-02-01T00:00:00.000Z',
+})
+```
+
+- `trialEndsAt` must be after the current trial end and after now, and at most 730 days from now. Otherwise the request returns `400 validation_error`.
+- Sending the current trial end changes nothing.
+- Credits, balance and included usage keep refilling every month of the trial (every week on weekly plans) until the day it ends.
+- An Offer applied to the subscription still starts when the trial ends.
+- Commet sends [`trial.extended`](/docs/webhooks/trial-extended). If the new end falls on a different UTC day, `trial.will_end` can fire again 3 days before it.
+
+Only a `trialing` subscription can extend its trial. A scheduled cancellation or pause returns `409 already_scheduled`, a pending plan change `409 plan_change_scheduled`, and a plan change payment still processing `409 charge_in_progress`.
+
 ## Eligibility
 
 A customer gets one trial per plan. A customer who already had the plan, in a trial or paying, gets no trial and goes through the regular checkout, including with `customTrialDays`.
@@ -96,6 +117,7 @@ A customer gets one trial per plan. A customer who already had the plan, in a tr
 - [`trial.checkout_ready`](/docs/webhooks/trial-checkout-ready): the trial checkout link is ready.
 - [`trial.started`](/docs/webhooks/trial-started): the trial began. Grant access.
 - [`trial.will_end`](/docs/webhooks/trial-will-end): the trial ends within 3 days.
+- [`trial.extended`](/docs/webhooks/trial-extended): you moved the trial end to a later date.
 - [`trial.converted`](/docs/webhooks/trial-converted): the customer changed plan before the trial ended.
 - [`trial.expired`](/docs/webhooks/trial-expired): the trial ran out.
 
@@ -103,5 +125,6 @@ A customer gets one trial per plan. A customer who already had the plan, in a tr
 
 - `trialDays` accepts `0` to `730`. The dashboard accepts whole days from `1` to `730`; leave it empty for no trial.
 - One trial per customer per plan.
+- An extended trial ends at most 730 days from the day you extend it.
 - Trials don't combine with `prepaidPeriods` above `1` or `cancelAtPeriodEnd: true`.
 - A trial without a payment method can't start with an Offer, promo code, card promotion, provider override or `paymentMethodTypes`.

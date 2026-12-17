@@ -34,6 +34,7 @@ export type WebhookEvent =
   | "trial.converted"
   | "trial.expired"
   | "trial.will_end"
+  | "trial.extended"
   | "trial.checkout_ready"
   | "checkout.ready"
   | "payment.received"
@@ -80,7 +81,6 @@ export type WebhookEvent =
   | "addon.activated"
   | "addon.deactivated"
   | "usage.recorded"
-  | "payout.available"
   | "payout.created"
   | "payout.paid"
   | "payout.failed";
@@ -479,6 +479,24 @@ export interface TrialWillEndData {
   /** The plan name. */
   planName: string;
   /** ISO 8601 datetime when the trial will end. */
+  trialEndsAt: string;
+}
+
+/** Fired when a merchant extends a running trial. The extension costs nothing. At the new trialEndsAt, Commet charges the saved payment method or, without one, moves the customer to the default plan or cancels the subscription if there is no default plan. If the end moves to a different UTC day, trial.will_end can fire again 3 days before the new end. */
+export interface TrialExtendedData {
+  /** The subscription ID. */
+  subscriptionId: string;
+  /** The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId. */
+  customerId: string;
+  /** Always "trialing" for this event. */
+  status: string;
+  /** The plan ID. */
+  planId: string;
+  /** The plan name. */
+  planName: string;
+  /** ISO 8601 datetime when the trial was set to end before. */
+  previousTrialEndsAt: string;
+  /** ISO 8601 datetime when the trial now ends. */
   trialEndsAt: string;
 }
 
@@ -1796,14 +1814,6 @@ export interface UsageRecordedData {
   ts: string;
 }
 
-/** Organization-level event about YOUR money as the merchant. Fired when payment funds the provider was holding become available to pay out to your bank. */
-export interface PayoutAvailableData {
-  /** Your full available payout balance in cents (100 = $1.00) at the time of the event — not just the newly released funds. */
-  availableAmount: number;
-  /** The payout balance currency. Always "usd". */
-  currency: string;
-}
-
 /** Fired when a payout of your available balance is requested and the transfer toward your bank is initiated. The lifecycle continues with payout.paid or payout.failed. */
 export interface PayoutCreatedData {
   /** The payout ID. */
@@ -1940,6 +1950,7 @@ export type WebhookEventPayload =
   | WebhookEventEnvelope<"trial.converted", TrialConvertedData>
   | WebhookEventEnvelope<"trial.expired", TrialExpiredData>
   | WebhookEventEnvelope<"trial.will_end", TrialWillEndData>
+  | WebhookEventEnvelope<"trial.extended", TrialExtendedData>
   | WebhookEventEnvelope<"trial.checkout_ready", TrialCheckoutReadyData>
   | WebhookEventEnvelope<"checkout.ready", CheckoutReadyData>
   | WebhookEventEnvelope<"payment.received", PaymentReceivedData>
@@ -1986,7 +1997,6 @@ export type WebhookEventPayload =
   | WebhookEventEnvelope<"addon.activated", AddonActivatedData>
   | WebhookEventEnvelope<"addon.deactivated", AddonDeactivatedData>
   | WebhookEventEnvelope<"usage.recorded", UsageRecordedData>
-  | WebhookEventEnvelope<"payout.available", PayoutAvailableData>
   | WebhookEventEnvelope<"payout.created", PayoutCreatedData>
   | WebhookEventEnvelope<"payout.paid", PayoutPaidData>
   | WebhookEventEnvelope<"payout.failed", PayoutFailedData>;
@@ -2015,6 +2025,7 @@ export interface WebhookEventDataMap {
   "trial.converted": TrialConvertedData;
   "trial.expired": TrialExpiredData;
   "trial.will_end": TrialWillEndData;
+  "trial.extended": TrialExtendedData;
   "trial.checkout_ready": TrialCheckoutReadyData;
   "checkout.ready": CheckoutReadyData;
   "payment.received": PaymentReceivedData;
@@ -2061,7 +2072,6 @@ export interface WebhookEventDataMap {
   "addon.activated": AddonActivatedData;
   "addon.deactivated": AddonDeactivatedData;
   "usage.recorded": UsageRecordedData;
-  "payout.available": PayoutAvailableData;
   "payout.created": PayoutCreatedData;
   "payout.paid": PayoutPaidData;
   "payout.failed": PayoutFailedData;

@@ -310,6 +310,20 @@ Predictive event fired once, 3 days before a trial ends. Use it to remind the cu
 - `planName` (`string`, required) — The plan name.
 - `trialEndsAt` (`string`, required) — ISO 8601 datetime when the trial will end.
 
+## trial.extended
+
+Fired when a merchant extends a running trial. The extension costs nothing. At the new trialEndsAt, Commet charges the saved payment method or, without one, moves the customer to the default plan or cancels the subscription if there is no default plan. If the end moves to a different UTC day, trial.will_end can fire again 3 days before the new end.
+
+### Data
+
+- `subscriptionId` (`string`, required) — The subscription ID.
+- `customerId` (`string`, required) — The customer ID. Returns your externalId if you provided one when creating the customer, otherwise returns the Commet publicId.
+- `status` (`string`, required) — Always "trialing" for this event.
+- `planId` (`string`, required) — The plan ID.
+- `planName` (`string`, required) — The plan name.
+- `previousTrialEndsAt` (`string`, required) — ISO 8601 datetime when the trial was set to end before.
+- `trialEndsAt` (`string`, required) — ISO 8601 datetime when the trial now ends.
+
 ## trial.checkout_ready
 
 Fired when a trial checkout link is ready to share with the customer. Completing this checkout saves a payment method and starts the trial (trial.started) — the customer is not charged until the trial ends. Not fired for a trial whose price requires no payment method, which starts without checkout.
@@ -999,15 +1013,6 @@ Fired for every processed usage event. HIGH VOLUME: this fires once per tracked 
 - `featureCode` (`string`, required) — The feature code the usage was tracked against.
 - `value` (`number`, required) — The recorded quantity. For AI model events this is the total token count.
 - `ts` (`string`, required) — ISO 8601 timestamp of the usage event.
-
-## payout.available
-
-Organization-level event about YOUR money as the merchant. Fired when payment funds the provider was holding become available to pay out to your bank.
-
-### Data
-
-- `availableAmount` (`number`, required) — Your full available payout balance in cents (100 = $1.00) at the time of the event — not just the newly released funds.
-- `currency` (`string`, required) — The payout balance currency. Always "usd".
 
 ## payout.created
 
