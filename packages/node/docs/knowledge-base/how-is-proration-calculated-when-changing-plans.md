@@ -79,4 +79,4 @@ Downgrades take effect **at renewal**. Your customer already paid for the curren
 
 ## Why Free → Paid Isn't Prorated
 
-When your customer moves from a free plan to a paid plan, there's no credit to give — the free plan costs $0. They simply pay the full price of the new plan from that day.
+When your customer moves from a free plan to a paid plan, there's no credit to give — the free plan costs $0. They simply pay the full price of the new plan from that day, or when a [trial](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan) ends.

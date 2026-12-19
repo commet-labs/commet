@@ -36,7 +36,7 @@ The trial with a payment method starts after setup succeeds. If the card require
 
 Use `customTrialDays` to replace the price's trial days for one subscription, or `skipTrial: true` to start without a trial. Both combine with `offerId`.
 
-A customer gets one trial per plan. A customer who already had the plan, in a trial or paying, starts with the regular checkout.
+A customer gets one trial per plan. A customer who already had the plan, in a trial or paying, starts with the regular checkout, unless you send `customTrialDays` on a [change from a free plan](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan).
 
 ## During the trial
 

@@ -12,7 +12,6 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`payouts_not_available_in_sandbox`](./payouts_not_available_in_sandbox.md) — Payout operations are not available in sandbox mode.
 - [`not_found`](./not_found.md) — The requested endpoint or resource could not be found in the current organization, mode, or API version.
 - [`customer_not_found`](./customer_not_found.md) — The requested customer does not exist in this organization.
-- [`customer_deleted`](./customer_deleted.md) — The externalId belongs to a deleted customer, so the plan group's default plan cannot start for it.
 - [`feature_not_found`](./feature_not_found.md) — The requested feature, seat feature, or quota feature does not exist in this organization.
 - [`plan_not_found`](./plan_not_found.md) — The requested plan does not exist or is not available in this organization.
 - [`plan_version_not_found`](./plan_version_not_found.md) — The requested plan version does not exist, is not published, or belongs to another plan.

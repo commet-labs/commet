@@ -39,7 +39,7 @@ When the billing interval stays the same, moving to a plan with a lower `sortOrd
 
 ## Free to Paid
 
-When your customer moves from a free plan to a paid plan, the change is always **immediate**. There's no credit to issue since the free plan costs $0, so they pay the full price of the new plan.
+When your customer moves from a free plan to a paid plan, the change is always **immediate**. There's no credit to issue since the free plan costs $0, so they pay the full price of the new plan, now or when a [trial](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan) ends.
 
 ### Example
 
