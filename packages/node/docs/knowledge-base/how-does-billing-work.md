@@ -29,14 +29,14 @@ Those layers change at different times. Commet separates catalog changes, subscr
 
 ### When Your Customer Makes Changes
 
-| What they do                                                                  | What happens                                                                                         |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Move to a higher-`sortOrder` plan in the same group without changing interval | **Immediate** — charged the new plan's full price minus a credit for unused days; the cycle restarts |
-| Move to a lower-`sortOrder` plan in the same group without changing interval  | Keeps current plan until renewal, then switches                                                      |
-| Switch from free to paid                                                      | **Immediate** — pays full price, no credit (free = $0)                                               |
-| Switch from paid to free                                                      | Keeps current plan until renewal, then switches                                                      |
-| Switch to a longer interval                                                   | **Immediate**                                                                                        |
-| Switch to a shorter interval                                                  | Takes effect at renewal                                                                              |
+| What they do                                                                  | What happens                                                                                                                                                       |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Move to a higher-`sortOrder` plan in the same group without changing interval | **Immediate** — charged the new plan's full price minus a credit for unused days; the cycle restarts                                                               |
+| Move to a lower-`sortOrder` plan in the same group without changing interval  | Keeps current plan until renewal, then switches                                                                                                                    |
+| Switch from free to paid                                                      | **Immediate** — pays full price, no credit (free = $0), now or when a [trial](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan) ends |
+| Switch from paid to free                                                      | Keeps current plan until renewal, then switches                                                                                                                    |
+| Switch to a longer interval                                                   | **Immediate**                                                                                                                                                      |
+| Switch to a shorter interval                                                  | Takes effect at renewal                                                                                                                                            |
 
 ### Automatic Events
 

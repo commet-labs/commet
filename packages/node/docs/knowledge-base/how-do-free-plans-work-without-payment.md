@@ -68,7 +68,7 @@ Moved at their next renewal, their reset on the 20th grants $150.
 
 ## When Your Customer Upgrades to a Paid Plan
 
-The upgrade is always **immediate**. Since the free plan costs $0, there's no credit to give — your customer simply pays the full price of the new plan from that day.
+The upgrade is always **immediate**. Since the free plan costs $0, there's no credit to give — your customer simply pays the full price of the new plan from that day, or when a [trial](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan) ends.
 
 ### Example
 

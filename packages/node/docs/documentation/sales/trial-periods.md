@@ -85,6 +85,8 @@ await commet.subscriptions.create({
 })
 ```
 
+On a change from a free plan to a paid plan, send `customTrialDays` to `changePlan`: see [Give trial days on a change from a free plan](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan).
+
 ## Extend a trial
 
 Move the end of a running trial to a later date. Nothing is charged until the new date: the first charge, or the move to the plan group's default plan when no payment method is saved, happens at the new `trialEndsAt`.
@@ -108,7 +110,9 @@ Only a `trialing` subscription can extend its trial. A scheduled cancellation or
 
 ## Eligibility
 
-A customer gets one trial per plan. A customer who already had the plan, in a trial or paying, gets no trial and goes through the regular checkout, including with `customTrialDays`.
+A customer gets one trial per plan. A customer who already had the plan, in a trial or paying, gets no trial and goes through the regular checkout, including with `customTrialDays` at creation.
+
+With `customTrialDays` on a [change from a free plan](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan), a customer who had the plan gets the trial too.
 
 `prepaidPeriods` above `1` and `cancelAtPeriodEnd: true` skip the price's trial; with `customTrialDays` above `0` they return `400`. `cardPromotionId` skips a trial that requires a payment method.
 
@@ -124,7 +128,7 @@ A customer gets one trial per plan. A customer who already had the plan, in a tr
 ## Limitations
 
 - `trialDays` accepts `0` to `730`. The dashboard accepts whole days from `1` to `730`; leave it empty for no trial.
-- One trial per customer per plan.
+- One trial per customer per plan, except with `customTrialDays` on a change from a free plan.
 - An extended trial ends at most 730 days from the day you extend it.
 - Trials don't combine with `prepaidPeriods` above `1` or `cancelAtPeriodEnd: true`.
 - A trial without a payment method can't start with an Offer, promo code, card promotion, provider override or `paymentMethodTypes`.

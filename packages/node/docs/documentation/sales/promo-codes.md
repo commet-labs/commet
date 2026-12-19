@@ -81,6 +81,8 @@ await commet.subscriptions.changePlan({
 
 From a free plan, the code opens the checkout with the discount applied and counts its use when the checkout is paid. Scheduled changes reject a promo code with `offer_not_applicable`.
 
+With [`customTrialDays`](/docs/upgrade-and-downgrade-plans#give-trial-days-on-a-change-from-a-free-plan), the code counts its use when the card is saved, and its discount starts at the first charge after the trial.
+
 ## Rejection reasons
 
 A rejected code returns `400 validation_error` with `param: "promoCode"` and the reason in `details.reason`:

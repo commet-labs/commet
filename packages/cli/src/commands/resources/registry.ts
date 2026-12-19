@@ -3853,6 +3853,13 @@ export const resourceDefinitions: ResourceDef[] = [
             sdkKey: "promoCode",
           },
           {
+            flag: "--custom-trial-days <number>",
+            description:
+              "Trial days for a subscription moving from a free plan to a paid plan, replacing the price's trial; 0 starts no trial.",
+            parse: parseNumber,
+            sdkKey: "customTrialDays",
+          },
+          {
             flag: "--new-plan-id <new-plan-id>",
             description: "The plan's ID (`pln_…`) or its code.",
             sdkKey: "newPlanId",
@@ -4194,6 +4201,13 @@ export const resourceDefinitions: ResourceDef[] = [
             description:
               "Promo code whose Offer prices the change, validated with the checkout's rules: a code the checkout would refuse returns 400 validation_error with the checkout's reason in details.reason.",
             sdkKey: "promoCode",
+          },
+          {
+            flag: "--custom-trial-days <number>",
+            description:
+              "Trial days for a subscription moving from a free plan to a paid plan, replacing the price's trial; 0 starts no trial.",
+            parse: parseNumber,
+            sdkKey: "customTrialDays",
           },
           {
             flag: "--plan-id <plan-id>",

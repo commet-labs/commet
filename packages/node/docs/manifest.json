@@ -117,7 +117,7 @@
   },
   "errorReferences": {
     "index": "errors/index.md",
-    "count": 101,
+    "count": 100,
     "entries": [
       {
         "code": "validation_error",
@@ -166,12 +166,6 @@
         "type": "not_found_error",
         "documentation": "errors/customer_not_found.md",
         "canonicalUrl": "/docs/api-reference/2026-08-27/errors/customer_not_found.md"
-      },
-      {
-        "code": "customer_deleted",
-        "type": "conflict_error",
-        "documentation": "errors/customer_deleted.md",
-        "canonicalUrl": "/docs/api-reference/2026-08-27/errors/customer_deleted.md"
       },
       {
         "code": "feature_not_found",

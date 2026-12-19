@@ -278,7 +278,7 @@ export class CustomersResource {
     return this.httpClient.patch(`/customers/${id}`, rest, options);
   }
 
-  /** Create up to 100 customers in a single request. With planGroupId, each customer without an open subscription starts on that group's starting plan (see planGroupId), and the entry of a deleted customer fails with customer_deleted. */
+  /** Create up to 100 customers in a single request. An entry with the externalId of a deleted customer creates a new customer. With planGroupId, each customer without an open subscription starts on that group's starting plan (see planGroupId). */
   async createBatch(
     params: BatchCreateCustomersParams,
     options?: RequestOptions,
@@ -299,7 +299,7 @@ export class CustomersResource {
     return this.httpClient.get("/customers", params, options);
   }
 
-  /** Create a new customer and answer 201 with it. Idempotent by externalId: when a customer with that externalId already exists, answer 200 with that customer unchanged instead of creating another. With planGroupId, a customer without an open subscription starts on that group's starting plan (see planGroupId), and the externalId of a deleted customer is rejected. */
+  /** Create a new customer and answer 201 with it. Idempotent by externalId: when a customer with that externalId already exists, answer 200 with that customer unchanged instead of creating another. A deleted customer does not count: its externalId creates a new customer. With planGroupId, a customer without an open subscription starts on that group's starting plan (see planGroupId). */
   async create(
     params: CreateCustomerParams,
     options?: RequestOptions,
