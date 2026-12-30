@@ -136,7 +136,35 @@ Send `amount`, in the payment currency's smallest unit and tax included, to refu
 
 The subscription and its renewal schedule stay as they were, even when the payment is fully refunded. To end the subscription, [cancel it separately](/docs/manage-subscriptions).
 
-When Commet processes the payment as [Merchant of Record](/docs/merchant-of-record) and the card issuer reports it as fraudulent, Commet automatically refunds what remains of it to avoid a chargeback. The transaction appears as refunded and you receive [`payment.refunded`](/docs/webhooks/payment-refunded). The refunded amount, excluding refunded taxes, is debited from your balance, and Commet's and the processor's fees are not returned.
+### Your balance must cover the refund
+
+For payments Commet processes, a refund is paid from your **Available balance**. If it does not cover everything the refund debits, the refund is rejected: the customer gets nothing back, your balance does not change, and you can refund the payment later.
+
+- Commet's and the processor's fees are not returned, so refunding a sale in full costs more than that sale added to your balance. Your other sales must cover the difference.
+- **Incoming** funds do not count until they settle, and refunds in progress count as already spent.
+- A partial refund goes through when your balance covers that part.
+- Refunding only the tax does not touch your balance, so it goes through with any balance.
+- Sandbox follows the same rule. All your settled test sales count as available, so refunding your only test sale in full is rejected until you make another one.
+
+The dashboard shows the reason in the refund dialog. The API answers `402` with the code `insufficient_balance` and a message with both amounts in USD:
+
+```json
+{
+  "error": {
+    "type": "billing_error",
+    "code": "insufficient_balance",
+    "message": "Your balance doesn't cover this refund. It needs $12.00 and you have $4.75 available."
+  }
+}
+```
+
+Repeating the request with the same `Idempotency-Key` returns the same `402`. Send a new key once your balance covers the refund.
+
+Payments through your own Stripe or dLocal account are refunded from that account and do not follow this rule.
+
+### Refunds Commet makes
+
+When Commet processes the payment as [Merchant of Record](/docs/merchant-of-record) and the card issuer reports it as fraudulent, Commet automatically refunds what remains of it to avoid a chargeback. The transaction appears as refunded and you receive [`payment.refunded`](/docs/webhooks/payment-refunded). The refunded amount, excluding refunded taxes, is debited from your balance, and Commet's and the processor's fees are not returned. Refunds Commet makes always go through, even when they leave your balance negative.
 
 ## Retry a failed renewal
 

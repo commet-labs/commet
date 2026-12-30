@@ -373,7 +373,3 @@ $balances = $commet->seats->getAllBalances(
 curl "https://commet.co/api/v1/seats/balances?customerId=user_123" \
   -H "x-api-key: $COMMET_API_KEY"
 ```
-
-## Learn more
-
-- [How Does Seat-Based Billing Work](/docs/how-does-seat-based-billing-work)

@@ -142,7 +142,3 @@ Set a margin percentage instead of a fixed price. Commet looks up the model's to
 | **Trial** (on a paid plan) | **Blocked during trial** — activates when the subscription becomes active |
 
 See [Free Plans](/docs/how-do-free-plans-work-without-payment) and [Trials](/docs/how-do-trial-periods-work) for details.
-
-## Learn more
-
-- [How Does Billing Work](/docs/how-does-billing-work)

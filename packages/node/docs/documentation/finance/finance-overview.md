@@ -11,10 +11,10 @@ Balances and payouts cover the payments processed through your Commet connection
 
 The **Payouts** page shows your money in two states, in USD.
 
-| State                 | Description                                                                                                                                                                                     | Example                   |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| **Available balance** | Ready to withdraw. Turns negative (**Deficit from refunds or disputes**) when refunds or disputes exceed it, and pauses withdrawals (**Held during review**) while your account is under review | $3,400 ready for payout   |
-| **Incoming**          | Amounts still settling, with a day-by-day forecast in UTC of when they become available over the next 7 days, plus any pending amounts expected after that period or without a confirmed date   | $1,200 expected this week |
+| State                 | Description                                                                                                                                                                                                  | Example                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
+| **Available balance** | Ready to withdraw. Turns negative (**Deficit from refunds or disputes**) when disputes or refunds Commet makes exceed it, and pauses withdrawals (**Held during review**) while your account is under review | $3,400 ready for payout   |
+| **Incoming**          | Amounts still settling, with a day-by-day forecast in UTC of when they become available over the next 7 days, plus any pending amounts expected after that period or without a confirmed date                | $1,200 expected this week |
 
 Past payouts, bank accounts, and payout receipts are listed under **[Payouts](/docs/payouts)**. Monthly statements are available in **[Settings → Monthly statements](/docs/payouts#download-receipts-and-monthly-statements)**.
 
@@ -22,7 +22,7 @@ Past payouts, bank accounts, and payout receipts are listed under **[Payouts](/d
 
 A [payout](/docs/payouts) sends your available balance to your bank account. [Account verification](/docs/payouts-verification) is required before your first one.
 
-Once verified, request payouts of $10 or more. Money reaches your bank account in up to 7 business days.
+The minimum payout is **$10 USD** in most countries. Check the [minimum for your bank's country](/docs/payouts#minimum-payout-by-bank-country) to see if you need to withdraw more. Money reaches your bank account in up to 7 business days.
 
 ## Transaction history
 

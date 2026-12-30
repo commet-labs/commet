@@ -73,4 +73,4 @@ Total:      $130.00
 
 > **Note**
 >
-> Accepted phases are stored in an immutable Offer Application. Editing, deactivating, or archiving the catalog Offer changes future applications only, except its plan and interval limits, which are read at each plan change.
+> Accepted phases are stored in an immutable Offer Application. The catalog Offer's phases, prices and durations [lock on its first use](/docs/offers#change-an-offer). Deactivating or archiving it changes future applications only, except its plan and interval limits, which are read at each plan change.

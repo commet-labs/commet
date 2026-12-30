@@ -257,7 +257,3 @@ Customers can self-service add-ons from the portal:
 > **Note**
 >
 > Add-ons whose feature already exists in the customer's plan are hidden from the portal automatically.
-
-## Learn more
-
-- [How Does Billing Work](/docs/how-does-billing-work)

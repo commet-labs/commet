@@ -1843,7 +1843,7 @@
     "subscription.plan_change_scheduled": {
       "post": {
         "summary": "subscription.plan_change_scheduled",
-        "description": "Fired when a plan change (downgrade or shorter interval) is scheduled for the end of the billing period. The subscription stays on the current plan until effectiveAt, when subscription.plan_changed fires.",
+        "description": "Fired when a change of plan or billing interval is scheduled for the end of the billing period, because the change waits by itself (a downgrade or a shorter interval) or because the request asked for period_end. The subscription stays on the current plan until effectiveAt, when subscription.plan_changed fires.",
         "tags": [
           "Webhooks"
         ],
@@ -1987,17 +1987,17 @@
           "href": "/webhooks/subscription-plan-change-scheduled",
           "metadata": {
             "title": "subscription.plan_change_scheduled",
-            "description": "Fired when a downgrade or interval change is scheduled for the end of the billing period.",
+            "description": "Fired when a change of plan or billing interval is scheduled for the end of the billing period.",
             "playground": "none"
           },
-          "content": "## Scheduled plan change lifecycle\n\nInterval direction takes precedence: a shorter interval is scheduled for the end of the paid period and a longer interval changes immediately. When the interval is unchanged, Plan Groups use `sortOrder`: lower-ordered plans are scheduled and higher-ordered plans change immediately. Paid-to-free changes are always scheduled.\n\n| Moment | Event | What to do |\n| --- | --- | --- |\n| Downgrade requested | `subscription.plan_change_scheduled` | Show \"changing to \\{scheduledPlan.name\\} on \\{effectiveAt\\}\". Keep current plan access. |\n| A different change replaces it | `subscription.plan_change_revoked` + `subscription.plan_change_scheduled` | Update the notice to the new target plan. |\n| Billing period ends | `subscription.plan_changed` | Apply the new plan's entitlements. |\n\nImmediate upgrades skip this event entirely — they fire `subscription.plan_changed` right away."
+          "content": "## Scheduled plan change lifecycle\n\nA change between two paid plans that sends `effective` applies when the request says: `period_end` schedules it and `now` applies it at once. Without `effective`, interval direction takes precedence: a shorter interval is scheduled for the end of the paid period and a longer interval changes immediately. When the interval is unchanged, Plan Groups use `sortOrder`: lower-ordered plans are scheduled and higher-ordered plans change immediately. Paid-to-free changes are always scheduled.\n\n| Moment | Event | What to do |\n| --- | --- | --- |\n| A change that waits for the renewal is requested | `subscription.plan_change_scheduled` | Show \"changing to \\{scheduledPlan.name\\} on \\{effectiveAt\\}\". Keep current plan access. |\n| A different change replaces it | `subscription.plan_change_revoked` + `subscription.plan_change_scheduled` | Update the notice to the new target plan. |\n| Billing period ends | `subscription.plan_changed` | Apply the new plan's entitlements. |\n\nImmediate changes skip this event. They fire `subscription.plan_changed` right away."
         }
       }
     },
     "subscription.plan_change_revoked": {
       "post": {
         "summary": "subscription.plan_change_revoked",
-        "description": "Fired when a scheduled plan change will no longer take effect: it was revoked through the API, the dashboard or the customer portal, an immediate plan change or an immediate cancellation voided it, or a different change replaced it. A replacement also fires subscription.plan_change_scheduled with the new target plan.",
+        "description": "Fired when a scheduled plan change will no longer take effect: it was revoked through the API, the dashboard or the customer portal, an immediate plan change or a cancellation, immediate or at the end of the period, voided it, or a different change replaced it. A replacement also fires subscription.plan_change_scheduled with the new target plan.",
         "tags": [
           "Webhooks"
         ],
@@ -2126,10 +2126,10 @@
           "href": "/webhooks/subscription-plan-change-revoked",
           "metadata": {
             "title": "subscription.plan_change_revoked",
-            "description": "Fired when a scheduled plan change is replaced before it executes.",
+            "description": "Fired when a scheduled plan change will no longer take effect.",
             "playground": "none"
           },
-          "content": "## When this fires\n\nA subscription can only have one pending scheduled change. When a new downgrade or interval change is scheduled while another one is still pending, the old one is replaced:\n\n1. `subscription.plan_change_revoked` fires with the plan that will no longer take effect (`revokedPlan`).\n2. `subscription.plan_change_scheduled` fires with the new target plan.\n\nScheduling the exact same change again is a no-op and does not fire this event. The subscription's current plan and access are unaffected — only the pending change moves."
+          "content": "## When this fires\n\nA scheduled change stops waiting when:\n\n- it is revoked through the API, the dashboard or the Customer Portal;\n- an immediate plan change is applied first;\n- the subscription is canceled, immediately or at the end of the period;\n- a different change replaces it.\n\nA subscription can only have one pending scheduled change. When a different change is scheduled while another one is still pending, the old one is replaced:\n\n1. `subscription.plan_change_revoked` fires with the plan that will no longer take effect (`revokedPlan`).\n2. `subscription.plan_change_scheduled` fires with the new target plan.\n\nScheduling the exact same change again is a no-op and does not fire this event. The subscription's current plan and access are unaffected — only the pending change moves."
         }
       }
     },

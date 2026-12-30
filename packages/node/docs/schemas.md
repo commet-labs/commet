@@ -757,7 +757,9 @@ Variants:
 - `currency` (`string`, required)
 - `currentPlanCredit` (`number`, required)
 - `newPlanCharge` (`number`, required)
-- `estimatedTotal` (`number`, required)
+- `currentPlanOverage` (`number`, optional) — Extra usage of the current plan that the change charges. Returned when effective is now.
+- `newPlanExtraSeats` (`number`, optional) — Seats above the new plan's included amount that the change charges. Returned when effective is now.
+- `estimatedTotal` (`number`, required) — Amount before taxes and customer credit. With effective now it is newPlanCharge plus currentPlanOverage and newPlanExtraSeats, minus currentPlanCredit, and never below 0. Without effective it leaves out the extra usage and the extra seats.
 - `effectiveDate` (`string`, required)
 - `daysRemaining` (`number`, required)
 - `totalDays` (`number`, required)

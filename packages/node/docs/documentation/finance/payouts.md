@@ -1,6 +1,6 @@
 ---
 title: Request a Payout to Your Bank
-description: Withdraw your available Commet balance to a local or US bank account. $10 minimum, no payout fee, arrives in up to 7 business days.
+description: Check the minimum payout for your bank's country and withdraw your available Commet balance without a payout fee.
 ---
 
 A payout sends your available balance to your bank account. The balance comes from payments processed through your Commet connection. Payments through your own Stripe or dLocal account settle and pay out in that account.
@@ -13,16 +13,34 @@ A payout sends your available balance to your bank account. The balance comes fr
 
 Complete [account verification](/docs/payouts-verification) in your live organization, then open **Payouts** in the sidebar and click **Withdraw funds**.
 
-- Minimum payout: **$10** (USD).
+- **Withdraw funds** shows the minimum for the bank account you select.
 - **No payout fee.**
 - Money reaches your bank account in **up to 7 business days**.
 - Only your **Available balance** can be withdrawn. Pending **Incoming** funds cannot.
+
+## Minimum payout by bank country
+
+For automatic payouts, the minimum depends on where the receiving bank is located. Manual bank transfers have a **$10** minimum in every country.
+
+| Bank country                                                                           | Minimum (USD) |
+| -------------------------------------------------------------------------------------- | ------------: |
+| Panama                                                                                 |           $50 |
+| Albania, Armenia                                                                       |           $40 |
+| Azerbaijan, Guyana, Mongolia, Namibia                                                  |           $35 |
+| Angola, Bolivia, Bosnia and Herzegovina, El Salvador, Gambia, Laos, Mozambique, Serbia |           $30 |
+| Paraguay                                                                               |           $25 |
+| Thailand                                                                               |           $20 |
+| All other [supported countries](/docs/supported-countries)                             |           $10 |
+
+If you have multiple active accounts, **Withdraw funds** stays disabled until your available balance meets the lowest minimum. The amount you withdraw must meet the minimum for the account you select.
 
 ## Availability, deficits, and holds
 
 The **Payouts** page shows your balance in USD (see [Finance Overview](/docs/finance-overview)). **Available balance** is ready to withdraw. **Incoming** shows funds still settling over a 7-day UTC forecast, plus any pending amounts expected after that window or without a confirmed date.
 
-If refunds or disputes exceed your available balance, **Available balance** turns negative (**Deficit from refunds or disputes**). Withdrawals stay blocked while in deficit, and future settled sales cover the negative balance automatically.
+A refund you request is paid from your **Available balance** and is rejected when it does not cover it (see [Your balance must cover the refund](/docs/transactions-refunds-and-retries#your-balance-must-cover-the-refund)). A refund in progress is already set aside, so a withdrawal cannot use that money.
+
+If disputes or refunds Commet makes, such as those for payments reported as fraudulent, exceed your available balance, **Available balance** turns negative (**Deficit from refunds or disputes**). Withdrawals stay blocked while in deficit, and future settled sales cover the negative balance automatically.
 
 While your organization is under review, **Available balance** shows **Held during review** and withdrawals are paused in both the dashboard and the API until the review clears.
 

@@ -9,7 +9,7 @@ The requested plan change takes effect at the end of the current billing period 
 
 ## What to do
 
-Use the change-plan endpoint to schedule the change and inspect the returned schedule.
+Use the change-plan endpoint to schedule the change and inspect the returned schedule, or send effective with now to preview it as an immediate change between two paid plans.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

@@ -65,8 +65,3 @@ A period covered by an earlier prepayment keeps its `plan_base` line at `$0`, ma
 | **One-time**   | Single charge at checkout | Monthly (if overage exists)   | Every month       | $299 lifetime, no recurring charges       |
 
 For quarterly, semiannual, and yearly plans, overage is calculated and invoiced monthly even though the base charge is less frequent. For weekly plans, everything runs on a 7-day cycle. For one-time plans, the customer pays once at checkout and never receives a recurring invoice — only overage charges if applicable. See [One-Time Payments](/docs/one-time-payments) for details.
-
-## Learn more
-
-- [What Invoices Do Customers Receive and When](/docs/what-invoices-do-customers-receive-and-when)
-- [How Do Monthly, Quarterly, and Yearly Billing Work](/docs/how-do-monthly-quarterly-and-yearly-billing-work)

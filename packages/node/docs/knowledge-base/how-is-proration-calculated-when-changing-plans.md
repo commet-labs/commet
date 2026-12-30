@@ -75,7 +75,7 @@ Next renewal: May 15
 
 ## Why Downgrades Aren't Prorated
 
-Downgrades take effect **at renewal**. Your customer already paid for the current cycle and keeps their plan until it expires. Since there's no mid-cycle switch, there's nothing to prorate and no refund.
+Downgrades take effect **at renewal**. Your customer already paid for the current cycle and keeps their plan until it expires. Since there's no mid-cycle switch, there's nothing to prorate and no refund. A downgrade that your integration applies at once with [`effective: "now"`](/docs/upgrade-and-downgrade-plans#choose-when-a-change-applies) is prorated like an upgrade, and any credit left over stays as customer credit.
 
 ## Why Free → Paid Isn't Prorated
 

@@ -9,7 +9,7 @@ Self-service page where customers manage their subscription, view usage, change 
 
 - View current subscription and billing cycle
 - See usage across all features
-- Upgrade or downgrade to group plans that sell their currency (requires a [Plan Group](/docs/plan-groups)), and keep the current plan when a change is scheduled (**Keep current plan**)
+- Upgrade or downgrade to group plans that sell their currency (requires a [Plan Group](/docs/plan-groups)), and keep the current plan when a change to a plan of the group is scheduled (**Keep current plan**)
 - Purchase the [Add-ons](/docs/add-ons) their [plan version](/docs/plan-versions) sells, a chosen quantity of [credits](/docs/buy-credits), and balance top-ups
 - Turn on and edit [auto top-up](/docs/buy-credits#top-up-credits-automatically) for credits
 - Add a card during a [trial without a payment method](/docs/trial-periods#start-a-trial-without-a-payment-method) (**Add card**)

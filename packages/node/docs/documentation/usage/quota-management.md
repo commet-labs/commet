@@ -331,7 +331,3 @@ $allowances = $commet->quota->getAll(
 curl "https://commet.co/api/v1/usage/quota/all?customerId=user_123" \
   -H "x-api-key: $COMMET_API_KEY"
 ```
-
-## Learn more
-
-- [How Does Quota-Based Billing Work](/docs/how-does-quota-based-billing-work)

@@ -14,6 +14,6 @@ An Offer owns the economic terms: percentage discount, amount off, or temporary 
 
 Only one channel applies to the initial checkout. An explicit Offer overrides automatic introductory selection. A Promo Code cannot combine with an explicit Offer, and a Card Promotion must remain conditional until the entered card is verified.
 
-When terms are accepted, Commet stores an immutable Offer Application. Editing the catalog Offer changes future applications, not the phases already accepted by an existing subscription.
+When terms are accepted, Commet stores an immutable Offer Application. The catalog Offer's phases, prices and durations [lock on its first use](/docs/offers#change-an-offer).
 
 See [Offers](/docs/offers) and [Card Promotions](/docs/card-promotions) for setup.

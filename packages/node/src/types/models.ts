@@ -137,6 +137,7 @@ export interface CreatedSubscription {
   } | null;
   cancelAtPeriodEnd: boolean;
   scheduledPlanChange: {
+    /** plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval. */
     changeType: "plan_downgrade" | "interval_change";
     newPlanId: string | null;
     newPlanName: string | null;
@@ -1154,6 +1155,7 @@ export type PlanChange =
       scheduled: true;
       /** @format date-time */
       scheduledFor: string;
+      /** subscription.plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; subscription.interval_change for a change of billing interval. */
       changeType:
         | "subscription.plan_downgrade"
         | "subscription.interval_change"
@@ -1701,6 +1703,11 @@ export interface PreviewChange {
   currency: string;
   currentPlanCredit: number;
   newPlanCharge: number;
+  /** Extra usage of the current plan that the change charges. Returned when effective is now. */
+  currentPlanOverage?: number;
+  /** Seats above the new plan's included amount that the change charges. Returned when effective is now. */
+  newPlanExtraSeats?: number;
+  /** Amount before taxes and customer credit. With effective now it is newPlanCharge plus currentPlanOverage and newPlanExtraSeats, minus currentPlanCredit, and never below 0. Without effective it leaves out the extra usage and the extra seats. */
   estimatedTotal: number;
   /** @format date-time */
   effectiveDate: string;
@@ -2027,6 +2034,7 @@ export interface Subscription {
   } | null;
   cancelAtPeriodEnd: boolean;
   scheduledPlanChange: {
+    /** plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval. */
     changeType: "plan_downgrade" | "interval_change";
     newPlanId: string | null;
     newPlanName: string | null;
@@ -2377,6 +2385,7 @@ export interface SubscriptionSummary {
   } | null;
   cancelAtPeriodEnd: boolean;
   scheduledPlanChange: {
+    /** plan_downgrade for a change to another plan that waits for the renewal, whatever the order of the plans; interval_change for a change of billing interval. */
     changeType: "plan_downgrade" | "interval_change";
     newPlanId: string | null;
     newPlanName: string | null;

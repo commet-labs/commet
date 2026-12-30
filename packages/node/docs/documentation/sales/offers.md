@@ -60,6 +60,34 @@ Limits are read when the change happens. A limit you add later also reaches cust
 
 The channel does not create another copy of the Offer. It only decides how the reusable terms reach a customer. When the price has a trial, the discount starts with the first invoice after it.
 
+## Change an Offer
+
+You can change an Offer's phases, prices and durations until a checkout or subscription first uses it. That first use locks them, before any payment. They stay locked if you pause the Offer or the customer abandons the checkout.
+
+- A [Promo Code](/docs/promo-codes) on a new subscription counts as a use when the customer opens the checkout.
+- A [payment in advance](/docs/pay-in-advance) counts when it's paid.
+
+On a locked Offer you can still change its name, dates, limits and active state, and add currencies that its phases don't have. The API replaces the whole Offer, so send every published phase and price unchanged:
+
+```typescript
+await commet.offers.update({
+  id: 'ofr_xxx',
+  name: 'Launch price',
+  phases: [
+    {
+      type: 'fixed_price',
+      durationCycles: 3,
+      prices: [
+        { currency: 'usd', amount: 4900 },
+        { currency: 'ars', amount: 6900000 },
+      ],
+    },
+  ],
+})
+```
+
+Any other change to locked terms returns `409 offer_terms_locked`. For different terms, create another Offer, or choose **Duplicate offer** in the dashboard.
+
 ## Accepted terms
 
 When Commet quotes or applies an Offer, it records an immutable Offer Application. The application includes:
@@ -69,7 +97,7 @@ When Commet quotes or applies an Offer, it records an immutable Offer Applicatio
 - the resolved currency and amounts when available;
 - the exact accepted phases and dates.
 
-Editing, deactivating, or archiving the catalog Offer affects future applications only. Existing applications remain available for billing and audit. The plan and interval limits are the exception: they are read each time the customer changes plan or billing interval.
+Deactivating or archiving the catalog Offer affects future applications only. Existing applications remain available for billing and audit. The plan and interval limits are the exception: they are read each time the customer changes plan or billing interval.
 
 The v9 response is target-aware (`plan_price`, `addon`, or `credit_pack`) so new purchase surfaces do not require another breaking response change. Current public subscription, Introductory, direct, and Promo Code flows create `plan_price` applications.
 

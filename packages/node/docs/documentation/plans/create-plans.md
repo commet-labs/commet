@@ -149,8 +149,3 @@ $plan = $commet->plans->get('pln_xxx');
 curl https://commet.co/api/v1/plans/pln_xxx \
   -H "x-api-key: $COMMET_API_KEY"
 ```
-
-## Learn more
-
-- [How Does Billing Work](/docs/how-does-billing-work)
-- [How Do Free Plans Work Without Payment](/docs/how-do-free-plans-work-without-payment)
