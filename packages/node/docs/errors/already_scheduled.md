@@ -1,6 +1,6 @@
 # already_scheduled
 
-The requested subscription action is already scheduled.
+The requested subscription action is already scheduled, or a scheduled cancellation blocks the requested change.
 
 - **Error type:** `conflict_error`
 - **`code`:** `already_scheduled`
@@ -9,7 +9,7 @@ The requested subscription action is already scheduled.
 
 ## What to do
 
-Read the subscription's current schedule instead of creating the same schedule again.
+Read the subscription's current schedule instead of creating the same schedule again. When a scheduled cancellation blocks the change, uncancel the subscription first.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

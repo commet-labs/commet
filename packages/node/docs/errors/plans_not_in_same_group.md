@@ -1,6 +1,6 @@
 # plans_not_in_same_group
 
-The current and target plans do not belong to the same plan group.
+The current and target plans do not belong to the same plan group, and the request did not send effective.
 
 - **Error type:** `validation_error`
 - **`code`:** `plans_not_in_same_group`
@@ -9,7 +9,7 @@ The current and target plans do not belong to the same plan group.
 
 ## What to do
 
-Choose a target plan in the subscription's plan group or use a supported replacement flow.
+Choose a target plan in the subscription's plan group, or send effective with now or period_end to move the subscription to any plan of your organization.
 
 The response `message`, `param`, and `details` fields describe the condition observed by the specific operation.
 

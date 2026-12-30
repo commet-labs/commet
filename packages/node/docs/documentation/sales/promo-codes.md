@@ -45,7 +45,7 @@ The Promo Code owns:
 
 A customer qualifies for a first-purchase code while they have no paid invoice above $0 and no `active` or `past_due` subscription on a paid plan. A customer in a trial qualifies.
 
-Updating the Offer changes future redemptions of codes that reference it. Each completed checkout counts one redemption and keeps an immutable Offer Application with the phases accepted at that checkout. Editing the Offer does not change earlier redemptions or their renewals.
+The Offer's phases, prices and durations can change until a customer opens a checkout with the code. After that they [stay locked](/docs/offers#change-an-offer); for a different discount, create another Offer and a code for it. Each completed checkout counts one redemption and keeps an immutable Offer Application with the phases accepted at that checkout.
 
 Clients pinned before `2026-07-24` receive only the first phase in the legacy Promo Code discount fields when that phase is `percentage` or `amount_off`. Codes starting with `fixed_price` cannot be represented and are absent from those older Promo Code endpoints. Use the current Offer API to inspect the complete sequence.
 

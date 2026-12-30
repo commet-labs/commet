@@ -415,7 +415,7 @@ $commet = new Commet('ck_xxx');
 $subscription = $commet->subscriptions->cancel(id: 'sub_xxx');
 ```
 
-A normal paid active subscription schedules cancellation at period end unless `immediate: true` is sent. Free, pending-payment, and past-due relationships cancel immediately. Cancellation does not erase the stored subscription balance.
+A normal paid active subscription schedules cancellation at period end unless `immediate: true` is sent. Free, pending-payment, and past-due relationships cancel immediately. `immediate: true` also ends a subscription already scheduled to cancel, and keeps the stored reason unless you send another. Cancellation does not erase the stored subscription balance.
 
 When the plan group has a [default plan](/docs/plan-groups#default-plan-and-signup-trial), canceling a paid subscription moves it to that plan instead of ending it: right away when the cancellation is immediate, otherwise at the end of the period or trial as a scheduled plan change that `uncancel` reverts. The move fires `subscription.plan_change_scheduled` and `subscription.plan_changed` with your `reason` as `cancelReason`, never `subscription.canceled`. Canceling the default plan itself ends the subscription. The API, the dashboard and the Customer Portal all behave this way; API versions before `2026-07-24` cancel outright.
 

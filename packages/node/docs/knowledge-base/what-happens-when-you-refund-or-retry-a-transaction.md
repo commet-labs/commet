@@ -9,6 +9,8 @@ A refund and a retry create different payment outcomes. Neither should be inferr
 
 A refund is requested against a successful transaction, for what remains of it or for a partial `amount` in the currency's smallest unit. Commet returns the provider-neutral refund with its actual status and emits `payment.refunded` when confirmed.
 
+When Commet processed the payment, your available balance [must cover the refund](/docs/transactions-refunds-and-retries#your-balance-must-cover-the-refund), or it is rejected and nothing changes.
+
 Commet leaves the subscription, access, and future renewals unchanged. If the customer should stop receiving the plan, cancel the subscription separately. Handle `payment.refunded` idempotently for any additional refund policy in your own product.
 
 ## Retry

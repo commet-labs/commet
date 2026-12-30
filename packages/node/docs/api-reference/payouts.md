@@ -32,7 +32,7 @@ Add an additional destination bank account to the organization's existing payout
 
 `POST /payouts` · operation `request-payout`
 
-Withdraw available balance to the organization's verified payout account. `amount` is in cents (USD, minimum 1000 = $10). The payout is created in `pending` and settles to `paid` asynchronously as provider webhooks arrive.
+Withdraw available balance to the organization's verified payout account. `amount` is in cents (USD, minimum 1000 = $10, higher for banks in some countries, such as 3000 = $30 in El Salvador). The payout is created in `pending` and settles to `paid` asynchronously as provider webhooks arrive.
 
 ### Parameters
 

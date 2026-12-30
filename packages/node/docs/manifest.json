@@ -12,7 +12,7 @@
   "platformDocumentation": {
     "source": "commet-labs/docs",
     "index": "platform-documentation.md",
-    "count": 99,
+    "count": 100,
     "entries": [
       "documentation/introduction.md",
       "documentation/create-api-key.md",
@@ -88,6 +88,7 @@
       "documentation/testing-sandbox.md",
       "documentation/cli.md",
       "documentation/examples.md",
+      "documentation/support.md",
       "documentation/better-auth.md",
       "knowledge-base/how-does-billing-work.md",
       "knowledge-base/what-happens-when-you-change-your-prices.md",
@@ -117,7 +118,7 @@
   },
   "errorReferences": {
     "index": "errors/index.md",
-    "count": 100,
+    "count": 101,
     "entries": [
       {
         "code": "validation_error",
@@ -580,6 +581,12 @@
         "type": "not_found_error",
         "documentation": "errors/plan_group_not_found.md",
         "canonicalUrl": "/docs/api-reference/2026-08-27/errors/plan_group_not_found.md"
+      },
+      {
+        "code": "offer_terms_locked",
+        "type": "conflict_error",
+        "documentation": "errors/offer_terms_locked.md",
+        "canonicalUrl": "/docs/api-reference/2026-08-27/errors/offer_terms_locked.md"
       },
       {
         "code": "offer_not_found",

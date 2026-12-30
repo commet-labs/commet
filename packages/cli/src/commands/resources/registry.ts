@@ -1182,7 +1182,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       update: {
         method: "update",
-        description: "Replace reusable offer terms.",
+        description: "Update an offer.",
         hasParams: true,
         params: [
           {
@@ -3821,8 +3821,7 @@ export const resourceDefinitions: ResourceDef[] = [
       },
       "change-plan": {
         method: "changePlan",
-        description:
-          "Upgrade or change billing interval immediately, optionally applying an Offer by offerId or the Offer of a promoCode.",
+        description: "Change plan or billing interval.",
         hasParams: true,
         params: [
           {
@@ -3858,6 +3857,12 @@ export const resourceDefinitions: ResourceDef[] = [
               "Trial days for a subscription moving from a free plan to a paid plan, replacing the price's trial; 0 starts no trial.",
             parse: parseNumber,
             sdkKey: "customTrialDays",
+          },
+          {
+            flag: "--effective <effective>",
+            description:
+              "When a change between two paid plans applies; it also allows any plan of your organization, inside or outside the subscription's plan group.",
+            sdkKey: "effective",
           },
           {
             flag: "--new-plan-id <new-plan-id>",
@@ -4208,6 +4213,12 @@ export const resourceDefinitions: ResourceDef[] = [
               "Trial days for a subscription moving from a free plan to a paid plan, replacing the price's trial; 0 starts no trial.",
             parse: parseNumber,
             sdkKey: "customTrialDays",
+          },
+          {
+            flag: "--effective <effective>",
+            description:
+              "When a change between two paid plans applies; it also allows any plan of your organization, inside or outside the subscription's plan group.",
+            sdkKey: "effective",
           },
           {
             flag: "--plan-id <plan-id>",

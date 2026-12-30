@@ -76,6 +76,7 @@ This documentation snapshot is serialized from the source of commet.co/docs and 
 - [documentation/testing-sandbox.md](./documentation/testing-sandbox.md)
 - [documentation/cli.md](./documentation/cli.md)
 - [documentation/examples.md](./documentation/examples.md)
+- [documentation/support.md](./documentation/support.md)
 - [documentation/better-auth.md](./documentation/better-auth.md)
 - [knowledge-base/how-does-billing-work.md](./knowledge-base/how-does-billing-work.md)
 - [knowledge-base/what-happens-when-you-change-your-prices.md](./knowledge-base/what-happens-when-you-change-your-prices.md)

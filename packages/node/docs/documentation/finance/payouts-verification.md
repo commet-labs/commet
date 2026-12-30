@@ -136,7 +136,11 @@ curl -X POST https://commet.co/api/v1/payouts/bank-accounts \
 
 `POST /api/v1/payouts` withdraws from your available balance to your organization's **default payout destination**. To select a different active bank account (such as a US USD bank account added from outside the United States), request the withdrawal from **Payouts → Withdraw funds** in the dashboard.
 
-`amount` is in cents (USD, minimum `1000` = $10). The payout starts in `pending` and settles asynchronously (`in_transit` → `paid`, or `failed`/`canceled` returning the funds to your available balance). Requests return `403` in sandbox or while payouts are held during review.
+Send `amount` in USD cents. The minimum is `1000` (USD 10) and can be higher depending on the [receiving bank's country](/docs/payouts#minimum-payout-by-bank-country). For example, an automatic payout to El Salvador requires at least `3000` (USD 30). If Stripe manages the destination for your Express account, the API minimum is `1000` (USD 10).
+
+If the amount is below the minimum, the API returns `400 validation_error` for `amount` without creating a payout.
+
+The payout starts in `pending` and settles asynchronously (`in_transit` → `paid`, or `failed`/`canceled` returning the funds to your available balance). Requests return `403` in sandbox or while payouts are held during review.
 
 ### TypeScript
 

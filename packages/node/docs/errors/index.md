@@ -26,7 +26,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`provider_unsupported`](./provider_unsupported.md) — The configured payment connection does not support the requested operation.
 - [`no_payment_method`](./no_payment_method.md) — The subscription has no reusable payment method for this operation.
 - [`duplicate`](./duplicate.md) — The request conflicts with an existing resource, unique value, or previously recorded event.
-- [`already_scheduled`](./already_scheduled.md) — The requested subscription action is already scheduled.
+- [`already_scheduled`](./already_scheduled.md) — The requested subscription action is already scheduled, or a scheduled cancellation blocks the requested change.
 - [`subscribers_do_not_fit`](./subscribers_do_not_fit.md) — Some subscribers do not fit the destination version, so nothing changed and nobody moved. Publishing a draft, creating a move and archiving an experiment return this error.
 - [`move_already_completed`](./move_already_completed.md) — The move is completed, so nobody is left to move and it cannot be canceled. It stays completed.
 - [`feature_not_in_plan`](./feature_not_in_plan.md) — The requested feature is not included in the customer's plan or subscription.
@@ -66,7 +66,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`seat_limit_exceeded`](./seat_limit_exceeded.md) — The requested plan change would exceed the available seat limit.
 - [`no_change_requested`](./no_change_requested.md) — The request would not change the current subscription state.
 - [`version_not_newer`](./version_not_newer.md) — Subscriptions move only to a newer version than the one they are on. A subscription on a running experiment moves only to a later version of the same experiment until the experiment is archived or made current.
-- [`plans_not_in_same_group`](./plans_not_in_same_group.md) — The current and target plans do not belong to the same plan group.
+- [`plans_not_in_same_group`](./plans_not_in_same_group.md) — The current and target plans do not belong to the same plan group, and the request did not send effective.
 - [`free_plan_change_not_supported`](./free_plan_change_not_supported.md) — This plan-change operation does not support the selected free plan.
 - [`plan_change_scheduled`](./plan_change_scheduled.md) — The requested plan change takes effect at the end of the current billing period instead of being prorated immediately.
 - [`no_scheduled_plan_change`](./no_scheduled_plan_change.md) — The subscription has no scheduled plan change to revoke.
@@ -81,6 +81,7 @@ Use the response `code` to open the matching local reference. Preserve `x-reques
 - [`pricing_mode_mismatch`](./pricing_mode_mismatch.md) — The submitted usage shape does not match the feature's configured pricing mode.
 - [`credit_pack_not_found`](./credit_pack_not_found.md) — Credit packs no longer exist, so a purchase with a credit pack finds none.
 - [`plan_group_not_found`](./plan_group_not_found.md) — The requested plan group does not exist in this organization.
+- [`offer_terms_locked`](./offer_terms_locked.md) — The first checkout or subscription that uses the offer locks its benefit, phases, durations and published amounts, before any payment and even while the offer is paused.
 - [`offer_not_found`](./offer_not_found.md) — The requested offer does not exist or is not compatible with the selected operation.
 - [`offer_not_applicable`](./offer_not_applicable.md) — The selected offer does not satisfy the eligibility or lifecycle conditions for this operation.
 - [`card_promotions_not_available`](./card_promotions_not_available.md) — Card promotions are not available for this organization.

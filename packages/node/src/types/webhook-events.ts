@@ -338,7 +338,7 @@ export interface SubscriptionCancellationRevokedData {
   currentPeriodEnd?: string;
 }
 
-/** Fired when a plan change (downgrade or shorter interval) is scheduled for the end of the billing period. The subscription stays on the current plan until effectiveAt, when subscription.plan_changed fires. */
+/** Fired when a change of plan or billing interval is scheduled for the end of the billing period, because the change waits by itself (a downgrade or a shorter interval) or because the request asked for period_end. The subscription stays on the current plan until effectiveAt, when subscription.plan_changed fires. */
 export interface SubscriptionPlanChangeScheduledData {
   /** The subscription ID. */
   subscriptionId: string;
@@ -360,7 +360,7 @@ export interface SubscriptionPlanChangeScheduledData {
   cancelReason: string | null;
 }
 
-/** Fired when a scheduled plan change will no longer take effect: it was revoked through the API, the dashboard or the customer portal, an immediate plan change or an immediate cancellation voided it, or a different change replaced it. A replacement also fires subscription.plan_change_scheduled with the new target plan. */
+/** Fired when a scheduled plan change will no longer take effect: it was revoked through the API, the dashboard or the customer portal, an immediate plan change or a cancellation, immediate or at the end of the period, voided it, or a different change replaced it. A replacement also fires subscription.plan_change_scheduled with the new target plan. */
 export interface SubscriptionPlanChangeRevokedData {
   /** The subscription ID. */
   subscriptionId: string;

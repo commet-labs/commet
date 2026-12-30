@@ -3,7 +3,7 @@ title: Plan Changes
 description: What happens when your customer upgrades, downgrades, or switches plans
 ---
 
-Your customers can switch between plans in the same plan group through the [Customer Portal](/docs/customer-portal). The group's `sortOrder` defines upgrade and downgrade direction; Commet does not infer it from price.
+Your customers can switch between plans in the same plan group through the [Customer Portal](/docs/customer-portal). The group's `sortOrder` defines upgrade and downgrade direction; Commet does not infer it from price. Your integration can also [move a customer to any paid plan](/docs/upgrade-and-downgrade-plans#choose-when-a-change-applies), now or at the renewal; the rules below apply when it doesn't choose.
 
 A change to another plan lands on that plan's current [version](/docs/plan-versions). The destination must sell the customer's currency in their country. When the change takes effect, a pending move to a newer version of the current plan is dropped, without a version webhook. While a downgrade is only scheduled, that move stays pending, and it applies at the renewal if the downgrade is revoked.
 

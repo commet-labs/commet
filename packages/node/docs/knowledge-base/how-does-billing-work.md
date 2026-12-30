@@ -51,7 +51,7 @@ Those layers change at different times. Commet separates catalog changes, subscr
 
 ## The Boundaries That Matter
 
-- Interval direction determines timing first. When the interval is unchanged, the plan group's order defines upgrade and downgrade direction, not the amount. Paid-to-free changes are always scheduled.
+- A change between paid plans that sends [`effective`](/docs/upgrade-and-downgrade-plans#choose-when-a-change-applies) applies when the request says. Without it, interval direction determines timing first. When the interval is unchanged, the plan group's order defines upgrade and downgrade direction, not the amount. Paid-to-free changes are always scheduled.
 - Each subscription is pinned to one plan version. Renewal reads that version's prices, features, and rules, and only a move changes it.
 - Accepted Offer phases and published plan versions are immutable.
 - Recovery retries the same outstanding invoice instead of creating a new sale.
